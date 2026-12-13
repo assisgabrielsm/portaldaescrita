@@ -1889,7 +1889,10 @@
             versaoSync: this.versaoSyncLocal,
             atualizadoEm: new Date().toISOString()
           }));
-          await setDoc(docEstadoGlobal, payload);
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Tempo limite ao gravar no Firestore. Verifique sua conexão ou as regras do banco.')), 8000)
+          );
+          await Promise.race([setDoc(docEstadoGlobal, payload), timeoutPromise]);
           return true;
         } catch (err) {
           console.error('Erro ao gravar no Firestore:', err);
@@ -1898,83 +1901,7 @@
         } finally {
           setTimeout(() => {
             this.salvandoNaNuvem = false;
-          }, 350);
-        }
-      },
-      adminsMaster: {
-        deep: true,
-        handler() {
-          if (this.ignorandoProximoSync) return;
-          this.salvarEstadoNaNuvem();
-        }
-      }
-    },
-
-    mounted() {
-      this.iniciarSincronizacaoFirebase();
-    },
-
-    methods: {
-      // =====================================================================
-      // FIREBASE FIRESTORE & GOOGLE AUTH
-      // =====================================================================
-      async iniciarSincronizacaoFirebase() {
-        try {
-          onAuthStateChanged(authFirebase, (user) => {
-            if (user && !this._unsubscribeSnapshot) {
-              this.escutarDocumentoNuvem();
-            }
-          });
-          if (!authFirebase.currentUser) {
-            await signInAnonymously(authFirebase);
-          }
-        } catch (err) {
-          console.error('Erro ao iniciar Firebase:', err);
-        }
-      },
-
-      escutarDocumentoNuvem() {
-        if (this._unsubscribeSnapshot) return;
-        this._unsubscribeSnapshot = onSnapshot(docEstadoGlobal, (snap) => {
-          this.nuvemConectada = true;
-          if (this.salvandoNaNuvem) return;
-          if (snap.exists()) {
-            const dados = snap.data();
-            this.ignorandoProximoSync = true;
-            if (Array.isArray(dados.escolas)) {
-              this.escolas = dados.escolas;
-            }
-            if (Array.isArray(dados.adminsMaster) && dados.adminsMaster.length > 0) {
-              this.adminsMaster = dados.adminsMaster;
-            }
-            setTimeout(() => {
-              this.ignorandoProximoSync = false;
-            }, 150);
-          } else {
-            this.salvarEstadoNaNuvem();
-          }
-        }, (err) => {
-          console.warn('Aviso Firestore:', err.message);
-        });
-      },
-
-      async salvarEstadoNaNuvem() {
-        if (!authFirebase.currentUser) return;
-        this.salvandoNaNuvem = true;
-        clearTimeout(this._debounceSyncTimer);
-        try {
-          const payload = JSON.parse(JSON.stringify({
-            escolas: this.escolas,
-            adminsMaster: this.adminsMaster,
-            atualizadoEm: new Date().toISOString()
-          }));
-          await setDoc(docEstadoGlobal, payload);
-        } catch (err) {
-          console.warn('Falha temporária ao sincronizar com Firestore:', err.message);
-        } finally {
-          this._debounceSyncTimer = setTimeout(() => {
-            this.salvandoNaNuvem = false;
-          }, 600);
+          }, 300);
         }
       },
 
