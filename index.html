@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v1.4</title>
+  <title>Portal de Redação — Plataforma Online v1.3</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v1.4' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v1.3' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -583,7 +583,7 @@
               <tbody class="divide-y divide-slate-100 text-sm">
                 <tr v-for="m in escolaAtiva.equipe" :key="m.id" class="hover:bg-slate-50/70">
                   <td class="py-3.5 px-5 font-semibold text-slate-900">{{ m.nome }}</td>
-                  <td class="py-3.5 px-4 text-blue-800 text-xs font-mono">{{ m.usuario || gerarUsuarioEquipeUnico(m.nome, escolaAtiva) }}</td>
+                  <td class="py-3.5 px-4 text-blue-800 text-xs font-mono">{{ m.usuario || gerarUsuarioEquipeUnico(m.nome, m.id) }}</td>
                   <td class="py-3.5 px-4 text-slate-600 text-xs font-mono">{{ m.email }}</td>
                   <td class="py-3.5 px-4">
                     <div class="flex flex-wrap gap-1.5">
@@ -620,7 +620,7 @@
           </div>
 
           <div class="space-y-5">
-            <div v-for="turma in escolaAtiva.turmas" :key="turma.id" class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+            <div v-for="turma in turmasOrdenadas" :key="turma.id" class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
               <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 class="font-extrabold text-slate-900 text-base">{{ turma.nome }} <span class="text-xs font-medium text-slate-500">• {{ turma.turno }}</span></h3>
@@ -932,7 +932,7 @@
           <div class="flex flex-wrap gap-2">
             <select v-model="filtroTurmaPendencia" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-300 text-xs font-semibold">
               <option value="todas">Todas as Turmas</option>
-              <option v-for="t in escolaAtiva.turmas" :key="t.id" :value="t.id">{{ t.nome }}</option>
+              <option v-for="t in turmasOrdenadas" :key="t.id" :value="t.id">{{ t.nome }}</option>
             </select>
             <input v-model.trim="buscaAlunoPendencia" type="text" placeholder="Buscar aluno..." class="px-3.5 py-2 rounded-2xl bg-white border border-slate-300 text-xs" />
           </div>
@@ -1291,7 +1291,7 @@
   <!-- MODAL: ADICIONAR / EDITAR ALUNO -->
   <div v-if="modalAluno" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <h3 class="text-lg font-extrabold text-slate-900">{{ alunoEmEdicao ? 'Editar Estudante' : 'Cadastrar Estudante' }}</h3>
+      <h3 class="text-lg font-extrabold text-slate-900">{{ alunoEmEdicaoId ? 'Editar Estudante' : 'Cadastrar Estudante' }}</h3>
       <form @submit.prevent="salvarAluno" class="space-y-3">
         <div>
           <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome Completo</label>
@@ -1431,7 +1431,7 @@
       <div>
         <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Selecione as Turmas</label>
         <div class="space-y-1.5 max-h-36 overflow-y-auto p-3 rounded-2xl bg-slate-50 border border-slate-200">
-          <label v-for="t in escolaAtiva.turmas" :key="t.id" class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+          <label v-for="t in turmasOrdenadas" :key="t.id" class="flex items-center gap-2 text-xs font-medium cursor-pointer">
             <input type="checkbox" :value="t.id" v-model="formLancamento.turmasIds" />
             <span>{{ t.nome }} ({{ t.alunos.length }} alunos)</span>
           </label>
@@ -1588,7 +1588,6 @@
     onAuthStateChanged
   } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
   import {
-    getFirestore,
     initializeFirestore,
     doc,
     setDoc,
@@ -1617,9 +1616,11 @@
       return {
         nuvemConectada: false,
         ignorandoProximoSync: false,
+        salvandoNaNuvem: false,
         carregandoGoogle: false,
         _unsubscribeSnapshot: null,
         _debounceSyncTimer: null,
+        _toastTimer: null,
 
         adminsMaster: [
           {
@@ -1660,11 +1661,11 @@
         modalTurma: false,
         formTurma: { nome: '', turno: 'Manhã' },
         modalAluno: false,
-        turmaAlvoAluno: null,
-        alunoEmEdicao: null,
+        turmaAlvoId: null,
+        alunoEmEdicaoId: null,
         formAluno: { nome: '', usuario: '', matricula: '', senha: '123' },
 
-        // Propostas & Lançamento
+        // Propostas e Correção
         modalEditorProposta: false,
         propostaEmEdicao: null,
         formProposta: {
@@ -1676,24 +1677,17 @@
           rubrica: []
         },
         modalLancamento: { visivel: false, proposta: null },
-        formLancamento: {
-          turmasIds: [],
-          prazo: '',
-          modoCorrecao: 'manual',
-          modoAvaliacao: false,
-          tempoLimiteMinutos: 50
-        },
+        formLancamento: { turmasIds: [], prazo: '', modoCorrecao: 'manual', modoAvaliacao: false, tempoLimiteMinutos: 50 },
 
-        // Correções e Pendências
         filtroPropostaCorrecao: 'todas',
         entregaEmCorrecao: null,
-        corrigindoIA: false,
         formCorrecao: { criterios: [], comentario: '', alertaEtico: false },
+        corrigindoIA: false,
+
+        // Auditoria / Ficha Aluno / Gemini
         filtroTurmaPendencia: 'todas',
         buscaAlunoPendencia: '',
         modalFichaAluno: { visivel: false, aluno: null, turma: null },
-
-        // Chave Gemini
         modalChaveGemini: false,
         chaveGeminiInput: localStorage.getItem('portal_redacao_gemini_key') || '',
 
@@ -1707,60 +1701,10 @@
         _timerProva: null,
         _listenersProvaAtivos: false,
         modalPrimeiroAcesso: false,
-        formPrimeiroAcesso: { email: '', novaSenha: '', confirmarSenha: '' },
+        formPrimeiroAcesso: { novaSenha: '', confirmarSenha: '' },
 
-        // Banco de Escolas (sincronizado com Firestore)
-        escolas: [
-          {
-            id: 'esc-1',
-            nome: 'Colégio Estadual Novo Horizonte',
-            cidade: 'Arapoti - PR',
-            corPrimaria: '#1e40af',
-            logoUrl: '',
-            ativa: true,
-            equipe: [
-              { id: 'eq-1', nome: 'Helena Martins', usuario: 'helena.martins', email: 'helena.gestao@horizonte.edu.br', senha: '123', perfis: ['gestor', 'coordenador'] },
-              { id: 'eq-2', nome: 'Prof. Carlos Mendes', usuario: 'carlos.mendes', email: 'carlos.prof@horizonte.edu.br', senha: '123', perfis: ['professor'] }
-            ],
-            turmas: [
-              {
-                id: 'tur-1',
-                nome: '3ª Série A',
-                turno: 'Manhã',
-                alunos: [
-                  { id: 'al-1', nome: 'Lucas Andrade', usuario: 'lucas.andrade', matricula: '20260101', senha: '123', primeiroAcessoPendente: false },
-                  { id: 'al-2', nome: 'Gabriel Almeida Costa', usuario: 'gabriel.costa', matricula: '20260144', senha: '123', primeiroAcessoPendente: false }
-                ]
-              }
-            ],
-            propostas: [
-              {
-                id: 'prop-1',
-                titulo: 'Os desafios da inteligência artificial na democratização do ensino brasileiro',
-                genero: 'Dissertação-Argumentativa (ENEM)',
-                minPalavras: 150,
-                maxPalavras: 450,
-                compartilhadaEscola: true,
-                comandoHtml: '<p><strong>Texto I:</strong> A inteligência artificial generativa tem transformado salas de aula ao redor do mundo, oferecendo tutoria personalizada. Contudo, a desigualdade de acesso à internet banda larga e dispositivos adequados ainda limita esse avanço nas escolas públicas brasileiras.</p><p><strong>Proposta:</strong> Com base nos textos motivadores e em seus conhecimentos, redija um texto dissertativo-argumentativo em modalidade escrita formal da língua portuguesa sobre o tema <em>"Os desafios da inteligência artificial na democratização do ensino brasileiro"</em>.</p>',
-                rubrica: [
-                  { id: 'c1', nome: 'Competência 1 — Norma Culta', descricao: 'Domínio da modalidade escrita formal da língua portuguesa.', peso: 200 },
-                  { id: 'c2', nome: 'Competência 2 — Compreensão do Tema', descricao: 'Compreender a proposta e aplicar repertório sociocultural.', peso: 200 },
-                  { id: 'c3', nome: 'Competência 3 — Argumentação', descricao: 'Selecionar, relacionar e organizar argumentos em defesa de um ponto de vista.', peso: 200 },
-                  { id: 'c4', nome: 'Competência 4 — Coesão Textual', descricao: 'Conhecimento dos mecanismos linguísticos de construção da argumentação.', peso: 200 },
-                  { id: 'c5', nome: 'Competência 5 — Proposta de Intervenção', descricao: 'Elaborar proposta de intervenção respeitando os direitos humanos.', peso: 200 }
-                ],
-                lancada: true,
-                turmasIds: ['tur-1'],
-                prazo: '2026-12-30T23:59',
-                modoCorrecao: 'ia',
-                modoAvaliacao: false,
-                tempoLimiteMinutos: 50
-              }
-            ],
-            entregas: [],
-            alertas: []
-          }
-        ]
+        // Base de Escolas (sincronizada com Firestore)
+        escolas: []
       };
     },
 
@@ -1768,8 +1712,11 @@
       escolaAtiva() {
         return this.escolas.find(e => e.id === this.escolaAtivaId) || null;
       },
-      vinculoPreview() {
-        return this.usuarioLogado?.vinculos?.[this.vinculoSelecionadoIndex] || null;
+      turmasOrdenadas() {
+        if (!this.escolaAtiva || !Array.isArray(this.escolaAtiva.turmas)) return [];
+        return [...this.escolaAtiva.turmas].sort((a, b) =>
+          (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { numeric: true, sensitivity: 'base' })
+        );
       },
       entregasPendentesCorrecao() {
         if (!this.escolaAtiva) return [];
@@ -1784,29 +1731,24 @@
         });
       },
       notaFinalCalculadaCorrecao() {
-        return this.formCorrecao.criterios.reduce((soma, c) => soma + Number(c.notaAtribuida || 0), 0);
+        return this.formCorrecao.criterios.reduce((acc, c) => acc + Number(c.notaAtribuida || 0), 0);
       },
       alertasEscola() {
         return this.escolaAtiva?.alertas || [];
       },
       taxaEntregaGeral() {
         if (!this.escolaAtiva) return 0;
+        const abertas = this.escolaAtiva.propostas.filter(p => p.lancada);
         let esperadas = 0;
-        let entregues = 0;
-        for (const p of this.escolaAtiva.propostas.filter(pr => pr.lancada)) {
-          for (const tId of p.turmasIds || []) {
-            const t = this.escolaAtiva.turmas.find(tu => tu.id === tId);
-            if (t) {
-              esperadas += t.alunos.length;
-              for (const al of t.alunos) {
-                if (this.escolaAtiva.entregas.some(e => e.propostaId === p.id && e.alunoId === al.id && e.status !== 'rascunho')) {
-                  entregues++;
-                }
-              }
-            }
+        for (const p of abertas) {
+          for (const tId of (p.turmasIds || [])) {
+            const t = this.escolaAtiva.turmas.find(x => x.id === tId);
+            if (t) esperadas += t.alunos.length;
           }
         }
-        return esperadas === 0 ? 0 : Math.round((entregues / esperadas) * 100);
+        if (esperadas === 0) return 100;
+        const entregues = this.escolaAtiva.entregas.filter(e => e.status !== 'rascunho').length;
+        return Math.min(100, Math.round((entregues / esperadas) * 100));
       },
       mediaGeralEscola() {
         if (!this.escolaAtiva) return '—';
@@ -1817,39 +1759,27 @@
       },
       listaAuditoriaAlunos() {
         if (!this.escolaAtiva) return [];
-        const lista = [];
-        const propostasAbertas = this.escolaAtiva.propostas.filter(p => p.lancada);
-        for (const turma of this.escolaAtiva.turmas) {
-          if (this.filtroTurmaPendencia !== 'todas' && turma.id !== this.filtroTurmaPendencia) continue;
-          for (const aluno of turma.alunos) {
-            if (this.buscaAlunoPendencia && !aluno.nome.toLowerCase().includes(this.buscaAlunoPendencia.toLowerCase())) continue;
-            const propsDoAluno = propostasAbertas.filter(p => (p.turmasIds || []).includes(turma.id));
-            let devendo = 0;
-            let entregues = 0;
-            for (const p of propsDoAluno) {
-              const ent = this.escolaAtiva.entregas.find(e => e.propostaId === p.id && e.alunoId === aluno.id && e.status !== 'rascunho');
-              if (ent) entregues++;
-              else devendo++;
-            }
-            lista.push({ aluno, turma, devendo, entregues });
+        const abertas = this.escolaAtiva.propostas.filter(p => p.lancada);
+        const busca = this.buscaAlunoPendencia.toLowerCase();
+        const resultado = [];
+        for (const t of this.turmasOrdenadas) {
+          if (this.filtroTurmaPendencia !== 'todas' && t.id !== this.filtroTurmaPendencia) continue;
+          for (const al of t.alunos) {
+            if (busca && !al.nome.toLowerCase().includes(busca)) continue;
+            const propsTurma = abertas.filter(p => (p.turmasIds || []).includes(t.id));
+            const entregues = this.escolaAtiva.entregas.filter(e => e.alunoId === al.id && e.status !== 'rascunho').length;
+            const devendo = propsTurma.filter(p => !this.escolaAtiva.entregas.some(e => e.propostaId === p.id && e.alunoId === al.id && e.status !== 'rascunho')).length;
+            resultado.push({ aluno: al, turma: t, devendo, entregues });
           }
         }
-        return lista;
+        return resultado;
       },
       historicoFichaAluno() {
-        if (!this.modalFichaAluno.aluno || !this.modalFichaAluno.turma || !this.escolaAtiva) {
-          return { devendo: [], entregues: [] };
-        }
-        const al = this.modalFichaAluno.aluno;
-        const tu = this.modalFichaAluno.turma;
-        const propsTurma = this.escolaAtiva.propostas.filter(p => p.lancada && (p.turmasIds || []).includes(tu.id));
-        const devendo = [];
-        const entregues = [];
-        for (const p of propsTurma) {
-          const ent = this.escolaAtiva.entregas.find(e => e.propostaId === p.id && e.alunoId === al.id && e.status !== 'rascunho');
-          if (ent) entregues.push(ent);
-          else devendo.push(p);
-        }
+        const { aluno, turma } = this.modalFichaAluno;
+        if (!aluno || !turma || !this.escolaAtiva) return { devendo: [], entregues: [] };
+        const abertas = this.escolaAtiva.propostas.filter(p => p.lancada && (p.turmasIds || []).includes(turma.id));
+        const entregues = this.escolaAtiva.entregas.filter(e => e.alunoId === aluno.id && e.status !== 'rascunho');
+        const devendo = abertas.filter(p => !entregues.some(e => e.propostaId === p.id));
         return { devendo, entregues };
       },
       propostasTurmaEstudante() {
@@ -1857,8 +1787,8 @@
         return this.escolaAtiva.propostas.filter(p => p.lancada && (p.turmasIds || []).includes(this.usuarioLogado.turmaId));
       },
       entregaAtualEstudante() {
-        if (!this.propostaAtivaEstudante || !this.usuarioLogado || !this.escolaAtiva) return null;
-        return this.escolaAtiva.entregas.find(e => e.propostaId === this.propostaAtivaEstudante.id && e.alunoId === this.usuarioLogado.id) || null;
+        if (!this.propostaAtivaEstudante) return null;
+        return this.obterEntregaEstudante(this.propostaAtivaEstudante.id);
       },
       somenteLeituraEstudante() {
         const st = this.entregaAtualEstudante?.status;
@@ -1870,18 +1800,15 @@
       escolas: {
         deep: true,
         handler() {
-          if (this.ignorandoProximoSync) {
-            this.ignorandoProximoSync = false;
-            return;
-          }
-          this.agendarSalvamentoNuvem();
+          if (this.ignorandoProximoSync) return;
+          this.salvarEstadoNaNuvem();
         }
       },
       adminsMaster: {
         deep: true,
         handler() {
           if (this.ignorandoProximoSync) return;
-          this.agendarSalvamentoNuvem();
+          this.salvarEstadoNaNuvem();
         }
       }
     },
@@ -1913,6 +1840,7 @@
         if (this._unsubscribeSnapshot) return;
         this._unsubscribeSnapshot = onSnapshot(docEstadoGlobal, (snap) => {
           this.nuvemConectada = true;
+          if (this.salvandoNaNuvem) return;
           if (snap.exists()) {
             const dados = snap.data();
             this.ignorandoProximoSync = true;
@@ -1922,26 +1850,21 @@
             if (Array.isArray(dados.adminsMaster) && dados.adminsMaster.length > 0) {
               this.adminsMaster = dados.adminsMaster;
             }
-            this.$nextTick(() => {
+            setTimeout(() => {
               this.ignorandoProximoSync = false;
-            });
+            }, 150);
           } else {
-            this.agendarSalvamentoNuvem();
+            this.salvarEstadoNaNuvem();
           }
         }, (err) => {
           console.warn('Aviso Firestore:', err.message);
         });
       },
 
-      agendarSalvamentoNuvem() {
-        clearTimeout(this._debounceSyncTimer);
-        this._debounceSyncTimer = setTimeout(() => {
-          this.salvarEstadoNaNuvem();
-        }, 800);
-      },
-
       async salvarEstadoNaNuvem() {
         if (!authFirebase.currentUser) return;
+        this.salvandoNaNuvem = true;
+        clearTimeout(this._debounceSyncTimer);
         try {
           const payload = JSON.parse(JSON.stringify({
             escolas: this.escolas,
@@ -1951,7 +1874,131 @@
           await setDoc(docEstadoGlobal, payload);
         } catch (err) {
           console.warn('Falha temporária ao sincronizar com Firestore:', err.message);
+        } finally {
+          this._debounceSyncTimer = setTimeout(() => {
+            this.salvandoNaNuvem = false;
+          }, 600);
         }
+      },
+
+      exibirToast(texto, tipo = 'sucesso') {
+        this.toast = { visivel: true, texto, tipo };
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => {
+          this.toast.visivel = false;
+        }, 4000);
+      },
+
+      abrirConfirmacao(titulo, mensagem, acao) {
+        this.modalConfirmacao = { visivel: true, titulo, mensagem, acao };
+      },
+
+      executarAcaoConfirmada() {
+        const fn = this.modalConfirmacao.acao;
+        this.modalConfirmacao.visivel = false;
+        this.modalConfirmacao.acao = null;
+        if (typeof fn === 'function') fn();
+      },
+
+      traduzirPerfil(perfil) {
+        const mapa = {
+          master: 'Dono da Plataforma (Master)',
+          gestor: 'Gestor Escolar',
+          coordenador: 'Coordenador Pedagógico',
+          professor: 'Professor',
+          estudante: 'Estudante'
+        };
+        return mapa[perfil] || perfil;
+      },
+
+      // =====================================================================
+      // GERAÇÃO E VALIDAÇÃO GLOBAL DE USUÁRIOS (nome.sobrenome)
+      // =====================================================================
+      obterTodosUsuariosExistentes(ignorarId = null) {
+        const usados = new Set();
+        for (const esc of this.escolas) {
+          for (const m of (esc.equipe || [])) {
+            if (ignorarId && m.id === ignorarId) continue;
+            if (m.usuario) usados.add(m.usuario.toLowerCase());
+          }
+          for (const t of (esc.turmas || [])) {
+            for (const a of (t.alunos || [])) {
+              if (ignorarId && a.id === ignorarId) continue;
+              if (a.usuario) usados.add(a.usuario.toLowerCase());
+            }
+          }
+        }
+        return usados;
+      },
+
+      gerarBaseLoginNome(nomeCompleto, fallback = 'usuario') {
+        const limpo = (nomeCompleto || '')
+          .replace(/^(prof\.?|professor(a)?)\s+/i, '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z\s]/g, '')
+          .trim();
+        const partes = limpo.split(/\s+/).filter(Boolean);
+        if (partes.length > 1) return `${partes[0]}.${partes[partes.length - 1]}`;
+        return partes[0] || fallback;
+      },
+
+      gerarUsuarioEquipeUnico(nomeCompleto, ignorarId = null) {
+        const base = this.gerarBaseLoginNome(nomeCompleto, 'equipe');
+        const usados = this.obterTodosUsuariosExistentes(ignorarId);
+        if (!usados.has(base)) return base;
+        let cont = 2;
+        while (usados.has(`${base}${cont}`)) cont++;
+        return `${base}${cont}`;
+      },
+
+      gerarUsuarioAlunoUnico(nomeCompleto, ignorarId = null) {
+        const base = this.gerarBaseLoginNome(nomeCompleto, 'aluno');
+        const usados = this.obterTodosUsuariosExistentes(ignorarId);
+        if (!usados.has(base)) return base;
+        let cont = 2;
+        while (usados.has(`${base}${cont}`)) cont++;
+        return `${base}${cont}`;
+      },
+
+      // =====================================================================
+      // AUTENTICAÇÃO E SELETOR UNIFICADO DE VÍNCULOS
+      // =====================================================================
+      coletarVinculosPorEmail(email, nomeFallback = '') {
+        const emailNorm = (email || '').trim().toLowerCase();
+        const vinculos = [];
+        let nomeDetectado = nomeFallback;
+
+        const admMaster = this.adminsMaster.find(a => a.email.toLowerCase() === emailNorm);
+        if (admMaster) {
+          if (!nomeDetectado) nomeDetectado = admMaster.nome;
+          vinculos.push({
+            escolaId: null,
+            escolaNome: 'Plataforma Central (Administração Geral)',
+            corPrimaria: '#0f172a',
+            logoUrl: '',
+            perfil: 'master'
+          });
+        }
+
+        for (const esc of this.escolas) {
+          if (!esc.ativa) continue;
+          const membro = (esc.equipe || []).find(m => (m.email || '').toLowerCase() === emailNorm);
+          if (membro) {
+            if (!nomeDetectado) nomeDetectado = membro.nome;
+            for (const p of (membro.perfis || [])) {
+              vinculos.push({
+                escolaId: esc.id,
+                escolaNome: esc.nome,
+                corPrimaria: esc.corPrimaria,
+                logoUrl: esc.logoUrl || '',
+                perfil: p
+              });
+            }
+          }
+        }
+        return { vinculos, nomeDetectado: nomeDetectado || emailNorm };
       },
 
       async entrarComGoogle() {
@@ -1959,18 +2006,24 @@
         this.carregandoGoogle = true;
         try {
           const provider = new GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
           const result = await signInWithPopup(authFirebase, provider);
           const user = result.user;
-          const emailGoogle = (user.email || '').toLowerCase();
-          const nomeGoogle = user.displayName || emailGoogle;
+          const email = (user.email || '').toLowerCase();
+          const { vinculos, nomeDetectado } = this.coletarVinculosPorEmail(email, user.displayName || '');
 
-          const { vinculos, nomeDetectado } = this.coletarVinculosPorEmail(emailGoogle, nomeGoogle);
           if (vinculos.length === 0) {
-            this.erroLogin = `O e-mail Google "${emailGoogle}" ainda não está cadastrado como administrador ou membro de nenhuma escola.`;
+            this.erroLogin = `A conta Google "${email}" ainda não possui vínculo cadastrado na plataforma.`;
+            await signInAnonymously(authFirebase);
             return;
           }
 
-          this.usuarioLogado = { nome: nomeDetectado, email: emailGoogle, vinculos };
+          this.usuarioLogado = {
+            nome: nomeDetectado,
+            email,
+            vinculos
+          };
+
           if (vinculos.length === 1) {
             this.aplicarVinculoEscolhido(vinculos[0]);
           } else {
@@ -1978,63 +2031,138 @@
             this.telaAtual = 'seletor';
           }
         } catch (err) {
-          console.error(err);
-          this.erroLogin = 'Não foi possível concluir o login com Google. Verifique se o domínio está autorizado no Firebase Authentication.';
+          console.error('Erro Google Auth:', err);
+          if (err.code === 'auth/unauthorized-domain') {
+            this.erroLogin = 'Domínio não autorizado no Firebase Authentication. Adicione este domínio em Configurações → Domínios autorizados.';
+          } else if (err.code !== 'auth/popup-closed-by-user') {
+            this.erroLogin = 'Não foi possível concluir o login com Google.';
+          }
         } finally {
           this.carregandoGoogle = false;
         }
       },
 
-      coletarVinculosPorEmail(email, nomeFallback) {
-        const vinculos = [];
-        let nomeDetectado = nomeFallback;
-
-        const masterEncontrado = this.adminsMaster.find(a => a.email.toLowerCase() === email.toLowerCase());
-        if (masterEncontrado) {
-          nomeDetectado = masterEncontrado.nome || nomeFallback;
-          vinculos.push({
-            escolaId: null,
-            escolaNome: 'Administração Master (Toda a Plataforma)',
-            corPrimaria: '#0f172a',
-            perfil: 'master'
-          });
+      realizarLogin() {
+        this.erroLogin = '';
+        const id = (this.formLogin.identificador || '').trim().toLowerCase();
+        const senha = this.formLogin.senha;
+        if (!id || !senha) {
+          this.erroLogin = 'Informe seu usuário, matrícula ou e-mail e a sua senha.';
+          return;
         }
 
+        // 1. Verifica Equipe (por usuário nome.sobrenome ou e-mail)
         for (const esc of this.escolas) {
-          const membro = esc.equipe.find(m => m.email.toLowerCase() === email.toLowerCase());
-          if (membro && esc.ativa) {
-            nomeDetectado = membro.nome;
-            for (const p of membro.perfis) {
-              vinculos.push({
-                escolaId: esc.id,
-                escolaNome: esc.nome,
-                corPrimaria: esc.corPrimaria,
-                logoUrl: esc.logoUrl,
-                perfil: p
-              });
+          const membro = (esc.equipe || []).find(m => {
+            const usr = (m.usuario || this.gerarUsuarioEquipeUnico(m.nome, m.id)).toLowerCase();
+            return m.senha === senha && ((m.email || '').toLowerCase() === id || usr === id);
+          });
+          if (membro) {
+            if (!esc.ativa) {
+              this.erroLogin = `O acesso da instituição "${esc.nome}" está temporariamente suspenso.`;
+              return;
+            }
+            const { vinculos } = this.coletarVinculosPorEmail(membro.email, membro.nome);
+            if (vinculos.length === 0) {
+              for (const p of membro.perfis) {
+                vinculos.push({ escolaId: esc.id, escolaNome: esc.nome, corPrimaria: esc.corPrimaria, logoUrl: esc.logoUrl || '', perfil: p });
+              }
+            }
+            this.usuarioLogado = { nome: membro.nome, email: membro.email, vinculos };
+            if (vinculos.length === 1) this.aplicarVinculoEscolhido(vinculos[0]);
+            else {
+              this.vinculoSelecionadoIndex = 0;
+              this.telaAtual = 'seletor';
+            }
+            return;
+          }
+        }
+
+        // 2. Verifica Estudante (por usuário nome.sobrenome, matrícula ou e-mail)
+        for (const esc of this.escolas) {
+          for (const turma of (esc.turmas || [])) {
+            const aluno = (turma.alunos || []).find(a =>
+              a.senha === senha &&
+              ((a.usuario && a.usuario.toLowerCase() === id) ||
+               (a.matricula && a.matricula.toLowerCase() === id) ||
+               (a.email && a.email.toLowerCase() === id))
+            );
+            if (aluno) {
+              if (!esc.ativa) {
+                this.erroLogin = `O acesso da instituição "${esc.nome}" está temporariamente suspenso.`;
+                return;
+              }
+              this.usuarioLogado = {
+                id: aluno.id,
+                nome: aluno.nome,
+                usuario: aluno.usuario,
+                matricula: aluno.matricula,
+                turmaId: turma.id,
+                turmaNome: turma.nome,
+                vinculos: [{ escolaId: esc.id, escolaNome: esc.nome, perfil: 'estudante' }]
+              };
+              this.escolaAtivaId = esc.id;
+              this.perfilAtivo = 'estudante';
+              this.abaEscola = 'mural';
+              this.propostaAtivaEstudante = null;
+              this.telaAtual = 'escola';
+              if (aluno.primeiroAcessoPendente) {
+                this.formPrimeiroAcesso = { novaSenha: '', confirmarSenha: '' };
+                this.modalPrimeiroAcesso = true;
+              }
+              return;
             }
           }
         }
-        return { vinculos, nomeDetectado };
+
+        this.erroLogin = 'Credenciais não encontradas. Verifique usuário/matrícula e senha.';
       },
 
-      adicionarAdminMaster() {
-        const email = (this.formNovoMaster.email || '').trim().toLowerCase();
-        const nome = (this.formNovoMaster.nome || '').trim();
-        if (!email || !nome) return;
-        if (this.adminsMaster.some(a => a.email.toLowerCase() === email)) {
-          this.exibirToast('Este e-mail já está cadastrado como Administrador Master.', 'erro');
+      confirmarVinculo() {
+        const v = this.usuarioLogado?.vinculos?.[this.vinculoSelecionadoIndex];
+        if (!v) return;
+        this.aplicarVinculoEscolhido(v);
+      },
+
+      aplicarVinculoEscolhido(v) {
+        if (!v) return;
+        if (v.perfil === 'master') {
+          this.escolaAtivaId = null;
+          this.perfilAtivo = 'master';
+          this.abaMaster = 'escolas';
+          this.modoSuporteMaster = false;
+          this.telaAtual = 'master';
           return;
         }
-        this.adminsMaster.push({ nome, email, principal: false });
-        this.formNovoMaster = { nome: '', email: '' };
-        this.exibirToast('Novo Administrador Master adicionado!');
+        const esc = this.escolas.find(e => e.id === v.escolaId) || this.escolas.find(e => e.nome === v.escolaNome);
+        if (!esc) {
+          this.exibirToast('Instituição não encontrada.', 'erro');
+          return;
+        }
+        this.escolaAtivaId = esc.id;
+        this.perfilAtivo = v.perfil;
+        this.abaEscola = 'dashboard';
+        this.entregaEmCorrecao = null;
+        this.propostaAtivaEstudante = null;
+        this.telaAtual = 'escola';
       },
 
-      removerAdminMaster(adm) {
-        if (adm.principal) return;
-        this.adminsMaster = this.adminsMaster.filter(a => a.email !== adm.email);
-        this.exibirToast('Administrador Master removido.', 'info');
+      sair() {
+        this.desativarMonitoramentoProva();
+        this.usuarioLogado = null;
+        this.escolaAtivaId = null;
+        this.perfilAtivo = null;
+        this.modoSuporteMaster = false;
+        this.formLogin = { identificador: '', senha: '' };
+        this.erroLogin = '';
+        this.telaAtual = 'login';
+      },
+
+      // =====================================================================
+      // ADMIN MASTER: ESCOLAS, GESTORES E ADMINS
+      // =====================================================================
+      contarAlunosEscola(esc) {
+        return (esc.turmas || []).reduce((acc, t) => acc + (t.alunos?.length || 0), 0);
       },
 
       processarUploadLogo(event, alvoObj) {
@@ -2049,270 +2177,24 @@
             let w = img.width;
             let h = img.height;
             if (w > maxDim || h > maxDim) {
-              if (w > h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-              }
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
             }
             canvas.width = w;
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            alvoObj.logoUrl = canvas.toDataURL('image/png');
+            alvoObj.logoUrl = canvas.toDataURL('image/png', 0.85);
+            this.salvarEstadoNaNuvem();
             this.exibirToast('Logotipo carregado com sucesso!');
           };
           img.src = e.target.result;
         };
         reader.readAsDataURL(file);
-        event.target.value = '';
-      },
-
-      obterTodosUsuariosExistentes(ignorarId = null) {
-        const existentes = new Set();
-        for (const esc of this.escolas) {
-          for (const m of esc.equipe) {
-            if (m.id !== ignorarId && m.usuario) {
-              existentes.add(m.usuario.toLowerCase());
-            }
-          }
-          for (const t of esc.turmas) {
-            for (const a of t.alunos) {
-              if (a.id !== ignorarId && a.usuario) {
-                existentes.add(a.usuario.toLowerCase());
-              }
-            }
-          }
-        }
-        return existentes;
-      },
-
-      gerarUsuarioEquipeUnico(nomeCompleto, escola, ignorarId = null) {
-        const limpo = (nomeCompleto || '')
-          .replace(/^(prof\.?|professor(a)?)\s+/i, '')
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase()
-          .replace(/[^a-z\s]/g, '')
-          .trim();
-        const partes = limpo.split(/\s+/).filter(Boolean);
-        const base = partes.length > 1 ? `${partes[0]}.${partes[partes.length - 1]}` : (partes[0] || 'equipe');
-
-        const existentes = this.obterTodosUsuariosExistentes(ignorarId);
-        if (!existentes.has(base)) return base;
-        let contador = 2;
-        while (existentes.has(`${base}${contador}`)) contador++;
-        return `${base}${contador}`;
-      },
-
-      gerarUsuarioAlunoUnico(nomeCompleto, ignorarId = null) {
-        const limpo = (nomeCompleto || '')
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase()
-          .replace(/[^a-z\s]/g, '')
-          .trim();
-        const partes = limpo.split(/\s+/).filter(Boolean);
-        const base = partes.length > 1 ? `${partes[0]}.${partes[partes.length - 1]}` : (partes[0] || 'aluno');
-
-        const existentes = this.obterTodosUsuariosExistentes(ignorarId);
-        if (!existentes.has(base)) return base;
-        let contador = 2;
-        while (existentes.has(`${base}${contador}`)) contador++;
-        return `${base}${contador}`;
-      },
-
-      aplicarVinculoEscolhido(v) {
-        if (!v) {
-          this.exibirToast('Selecione um ambiente válido para continuar.', 'erro');
-          return;
-        }
-        this.modoSuporteMaster = false;
-        if (v.perfil === 'master') {
-          this.escolaAtivaId = null;
-          this.perfilAtivo = 'master';
-          this.abaMaster = 'escolas';
-          this.telaAtual = 'master';
-        } else {
-          const escolaEncontrada = this.escolas.find(e => e.id === v.escolaId) || this.escolas.find(e => e.nome === v.escolaNome);
-          if (!escolaEncontrada) {
-            this.exibirToast('Não foi possível localizar os dados desta instituição.', 'erro');
-            return;
-          }
-          this.escolaAtivaId = escolaEncontrada.id;
-          this.perfilAtivo = v.perfil;
-          this.abaEscola = v.perfil === 'estudante' ? 'mural' : 'dashboard';
-          this.propostaAtivaEstudante = null;
-          this.entregaEmCorrecao = null;
-          this.telaAtual = 'escola';
-        }
-      },
-
-      exibirToast(texto, tipo = 'sucesso') {
-        this.toast = { visivel: true, texto, tipo };
-        clearTimeout(this._toastTimer);
-        this._toastTimer = setTimeout(() => {
-          this.toast.visivel = false;
-        }, 4000);
-      },
-
-      confirmarVinculo() {
-        const lista = this.usuarioLogado?.vinculos || [];
-        const v = lista[this.vinculoSelecionadoIndex] || lista[0];
-        if (!v) {
-          this.exibirToast('Nenhum vínculo selecionado.', 'erro');
-          return;
-        }
-        this.aplicarVinculoEscolhido(v);
-      },
-
-      abrirConfirmacao(titulo, mensagem, acao) {
-        this.modalConfirmacao = { visivel: true, titulo, mensagem, acao };
-      },
-
-      executarAcaoConfirmada() {
-        const fn = this.modalConfirmacao.acao;
-        this.modalConfirmacao.visivel = false;
-        this.modalConfirmacao.acao = null;
-        if (typeof fn === 'function') {
-          fn();
-        }
-      },
-
-      traduzirPerfil(perfil) {
-        const mapa = {
-          master: 'Dono da Plataforma',
-          gestor: 'Gestor Escolar',
-          coordenador: 'Coordenador Pedagógico',
-          professor: 'Professor',
-          estudante: 'Estudante'
-        };
-        return mapa[perfil] || perfil;
-      },
-
-      // =====================================================================
-      // AUTENTICAÇÃO POR USUÁRIO/MATRÍCULA/E-MAIL E SENHA
-      // =====================================================================
-      realizarLogin() {
-        this.erroLogin = '';
-        const id = (this.formLogin.identificador || '').trim().toLowerCase();
-        const senha = this.formLogin.senha;
-
-        if (!id || !senha) {
-          this.erroLogin = 'Informe seu usuário, matrícula ou e-mail e a sua senha.';
-          return;
-        }
-
-        if (this.adminsMaster.some(a => a.email.toLowerCase() === id) || id === 'assis.gabriel') {
-          this.erroLogin = 'As contas de Administrador Master utilizam acesso protegido via Google. Clique em "Entrar com Conta Google" abaixo.';
-          return;
-        }
-
-        const vinculosEquipe = [];
-        let nomeEquipe = '';
-        let emailEquipe = '';
-
-        for (const esc of this.escolas) {
-          const membro = esc.equipe.find(m => {
-            const userMembro = (m.usuario || this.gerarUsuarioEquipeUnico(m.nome, esc)).toLowerCase();
-            return m.senha === senha && (m.email.toLowerCase() === id || userMembro === id);
-          });
-          if (membro) {
-            if (!esc.ativa) {
-              this.erroLogin = `O acesso da instituição "${esc.nome}" está temporariamente suspenso.`;
-              return;
-            }
-            nomeEquipe = membro.nome;
-            emailEquipe = membro.email;
-            for (const p of membro.perfis) {
-              vinculosEquipe.push({
-                escolaId: esc.id,
-                escolaNome: esc.nome,
-                corPrimaria: esc.corPrimaria,
-                logoUrl: esc.logoUrl,
-                perfil: p
-              });
-            }
-          }
-        }
-
-        if (vinculosEquipe.length > 0) {
-          this.usuarioLogado = { nome: nomeEquipe, email: emailEquipe, vinculos: vinculosEquipe };
-          if (vinculosEquipe.length === 1) {
-            this.aplicarVinculoEscolhido(vinculosEquipe[0]);
-          } else {
-            this.vinculoSelecionadoIndex = 0;
-            this.telaAtual = 'seletor';
-          }
-          return;
-        }
-
-        for (const esc of this.escolas) {
-          for (const turma of esc.turmas) {
-            const aluno = turma.alunos.find(a =>
-              a.senha === senha && (
-                (a.usuario && a.usuario.toLowerCase() === id) ||
-                (a.matricula && a.matricula.toLowerCase() === id) ||
-                (a.email && a.email.toLowerCase() === id)
-              )
-            );
-            if (aluno) {
-              if (!esc.ativa) {
-                this.erroLogin = `O acesso da instituição "${esc.nome}" está temporariamente suspenso.`;
-                return;
-              }
-              this.usuarioLogado = {
-                id: aluno.id,
-                nome: aluno.nome,
-                usuario: aluno.usuario,
-                matricula: aluno.matricula,
-                email: aluno.email,
-                turmaId: turma.id,
-                turmaNome: turma.nome,
-                vinculos: [{ escolaId: esc.id, escolaNome: esc.nome, perfil: 'estudante' }]
-              };
-              this.escolaAtivaId = esc.id;
-              this.perfilAtivo = 'estudante';
-              this.abaEscola = 'mural';
-              this.propostaAtivaEstudante = null;
-              this.telaAtual = 'escola';
-
-              if (aluno.primeiroAcessoPendente) {
-                this.formPrimeiroAcesso = { email: aluno.email || '', novaSenha: '', confirmarSenha: '' };
-                this.modalPrimeiroAcesso = true;
-              }
-              return;
-            }
-          }
-        }
-
-        this.erroLogin = 'Credenciais não encontradas. Verifique seu usuário/matrícula e senha.';
-      },
-
-      sair() {
-        this.desativarMonitoramentoProva();
-        this.usuarioLogado = null;
-        this.escolaAtivaId = null;
-        this.perfilAtivo = null;
-        this.modoSuporteMaster = false;
-        this.propostaAtivaEstudante = null;
-        this.entregaEmCorrecao = null;
-        this.formLogin = { identificador: '', senha: '' };
-        this.erroLogin = '';
-        this.telaAtual = 'login';
-      },
-
-      // =====================================================================
-      // ADMIN MASTER (ESCOLAS & BACKUP)
-      // =====================================================================
-      contarAlunosEscola(esc) {
-        return esc.turmas.reduce((acc, t) => acc + t.alunos.length, 0);
       },
 
       criarNovaEscola() {
-        const nova = {
+        const novaEsc = {
           id: 'esc-' + Date.now(),
           nome: this.formNovaEscola.nome,
           cidade: this.formNovaEscola.cidade,
@@ -2323,9 +2205,9 @@
             {
               id: 'eq-' + Date.now(),
               nome: this.formNovaEscola.gestorNome,
-              usuario: this.gerarUsuarioEquipeUnico(this.formNovaEscola.gestorNome, { equipe: [] }),
+              usuario: this.gerarUsuarioEquipeUnico(this.formNovaEscola.gestorNome),
               email: this.formNovaEscola.gestorEmail,
-              senha: this.formNovaEscola.gestorSenha,
+              senha: this.formNovaEscola.gestorSenha || '123',
               perfis: ['gestor']
             }
           ],
@@ -2334,31 +2216,31 @@
           entregas: [],
           alertas: []
         };
-        this.escolas.push(nova);
-        this.formNovaEscola = { nome: '', cidade: '', corPrimaria: '#1e40af', logoUrl: '', gestorNome: '', gestorEmail: '', gestorSenha: '123' };
+        this.escolas.push(novaEsc);
         this.modalNovaEscola = false;
-        this.exibirToast(`Escola "${nova.nome}" cadastrada!`);
+        this.formNovaEscola = { nome: '', cidade: '', corPrimaria: '#1e40af', logoUrl: '', gestorNome: '', gestorEmail: '', gestorSenha: '123' };
+        this.salvarEstadoNaNuvem();
+        this.exibirToast('Escola cadastrada com sucesso!');
       },
 
       alternarStatusEscola(esc) {
         esc.ativa = !esc.ativa;
-        this.exibirToast(esc.ativa ? 'Acesso da escola reativado.' : 'Acesso da escola suspenso.', 'info');
+        this.salvarEstadoNaNuvem();
+        this.exibirToast(esc.ativa ? 'Acesso da escola reativado!' : 'Acesso da escola suspenso.', 'info');
       },
 
       confirmarExclusaoEscola(esc) {
         if (esc.turmas && esc.turmas.length > 0) {
-          this.exibirToast(`Não é possível excluir "${esc.nome}" enquanto houver ${esc.turmas.length} turma(s) cadastrada(s). Exclua as turmas primeiro ou suspenda o acesso.`, 'erro');
+          this.exibirToast(`Não é possível excluir "${esc.nome}" enquanto houver ${esc.turmas.length} turma(s) cadastrada(s).`, 'erro');
           return;
         }
         this.abrirConfirmacao(
-          'Excluir Escola Permanentemente',
-          `Tem certeza que deseja excluir "${esc.nome}"? Esta ação não pode ser desfeita.`,
+          'Excluir Escola Cliente',
+          `Deseja realmente excluir "${esc.nome}" permanentemente da plataforma?`,
           () => {
             this.escolas = this.escolas.filter(e => e.id !== esc.id);
-            if (this.escolaAtivaId === esc.id) {
-              this.escolaAtivaId = null;
-            }
-            this.exibirToast(`Instituição "${esc.nome}" excluída.`, 'info');
+            this.salvarEstadoNaNuvem();
+            this.exibirToast('Escola excluída.', 'info');
           }
         );
       },
@@ -2375,7 +2257,6 @@
         this.modoSuporteMaster = false;
         this.escolaAtivaId = null;
         this.perfilAtivo = 'master';
-        this.abaMaster = 'escolas';
         this.telaAtual = 'master';
       },
 
@@ -2390,12 +2271,13 @@
         esc.equipe.push({
           id: 'eq-' + Date.now(),
           nome: this.formNovoGestorMaster.nome,
-          usuario: this.gerarUsuarioEquipeUnico(this.formNovoGestorMaster.nome, esc),
+          usuario: this.gerarUsuarioEquipeUnico(this.formNovoGestorMaster.nome),
           email: this.formNovoGestorMaster.email,
-          senha: this.formNovoGestorMaster.senha,
+          senha: this.formNovoGestorMaster.senha || '123',
           perfis: ['gestor']
         });
         this.formNovoGestorMaster = { nome: '', email: '', senha: '123' };
+        this.salvarEstadoNaNuvem();
         this.exibirToast('Gestor adicionado à escola!');
       },
 
@@ -2403,7 +2285,31 @@
         const esc = this.modalGestoresEscola.escola;
         if (!esc) return;
         esc.equipe = esc.equipe.filter(m => m.id !== gestor.id);
+        this.salvarEstadoNaNuvem();
         this.exibirToast('Gestor removido.', 'info');
+      },
+
+      adicionarAdminMaster() {
+        const email = this.formNovoMaster.email.toLowerCase();
+        if (this.adminsMaster.some(a => a.email.toLowerCase() === email)) {
+          this.exibirToast('Este e-mail já é Administrador Master.', 'erro');
+          return;
+        }
+        this.adminsMaster.push({
+          nome: this.formNovoMaster.nome,
+          email,
+          principal: false
+        });
+        this.formNovoMaster = { nome: '', email: '' };
+        this.salvarEstadoNaNuvem();
+        this.exibirToast('Administrador Master adicionado!');
+      },
+
+      removerAdminMaster(adm) {
+        if (adm.principal) return;
+        this.adminsMaster = this.adminsMaster.filter(a => a.email !== adm.email);
+        this.salvarEstadoNaNuvem();
+        this.exibirToast('Administrador removido.', 'info');
       },
 
       exportarBackupJSON() {
@@ -2422,25 +2328,20 @@
         const reader = new FileReader();
         reader.onload = (e) => {
           try {
-            const parsed = JSON.parse(e.target.result);
-            if (Array.isArray(parsed.escolas)) {
-              this.escolas = parsed.escolas;
-              if (Array.isArray(parsed.adminsMaster) && parsed.adminsMaster.length > 0) {
-                this.adminsMaster = parsed.adminsMaster;
-              }
-              this.exibirToast('Backup JSON restaurado e sincronizado!');
-            } else {
-              this.exibirToast('Arquivo JSON inválido.', 'erro');
-            }
+            const dados = JSON.parse(e.target.result);
+            if (Array.isArray(dados.escolas)) this.escolas = dados.escolas;
+            if (Array.isArray(dados.adminsMaster)) this.adminsMaster = dados.adminsMaster;
+            this.salvarEstadoNaNuvem();
+            this.exibirToast('Backup restaurado e sincronizado na nuvem!');
           } catch {
-            this.exibirToast('Erro ao ler arquivo JSON.', 'erro');
+            this.exibirToast('Arquivo JSON inválido.', 'erro');
           }
         };
         reader.readAsText(file);
       },
 
       // =====================================================================
-      // GESTOR ESCOLAR (EQUIPE, TURMAS E ALUNOS)
+      // GESTOR ESCOLAR: EQUIPE, TURMAS E ALUNOS
       // =====================================================================
       abrirModalNovoMembro() {
         this.membroEmEdicao = null;
@@ -2452,7 +2353,7 @@
         this.membroEmEdicao = membro;
         this.formMembro = {
           nome: membro.nome,
-          usuario: membro.usuario || this.gerarUsuarioEquipeUnico(membro.nome, this.escolaAtiva, membro.id),
+          usuario: membro.usuario || '',
           email: membro.email,
           senha: membro.senha,
           perfis: [...membro.perfis]
@@ -2461,17 +2362,19 @@
       },
 
       salvarMembroEquipe() {
+        if (!this.escolaAtiva) return;
         if (this.formMembro.perfis.length === 0) {
-          this.exibirToast('Selecione pelo menos uma função para o membro.', 'erro');
+          this.exibirToast('Selecione pelo menos uma função na escola.', 'erro');
           return;
         }
         const usuarioDigitado = (this.formMembro.usuario || '').trim().toLowerCase();
         const existentes = this.obterTodosUsuariosExistentes(this.membroEmEdicao?.id || null);
         if (usuarioDigitado && existentes.has(usuarioDigitado)) {
-          this.exibirToast(`O usuário "${usuarioDigitado}" já está em uso na plataforma. Escolha outro identificador.`, 'erro');
+          this.exibirToast(`Erro: o usuário "${usuarioDigitado}" já está em uso.`, 'erro');
           return;
         }
-        const usuarioFinal = usuarioDigitado || this.gerarUsuarioEquipeUnico(this.formMembro.nome, this.escolaAtiva, this.membroEmEdicao?.id || null);
+        const usuarioFinal = usuarioDigitado || this.gerarUsuarioEquipeUnico(this.formMembro.nome, this.membroEmEdicao?.id || null);
+
         if (this.membroEmEdicao) {
           this.membroEmEdicao.nome = this.formMembro.nome;
           this.membroEmEdicao.usuario = usuarioFinal;
@@ -2485,12 +2388,13 @@
             nome: this.formMembro.nome,
             usuario: usuarioFinal,
             email: this.formMembro.email,
-            senha: this.formMembro.senha,
+            senha: this.formMembro.senha || '123',
             perfis: [...this.formMembro.perfis]
           });
           this.exibirToast(`Membro adicionado! Usuário: ${usuarioFinal}`);
         }
         this.modalMembroEquipe = false;
+        this.salvarEstadoNaNuvem();
       },
 
       confirmarRemoverMembro(membro) {
@@ -2499,6 +2403,7 @@
           `Deseja realmente remover ${membro.nome} desta escola?`,
           () => {
             this.escolaAtiva.equipe = this.escolaAtiva.equipe.filter(m => m.id !== membro.id);
+            this.salvarEstadoNaNuvem();
             this.exibirToast('Membro removido da equipe.', 'info');
           }
         );
@@ -2510,14 +2415,19 @@
       },
 
       salvarTurma() {
+        if (!this.escolaAtiva) return;
         this.escolaAtiva.turmas.push({
           id: 'tur-' + Date.now(),
           nome: this.formTurma.nome,
           turno: this.formTurma.turno,
           alunos: []
         });
+        this.escolaAtiva.turmas.sort((a, b) =>
+          (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { numeric: true, sensitivity: 'base' })
+        );
         this.modalTurma = false;
-        this.exibirToast('Turma criada com sucesso!');
+        this.salvarEstadoNaNuvem();
+        this.exibirToast('Turma criada e salva na nuvem!');
       },
 
       confirmarRemoverTurma(turma) {
@@ -2530,42 +2440,51 @@
           `Deseja excluir a turma vazia "${turma.nome}"?`,
           () => {
             this.escolaAtiva.turmas = this.escolaAtiva.turmas.filter(t => t.id !== turma.id);
+            this.salvarEstadoNaNuvem();
             this.exibirToast('Turma excluída.', 'info');
           }
         );
       },
 
       abrirModalNovoAluno(turma) {
-        this.turmaAlvoAluno = turma;
-        this.alunoEmEdicao = null;
+        this.turmaAlvoId = turma.id;
+        this.alunoEmEdicaoId = null;
         this.formAluno = { nome: '', usuario: '', matricula: '', senha: '123' };
         this.modalAluno = true;
       },
 
       abrirModalEditarAluno(turma, aluno) {
-        this.turmaAlvoAluno = turma;
-        this.alunoEmEdicao = aluno;
+        this.turmaAlvoId = turma.id;
+        this.alunoEmEdicaoId = aluno.id;
         this.formAluno = { nome: aluno.nome, usuario: aluno.usuario || '', matricula: aluno.matricula || '', senha: aluno.senha };
         this.modalAluno = true;
       },
 
       salvarAluno() {
+        const turmaViva = this.escolaAtiva?.turmas.find(t => t.id === this.turmaAlvoId);
+        if (!turmaViva) {
+          this.exibirToast('Turma não encontrada. Tente novamente.', 'erro');
+          return;
+        }
         const usuarioDigitado = (this.formAluno.usuario || '').trim().toLowerCase();
-        const existentes = this.obterTodosUsuariosExistentes(this.alunoEmEdicao?.id || null);
+        const existentes = this.obterTodosUsuariosExistentes(this.alunoEmEdicaoId || null);
         if (usuarioDigitado && existentes.has(usuarioDigitado)) {
           this.exibirToast(`Erro: o usuário "${usuarioDigitado}" já pertence a outro estudante ou professor.`, 'erro');
           return;
         }
-        const usuarioFinal = usuarioDigitado || this.gerarUsuarioAlunoUnico(this.formAluno.nome, this.alunoEmEdicao?.id || null);
+        const usuarioFinal = usuarioDigitado || this.gerarUsuarioAlunoUnico(this.formAluno.nome, this.alunoEmEdicaoId || null);
 
-        if (this.alunoEmEdicao) {
-          this.alunoEmEdicao.nome = this.formAluno.nome;
-          this.alunoEmEdicao.usuario = usuarioFinal;
-          this.alunoEmEdicao.matricula = this.formAluno.matricula;
-          this.alunoEmEdicao.senha = this.formAluno.senha;
+        if (this.alunoEmEdicaoId) {
+          const alunoVivo = turmaViva.alunos.find(a => a.id === this.alunoEmEdicaoId);
+          if (alunoVivo) {
+            alunoVivo.nome = this.formAluno.nome;
+            alunoVivo.usuario = usuarioFinal;
+            alunoVivo.matricula = this.formAluno.matricula;
+            alunoVivo.senha = this.formAluno.senha;
+          }
           this.exibirToast('Dados do estudante atualizados!');
         } else {
-          this.turmaAlvoAluno.alunos.push({
+          turmaViva.alunos.push({
             id: 'al-' + Date.now(),
             nome: this.formAluno.nome,
             usuario: usuarioFinal,
@@ -2575,7 +2494,9 @@
           });
           this.exibirToast(`Estudante cadastrado! Login gerado: ${usuarioFinal}`);
         }
+        turmaViva.alunos.sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { sensitivity: 'base' }));
         this.modalAluno = false;
+        this.salvarEstadoNaNuvem();
       },
 
       confirmarRemoverAluno(turma, aluno) {
@@ -2583,7 +2504,11 @@
           'Remover Estudante',
           `Deseja remover ${aluno.nome} da turma ${turma.nome}?`,
           () => {
-            turma.alunos = turma.alunos.filter(a => a.id !== aluno.id);
+            const turmaViva = this.escolaAtiva?.turmas.find(t => t.id === turma.id);
+            if (turmaViva) {
+              turmaViva.alunos = turmaViva.alunos.filter(a => a.id !== aluno.id);
+              this.salvarEstadoNaNuvem();
+            }
             this.exibirToast('Estudante removido.', 'info');
           }
         );
@@ -2598,11 +2523,12 @@
           const ws = wb.Sheets[wb.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(ws);
           let adicionados = 0;
+          const turmaViva = this.escolaAtiva?.turmas.find(t => t.id === turma.id) || turma;
           for (const row of rows) {
             const nome = row.Nome || row.nome || row.Estudante || row.Aluno;
             const matricula = String(row.Matricula || row.matricula || row.CGM || '');
             if (nome) {
-              turma.alunos.push({
+              turmaViva.alunos.push({
                 id: 'al-' + Date.now() + '-' + adicionados,
                 nome: String(nome).trim(),
                 usuario: this.gerarUsuarioAlunoUnico(String(nome)),
@@ -2613,7 +2539,9 @@
               adicionados++;
             }
           }
-          this.exibirToast(`${adicionados} estudante(s) importado(s) para ${turma.nome}!`);
+          turmaViva.alunos.sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { sensitivity: 'base' }));
+          this.salvarEstadoNaNuvem();
+          this.exibirToast(`${adicionados} estudante(s) importado(s) para ${turmaViva.nome}!`);
         };
         reader.readAsBinaryString(file);
       },
@@ -2732,6 +2660,7 @@
           this.exibirToast('Proposta salva no banco da escola!');
         }
         this.modalEditorProposta = false;
+        this.salvarEstadoNaNuvem();
       },
 
       duplicarProposta(prop) {
@@ -2740,6 +2669,7 @@
         copia.titulo = prop.titulo + ' (Cópia)';
         copia.lancada = false;
         this.escolaAtiva.propostas.push(copia);
+        this.salvarEstadoNaNuvem();
         this.exibirToast('Proposta duplicada para reaproveitamento!');
       },
 
@@ -2749,6 +2679,7 @@
           `Deseja realmente excluir "${prop.titulo}"?`,
           () => {
             this.escolaAtiva.propostas = this.escolaAtiva.propostas.filter(p => p.id !== prop.id);
+            this.salvarEstadoNaNuvem();
             this.exibirToast('Proposta excluída.', 'info');
           }
         );
@@ -2779,6 +2710,7 @@
         prop.modoAvaliacao = this.formLancamento.modoAvaliacao;
         prop.tempoLimiteMinutos = this.formLancamento.tempoLimiteMinutos;
         this.modalLancamento.visivel = false;
+        this.salvarEstadoNaNuvem();
         this.exibirToast('Proposta lançada e visível aos alunos!');
       },
 
@@ -2787,6 +2719,7 @@
         if (!prop) return;
         prop.lancada = false;
         this.modalLancamento.visivel = false;
+        this.salvarEstadoNaNuvem();
         this.exibirToast('Proposta encerrada para os estudantes.', 'info');
       },
 
@@ -2873,6 +2806,7 @@
           });
         }
 
+        this.salvarEstadoNaNuvem();
         this.exibirToast('Correção salva e nota liberada ao estudante!');
         this.entregaEmCorrecao = null;
       },
@@ -3007,6 +2941,7 @@
           data: new Date().toLocaleDateString('pt-BR')
         });
 
+        this.salvarEstadoNaNuvem();
         this.exibirToast('Avaliação encerrada com nota 0,0 por saída da aba/janela.', 'erro');
       },
 
@@ -3043,6 +2978,7 @@
             status: 'rascunho'
           });
         }
+        this.salvarEstadoNaNuvem();
         this.exibirToast('Rascunho salvo na nuvem!');
       },
 
@@ -3076,6 +3012,7 @@
                 tempoGastoTexto: tempoTexto
               });
             }
+            this.salvarEstadoNaNuvem();
             this.exibirToast('Redação entregue com sucesso!');
             this.propostaAtivaEstudante = null;
           }
@@ -3103,6 +3040,7 @@
           }
         }
         this.modalPrimeiroAcesso = false;
+        this.salvarEstadoNaNuvem();
         this.exibirToast('Senha pessoal atualizada!');
       },
 
