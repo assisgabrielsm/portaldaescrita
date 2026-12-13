@@ -156,6 +156,7 @@
           :key="idx"
           type="button"
           @click="vinculoSelecionadoIndex = idx"
+          @dblclick="vinculoSelecionadoIndex = idx; confirmarVinculo()"
           class="w-full text-left p-4 rounded-2xl border-2 transition flex items-center justify-between"
           :class="vinculoSelecionadoIndex === idx ? 'border-blue-600 bg-blue-50/60' : 'border-slate-200 hover:border-slate-300 bg-white'">
           <div class="flex items-center gap-3.5">
@@ -177,6 +178,7 @@
       </div>
 
       <button
+        type="button"
         @click="confirmarVinculo"
         class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-blue-700 text-white font-semibold text-sm shadow-md transition">
         Entrar no Ambiente Selecionado →
@@ -2109,7 +2111,10 @@
       },
 
       aplicarVinculoEscolhido(v) {
-        if (!v) return;
+        if (!v) {
+          this.exibirToast('Selecione um ambiente válido para continuar.', 'erro');
+          return;
+        }
         this.modoSuporteMaster = false;
         if (v.perfil === 'master') {
           this.escolaAtivaId = null;
@@ -2117,7 +2122,12 @@
           this.abaMaster = 'escolas';
           this.telaAtual = 'master';
         } else {
-          this.escolaAtivaId = v.escolaId;
+          const escolaEncontrada = this.escolas.find(e => e.id === v.escolaId) || this.escolas.find(e => e.nome === v.escolaNome);
+          if (!escolaEncontrada) {
+            this.exibirToast('Não foi possível localizar os dados desta instituição.', 'erro');
+            return;
+          }
+          this.escolaAtivaId = escolaEncontrada.id;
           this.perfilAtivo = v.perfil;
           this.abaEscola = v.perfil === 'estudante' ? 'mural' : 'dashboard';
           this.propostaAtivaEstudante = null;
@@ -2135,8 +2145,12 @@
       },
 
       confirmarVinculo() {
-        const v = this.vinculoPreview;
-        if (!v) return;
+        const lista = this.usuarioLogado?.vinculos || [];
+        const v = lista[this.vinculoSelecionadoIndex] || lista[0];
+        if (!v) {
+          this.exibirToast('Nenhum vínculo selecionado.', 'erro');
+          return;
+        }
         this.aplicarVinculoEscolhido(v);
       },
 
