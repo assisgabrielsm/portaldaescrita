@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v1.3</title>
+  <title>Portal de Redação — Plataforma Online v1.4</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v1.3' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v1.4' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -1589,6 +1589,7 @@
   } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
   import {
     getFirestore,
+    initializeFirestore,
     doc,
     setDoc,
     onSnapshot
@@ -1606,7 +1607,7 @@
 
   const appFirebase = initializeApp(firebaseConfig);
   const authFirebase = getAuth(appFirebase);
-  const dbFirebase = getFirestore(appFirebase);
+  const dbFirebase = initializeFirestore(appFirebase, { experimentalAutoDetectLongPolling: true });
   const docEstadoGlobal = doc(dbFirebase, 'artifacts', 'plataformared', 'public', 'data', 'estado_geral', 'principal');
 
   const { createApp } = Vue;
@@ -1617,6 +1618,8 @@
         nuvemConectada: false,
         ignorandoProximoSync: false,
         carregandoGoogle: false,
+        _unsubscribeSnapshot: null,
+        _debounceSyncTimer: null,
 
         adminsMaster: [
           {
@@ -1871,14 +1874,14 @@
             this.ignorandoProximoSync = false;
             return;
           }
-          this.salvarEstadoNaNuvem();
+          this.agendarSalvamentoNuvem();
         }
       },
       adminsMaster: {
         deep: true,
         handler() {
           if (this.ignorandoProximoSync) return;
-          this.salvarEstadoNaNuvem();
+          this.agendarSalvamentoNuvem();
         }
       }
     },
@@ -1894,7 +1897,7 @@
       async iniciarSincronizacaoFirebase() {
         try {
           onAuthStateChanged(authFirebase, (user) => {
-            if (user) {
+            if (user && !this._unsubscribeSnapshot) {
               this.escutarDocumentoNuvem();
             }
           });
@@ -1907,7 +1910,8 @@
       },
 
       escutarDocumentoNuvem() {
-        onSnapshot(docEstadoGlobal, (snap) => {
+        if (this._unsubscribeSnapshot) return;
+        this._unsubscribeSnapshot = onSnapshot(docEstadoGlobal, (snap) => {
           this.nuvemConectada = true;
           if (snap.exists()) {
             const dados = snap.data();
@@ -1918,12 +1922,22 @@
             if (Array.isArray(dados.adminsMaster) && dados.adminsMaster.length > 0) {
               this.adminsMaster = dados.adminsMaster;
             }
+            this.$nextTick(() => {
+              this.ignorandoProximoSync = false;
+            });
           } else {
-            this.salvarEstadoNaNuvem();
+            this.agendarSalvamentoNuvem();
           }
         }, (err) => {
-          console.error('Erro snapshot Firestore:', err);
+          console.warn('Aviso Firestore:', err.message);
         });
+      },
+
+      agendarSalvamentoNuvem() {
+        clearTimeout(this._debounceSyncTimer);
+        this._debounceSyncTimer = setTimeout(() => {
+          this.salvarEstadoNaNuvem();
+        }, 800);
       },
 
       async salvarEstadoNaNuvem() {
@@ -1936,7 +1950,7 @@
           }));
           await setDoc(docEstadoGlobal, payload);
         } catch (err) {
-          console.error('Erro ao salvar no Firestore:', err);
+          console.warn('Falha temporária ao sincronizar com Firestore:', err.message);
         }
       },
 
