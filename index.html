@@ -281,6 +281,33 @@
                   </div>
                 </div>
               </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button @click="abrirModalGestoresMaster(esc)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
+                  Gestores
+                </button>
+                <button @click="alternarStatusEscola(esc)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold"
+                  :class="esc.ativa ? 'text-amber-700' : 'text-emerald-700'">
+                  {{ esc.ativa ? 'Suspender' : 'Reativar' }}
+                </button>
+                <button
+                  @click="confirmarExclusaoEscola(esc)"
+                  :title="esc.turmas.length > 0 ? 'Exclua as turmas antes de excluir esta escola' : 'Excluir escola'"
+                  :class="esc.turmas.length > 0 ? 'opacity-50 cursor-not-allowed bg-slate-100 border-slate-200 text-slate-400' : 'bg-red-50 border-red-200 hover:bg-red-100 text-red-700'"
+                  class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition">
+                  🗑️ Excluir
+                </button>
+              </div>
+              <button @click="entrarSuporteEscola(esc)" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-semibold transition">
+                Acessar como Suporte →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- ABA: ADMINISTRADORES MASTER & NUVEM -->
       <div v-if="abaMaster === 'backup'" class="max-w-2xl space-y-6">
         <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
@@ -2081,28 +2108,30 @@
         return `${base}${contador}`;
       },
 
-      gerarUsuarioAlunoUnico(nomeCompleto) {
-        const limpo = (nomeCompleto || '')
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase()
-          .replace(/[^a-z\s]/g, '')
-          .trim();
-        const partes = limpo.split(/\s+/).filter(Boolean);
-        const base = partes.length > 1 ? `${partes[0]}.${partes[partes.length - 1]}` : (partes[0] || 'aluno');
-
-        const existentes = new Set();
-        for (const esc of this.escolas) {
-          for (const t of esc.turmas) {
-            for (const a of t.alunos) {
-              if (a.usuario) existentes.add(a.usuario.toLowerCase());
-            }
-          }
+      aplicarVinculoEscolhido(v) {
+        if (!v) return;
+        this.modoSuporteMaster = false;
+        if (v.perfil === 'master') {
+          this.escolaAtivaId = null;
+          this.perfilAtivo = 'master';
+          this.abaMaster = 'escolas';
+          this.telaAtual = 'master';
+        } else {
+          this.escolaAtivaId = v.escolaId;
+          this.perfilAtivo = v.perfil;
+          this.abaEscola = v.perfil === 'estudante' ? 'mural' : 'dashboard';
+          this.propostaAtivaEstudante = null;
+          this.entregaEmCorrecao = null;
+          this.telaAtual = 'escola';
         }
-        if (!existentes.has(base)) return base;
-        let contador = 2;
-        while (existentes.has(`${base}${contador}`)) contador++;
-        return `${base}${contador}`;
+      },
+
+      exibirToast(texto, tipo = 'sucesso') {
+        this.toast = { visivel: true, texto, tipo };
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => {
+          this.toast.visivel = false;
+        }, 4000);
       },
 
       confirmarVinculo() {
