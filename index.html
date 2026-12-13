@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v1.2</title>
+  <title>Portal de Redação — Plataforma Online v1.3</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v1.2' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v1.3' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -159,7 +159,8 @@
           class="w-full text-left p-4 rounded-2xl border-2 transition flex items-center justify-between"
           :class="vinculoSelecionadoIndex === idx ? 'border-blue-600 bg-blue-50/60' : 'border-slate-200 hover:border-slate-300 bg-white'">
           <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-white text-sm shadow-sm"
+            <img v-if="v.logoUrl" :src="v.logoUrl" @error="v.logoUrl = ''" class="w-11 h-11 rounded-2xl object-contain border border-slate-200 bg-white p-1 shadow-sm" />
+            <div v-else class="w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-white text-sm shadow-sm"
               :style="{ backgroundColor: v.corPrimaria || '#0f172a' }">
               {{ v.perfil === 'master' ? '👑' : (v.escolaNome || 'E').substring(0, 2).toUpperCase() }}
             </div>
@@ -220,7 +221,7 @@
         </button>
         <button @click="abaMaster = 'backup'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
           :class="abaMaster === 'backup' ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-slate-800'">
-          ☁️ Nuvem & Backup JSON
+          👑 Administradores Master & Nuvem
         </button>
       </div>
     </header>
@@ -280,54 +281,54 @@
                   </div>
                 </div>
               </div>
-            </div>
+      <!-- ABA: ADMINISTRADORES MASTER & NUVEM -->
+      <div v-if="abaMaster === 'backup'" class="max-w-2xl space-y-6">
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Administradores Master (Login Google)</h2>
+            <p class="text-xs text-slate-500 mt-1">Adicione ou remova contas Google que possuem acesso total ao Painel Master da plataforma.</p>
+          </div>
 
-            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <button @click="abrirModalGestoresMaster(esc)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
-                  Gestores ({{ esc.equipe.filter(m => m.perfis.includes('gestor')).length }})
-                </button>
-                <button @click="alternarStatusEscola(esc)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
-                  {{ esc.ativa ? 'Suspender' : 'Reativar' }}
-                </button>
+          <div class="space-y-2">
+            <div v-for="adm in adminsMaster" :key="adm.email" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs">
+              <div>
+                <div class="font-bold text-slate-900 flex items-center gap-2">
+                  <span>{{ adm.nome }}</span>
+                  <span v-if="adm.principal" class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px]">Principal</span>
+                </div>
+                <div class="text-slate-500 font-mono mt-0.5">{{ adm.email }}</div>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button
-                  @click="entrarSuporteEscola(esc)"
-                  class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-semibold transition">
-                  Acessar como Suporte →
-                </button>
-                <button
-                  @click="confirmarExclusaoEscola(esc)"
-                  :title="esc.turmas.length > 0 ? 'Remova todas as turmas antes de excluir esta escola' : 'Excluir escola vazia'"
-                  :class="esc.turmas.length > 0 ? 'opacity-50 cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500' : 'border-red-200 bg-red-50/70 text-red-700 hover:bg-red-100'"
-                  class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition">
-                  🗑️ Excluir
-                </button>
-              </div>
+              <button v-if="!adm.principal" @click="removerAdminMaster(adm)" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 border border-red-200 font-semibold hover:bg-red-100">
+                Remover
+              </button>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- ABA: NUVEM & BACKUP -->
-      <div v-if="abaMaster === 'backup'" class="max-w-2xl bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Status da Nuvem & Portabilidade</h2>
-          <p class="text-xs text-slate-500 mt-1">Os dados estão conectados ao projeto Firebase <strong>plataformared</strong> em tempo real.</p>
+          <form @submit.prevent="adicionarAdminMaster" class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input v-model.trim="formNovoMaster.nome" type="text" required placeholder="Nome (ex.: Admin Redação)" class="sm:col-span-5 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+            <input v-model.trim="formNovoMaster.email" type="email" required placeholder="novo.admin@gmail.com" class="sm:col-span-5 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono" />
+            <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">+ Adicionar</button>
+          </form>
         </div>
-        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs space-y-1">
-          <div class="font-bold">☁️ Banco de Dados em Tempo Real Ativo</div>
-          <p>Todas as escolas, usuários, propostas e redações são sincronizadas automaticamente entre todos os dispositivos conectados.</p>
-        </div>
-        <div class="flex flex-wrap gap-3 pt-2">
-          <button @click="exportarBackupJSON" class="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">
-            ⬇️ Exportar Cópia de Segurança (.json)
-          </button>
-          <label class="px-4 py-2.5 rounded-2xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold cursor-pointer">
-            ⬆️ Restaurar Backup (.json)
-            <input type="file" accept=".json" @change="importarBackupJSON" class="hidden" />
-          </label>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Status da Nuvem & Portabilidade</h2>
+            <p class="text-xs text-slate-500 mt-1">Os dados estão conectados ao projeto Firebase <strong>plataformared</strong> em tempo real.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs space-y-1">
+            <div class="font-bold">☁️ Banco de Dados em Tempo Real Ativo</div>
+            <p>Todas as escolas, administradores, usuários, propostas e redações são sincronizadas automaticamente entre todos os dispositivos conectados.</p>
+          </div>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button @click="exportarBackupJSON" class="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">
+              ⬇️ Exportar Cópia de Segurança (.json)
+            </button>
+            <label class="px-4 py-2.5 rounded-2xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold cursor-pointer">
+              ⬆️ Restaurar Backup (.json)
+              <input type="file" accept=".json" @change="importarBackupJSON" class="hidden" />
+            </label>
+          </div>
         </div>
       </div>
     </main>
@@ -507,9 +508,20 @@
                   </div>
                 </div>
                 <div>
-                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1">URL do Logotipo (opcional)</label>
-                  <input v-model.trim="escolaAtiva.logoUrl" type="url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Logotipo da Escola (Upload ou URL)</label>
+                  <div class="flex items-center gap-2">
+                    <label class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap">
+                      📁 Enviar Arquivo
+                      <input type="file" accept="image/*" @change="processarUploadLogo($event, escolaAtiva)" class="hidden" />
+                    </label>
+                    <input v-model.trim="escolaAtiva.logoUrl" type="text" placeholder="ou cole https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+                  </div>
                 </div>
+              </div>
+              <div v-if="escolaAtiva.logoUrl" class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <img :src="escolaAtiva.logoUrl" class="w-12 h-12 rounded-xl object-contain bg-white border border-slate-200 p-1" />
+                <div class="text-xs text-slate-600 flex-1">Pré-visualização do logotipo ativo</div>
+                <button type="button" @click="escolaAtiva.logoUrl = ''" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Remover</button>
               </div>
             </div>
           </div>
@@ -1118,6 +1130,16 @@
             <input v-model="formNovaEscola.corPrimaria" type="color" class="w-full h-9 rounded-xl border border-slate-300 cursor-pointer" />
           </div>
         </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Logotipo da Escola (Upload ou Link)</label>
+          <div class="flex items-center gap-2">
+            <label class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap">
+              📁 Arquivo
+              <input type="file" accept="image/*" @change="processarUploadLogo($event, formNovaEscola)" class="hidden" />
+            </label>
+            <input v-model.trim="formNovaEscola.logoUrl" type="text" placeholder="ou cole https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+          </div>
+        </div>
         <div class="pt-2 border-t border-slate-100">
           <p class="text-xs font-bold text-slate-700 mb-2">Primeiro Gestor Escolar:</p>
           <div class="space-y-2.5">
@@ -1245,6 +1267,10 @@
         <div>
           <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome Completo</label>
           <input v-model.trim="formAluno.nome" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Usuário de Acesso (nome.sobrenome)</label>
+          <input v-model.trim="formAluno.usuario" type="text" placeholder="Gerado automaticamente se vazio" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -1563,11 +1589,14 @@
         ignorandoProximoSync: false,
         carregandoGoogle: false,
 
-        adminMaster: {
-          nome: 'Assis Gabriel',
-          email: 'assis.gabriel.sm@gmail.com',
-          senha: ''
-        },
+        adminsMaster: [
+          {
+            nome: 'Assis Gabriel',
+            email: 'assis.gabriel.sm@gmail.com',
+            principal: true
+          }
+        ],
+        formNovoMaster: { nome: '', email: '' },
 
         telaAtual: 'login',
         abaMaster: 'escolas',
@@ -1586,7 +1615,7 @@
 
         // Modais Master
         modalNovaEscola: false,
-        formNovaEscola: { nome: '', cidade: '', corPrimaria: '#1e40af', gestorNome: '', gestorEmail: '', gestorSenha: '123' },
+        formNovaEscola: { nome: '', cidade: '', corPrimaria: '#1e40af', logoUrl: '', gestorNome: '', gestorEmail: '', gestorSenha: '123' },
         modalGestoresEscola: { visivel: false, escola: null },
         formNovoGestorMaster: { nome: '', email: '', senha: '123' },
 
@@ -1601,7 +1630,7 @@
         modalAluno: false,
         turmaAlvoAluno: null,
         alunoEmEdicao: null,
-        formAluno: { nome: '', matricula: '', senha: '123' },
+        formAluno: { nome: '', usuario: '', matricula: '', senha: '123' },
 
         // Propostas & Lançamento
         modalEditorProposta: false,
@@ -1815,6 +1844,13 @@
           }
           this.salvarEstadoNaNuvem();
         }
+      },
+      adminsMaster: {
+        deep: true,
+        handler() {
+          if (this.ignorandoProximoSync) return;
+          this.salvarEstadoNaNuvem();
+        }
       }
     },
 
@@ -1846,9 +1882,12 @@
           this.nuvemConectada = true;
           if (snap.exists()) {
             const dados = snap.data();
+            this.ignorandoProximoSync = true;
             if (Array.isArray(dados.escolas)) {
-              this.ignorandoProximoSync = true;
               this.escolas = dados.escolas;
+            }
+            if (Array.isArray(dados.adminsMaster) && dados.adminsMaster.length > 0) {
+              this.adminsMaster = dados.adminsMaster;
             }
           } else {
             this.salvarEstadoNaNuvem();
@@ -1861,7 +1900,11 @@
       async salvarEstadoNaNuvem() {
         if (!authFirebase.currentUser) return;
         try {
-          const payload = JSON.parse(JSON.stringify({ escolas: this.escolas, atualizadoEm: new Date().toISOString() }));
+          const payload = JSON.parse(JSON.stringify({
+            escolas: this.escolas,
+            adminsMaster: this.adminsMaster,
+            atualizadoEm: new Date().toISOString()
+          }));
           await setDoc(docEstadoGlobal, payload);
         } catch (err) {
           console.error('Erro ao salvar no Firestore:', err);
@@ -1903,8 +1946,9 @@
         const vinculos = [];
         let nomeDetectado = nomeFallback;
 
-        if (email.toLowerCase() === this.adminMaster.email.toLowerCase()) {
-          nomeDetectado = this.adminMaster.nome;
+        const masterEncontrado = this.adminsMaster.find(a => a.email.toLowerCase() === email.toLowerCase());
+        if (masterEncontrado) {
+          nomeDetectado = masterEncontrado.nome || nomeFallback;
           vinculos.push({
             escolaId: null,
             escolaNome: 'Administração Master (Toda a Plataforma)',
@@ -1931,30 +1975,78 @@
         return { vinculos, nomeDetectado };
       },
 
-      aplicarVinculoEscolhido(v) {
-        if (!v) return;
-        if (v.perfil === 'master') {
-          this.escolaAtivaId = null;
-          this.perfilAtivo = 'master';
-          this.abaMaster = 'escolas';
-          this.telaAtual = 'master';
-        } else {
-          this.escolaAtivaId = v.escolaId;
-          this.perfilAtivo = v.perfil;
-          this.abaEscola = 'dashboard';
-          this.telaAtual = 'escola';
+      adicionarAdminMaster() {
+        const email = (this.formNovoMaster.email || '').trim().toLowerCase();
+        const nome = (this.formNovoMaster.nome || '').trim();
+        if (!email || !nome) return;
+        if (this.adminsMaster.some(a => a.email.toLowerCase() === email)) {
+          this.exibirToast('Este e-mail já está cadastrado como Administrador Master.', 'erro');
+          return;
         }
+        this.adminsMaster.push({ nome, email, principal: false });
+        this.formNovoMaster = { nome: '', email: '' };
+        this.exibirToast('Novo Administrador Master adicionado!');
       },
 
-      exibirToast(texto, tipo = 'sucesso') {
-        this.toast = { visivel: true, texto, tipo };
-        clearTimeout(this._toastTimer);
-        this._toastTimer = setTimeout(() => {
-          this.toast.visivel = false;
-        }, 4000);
+      removerAdminMaster(adm) {
+        if (adm.principal) return;
+        this.adminsMaster = this.adminsMaster.filter(a => a.email !== adm.email);
+        this.exibirToast('Administrador Master removido.', 'info');
       },
 
-      gerarUsuarioEquipeUnico(nomeCompleto, escola) {
+      processarUploadLogo(event, alvoObj) {
+        const file = event.target.files?.[0];
+        if (!file || !alvoObj) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 220;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            alvoObj.logoUrl = canvas.toDataURL('image/png');
+            this.exibirToast('Logotipo carregado com sucesso!');
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+        event.target.value = '';
+      },
+
+      obterTodosUsuariosExistentes(ignorarId = null) {
+        const existentes = new Set();
+        for (const esc of this.escolas) {
+          for (const m of esc.equipe) {
+            if (m.id !== ignorarId && m.usuario) {
+              existentes.add(m.usuario.toLowerCase());
+            }
+          }
+          for (const t of esc.turmas) {
+            for (const a of t.alunos) {
+              if (a.id !== ignorarId && a.usuario) {
+                existentes.add(a.usuario.toLowerCase());
+              }
+            }
+          }
+        }
+        return existentes;
+      },
+
+      gerarUsuarioEquipeUnico(nomeCompleto, escola, ignorarId = null) {
         const limpo = (nomeCompleto || '')
           .replace(/^(prof\.?|professor(a)?)\s+/i, '')
           .normalize('NFD')
@@ -1965,12 +2057,24 @@
         const partes = limpo.split(/\s+/).filter(Boolean);
         const base = partes.length > 1 ? `${partes[0]}.${partes[partes.length - 1]}` : (partes[0] || 'equipe');
 
-        const existentes = new Set();
-        for (const esc of this.escolas) {
-          for (const m of esc.equipe) {
-            if (m.usuario) existentes.add(m.usuario.toLowerCase());
-          }
-        }
+        const existentes = this.obterTodosUsuariosExistentes(ignorarId);
+        if (!existentes.has(base)) return base;
+        let contador = 2;
+        while (existentes.has(`${base}${contador}`)) contador++;
+        return `${base}${contador}`;
+      },
+
+      gerarUsuarioAlunoUnico(nomeCompleto, ignorarId = null) {
+        const limpo = (nomeCompleto || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z\s]/g, '')
+          .trim();
+        const partes = limpo.split(/\s+/).filter(Boolean);
+        const base = partes.length > 1 ? `${partes[0]}.${partes[partes.length - 1]}` : (partes[0] || 'aluno');
+
+        const existentes = this.obterTodosUsuariosExistentes(ignorarId);
         if (!existentes.has(base)) return base;
         let contador = 2;
         while (existentes.has(`${base}${contador}`)) contador++;
@@ -2044,22 +2148,9 @@
           return;
         }
 
-        if (id === this.adminMaster.email.toLowerCase() || id === 'assis.gabriel') {
-          if (!this.adminMaster.senha) {
-            this.erroLogin = 'A conta de Administrador Master utiliza acesso protegido via Google. Clique em "Entrar com Conta Google" abaixo.';
-            return;
-          }
-          if (senha === this.adminMaster.senha) {
-            const { vinculos, nomeDetectado } = this.coletarVinculosPorEmail(this.adminMaster.email, this.adminMaster.nome);
-            this.usuarioLogado = { nome: nomeDetectado, email: this.adminMaster.email, vinculos };
-            if (vinculos.length > 1) {
-              this.vinculoSelecionadoIndex = 0;
-              this.telaAtual = 'seletor';
-            } else {
-              this.aplicarVinculoEscolhido(vinculos[0]);
-            }
-            return;
-          }
+        if (this.adminsMaster.some(a => a.email.toLowerCase() === id) || id === 'assis.gabriel') {
+          this.erroLogin = 'As contas de Administrador Master utilizam acesso protegido via Google. Clique em "Entrar com Conta Google" abaixo.';
+          return;
         }
 
         const vinculosEquipe = [];
@@ -2169,7 +2260,7 @@
           nome: this.formNovaEscola.nome,
           cidade: this.formNovaEscola.cidade,
           corPrimaria: this.formNovaEscola.corPrimaria || '#1e40af',
-          logoUrl: '',
+          logoUrl: this.formNovaEscola.logoUrl || '',
           ativa: true,
           equipe: [
             {
@@ -2187,7 +2278,7 @@
           alertas: []
         };
         this.escolas.push(nova);
-        this.formNovaEscola = { nome: '', cidade: '', corPrimaria: '#1e40af', gestorNome: '', gestorEmail: '', gestorSenha: '123' };
+        this.formNovaEscola = { nome: '', cidade: '', corPrimaria: '#1e40af', logoUrl: '', gestorNome: '', gestorEmail: '', gestorSenha: '123' };
         this.modalNovaEscola = false;
         this.exibirToast(`Escola "${nova.nome}" cadastrada!`);
       },
@@ -2259,7 +2350,7 @@
       },
 
       exportarBackupJSON() {
-        const blob = new Blob([JSON.stringify({ escolas: this.escolas }, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify({ escolas: this.escolas, adminsMaster: this.adminsMaster }, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -2277,6 +2368,9 @@
             const parsed = JSON.parse(e.target.result);
             if (Array.isArray(parsed.escolas)) {
               this.escolas = parsed.escolas;
+              if (Array.isArray(parsed.adminsMaster) && parsed.adminsMaster.length > 0) {
+                this.adminsMaster = parsed.adminsMaster;
+              }
               this.exibirToast('Backup JSON restaurado e sincronizado!');
             } else {
               this.exibirToast('Arquivo JSON inválido.', 'erro');
@@ -2301,7 +2395,7 @@
         this.membroEmEdicao = membro;
         this.formMembro = {
           nome: membro.nome,
-          usuario: membro.usuario || this.gerarUsuarioEquipeUnico(membro.nome, this.escolaAtiva),
+          usuario: membro.usuario || this.gerarUsuarioEquipeUnico(membro.nome, this.escolaAtiva, membro.id),
           email: membro.email,
           senha: membro.senha,
           perfis: [...membro.perfis]
@@ -2314,7 +2408,13 @@
           this.exibirToast('Selecione pelo menos uma função para o membro.', 'erro');
           return;
         }
-        const usuarioFinal = (this.formMembro.usuario || '').trim().toLowerCase() || this.gerarUsuarioEquipeUnico(this.formMembro.nome, this.escolaAtiva);
+        const usuarioDigitado = (this.formMembro.usuario || '').trim().toLowerCase();
+        const existentes = this.obterTodosUsuariosExistentes(this.membroEmEdicao?.id || null);
+        if (usuarioDigitado && existentes.has(usuarioDigitado)) {
+          this.exibirToast(`O usuário "${usuarioDigitado}" já está em uso na plataforma. Escolha outro identificador.`, 'erro');
+          return;
+        }
+        const usuarioFinal = usuarioDigitado || this.gerarUsuarioEquipeUnico(this.formMembro.nome, this.escolaAtiva, this.membroEmEdicao?.id || null);
         if (this.membroEmEdicao) {
           this.membroEmEdicao.nome = this.formMembro.nome;
           this.membroEmEdicao.usuario = usuarioFinal;
@@ -2331,7 +2431,7 @@
             senha: this.formMembro.senha,
             perfis: [...this.formMembro.perfis]
           });
-          this.exibirToast('Novo membro adicionado à equipe!');
+          this.exibirToast(`Membro adicionado! Usuário: ${usuarioFinal}`);
         }
         this.modalMembroEquipe = false;
       },
@@ -2381,20 +2481,29 @@
       abrirModalNovoAluno(turma) {
         this.turmaAlvoAluno = turma;
         this.alunoEmEdicao = null;
-        this.formAluno = { nome: '', matricula: '', senha: '123' };
+        this.formAluno = { nome: '', usuario: '', matricula: '', senha: '123' };
         this.modalAluno = true;
       },
 
       abrirModalEditarAluno(turma, aluno) {
         this.turmaAlvoAluno = turma;
         this.alunoEmEdicao = aluno;
-        this.formAluno = { nome: aluno.nome, matricula: aluno.matricula || '', senha: aluno.senha };
+        this.formAluno = { nome: aluno.nome, usuario: aluno.usuario || '', matricula: aluno.matricula || '', senha: aluno.senha };
         this.modalAluno = true;
       },
 
       salvarAluno() {
+        const usuarioDigitado = (this.formAluno.usuario || '').trim().toLowerCase();
+        const existentes = this.obterTodosUsuariosExistentes(this.alunoEmEdicao?.id || null);
+        if (usuarioDigitado && existentes.has(usuarioDigitado)) {
+          this.exibirToast(`Erro: o usuário "${usuarioDigitado}" já pertence a outro estudante ou professor.`, 'erro');
+          return;
+        }
+        const usuarioFinal = usuarioDigitado || this.gerarUsuarioAlunoUnico(this.formAluno.nome, this.alunoEmEdicao?.id || null);
+
         if (this.alunoEmEdicao) {
           this.alunoEmEdicao.nome = this.formAluno.nome;
+          this.alunoEmEdicao.usuario = usuarioFinal;
           this.alunoEmEdicao.matricula = this.formAluno.matricula;
           this.alunoEmEdicao.senha = this.formAluno.senha;
           this.exibirToast('Dados do estudante atualizados!');
@@ -2402,12 +2511,12 @@
           this.turmaAlvoAluno.alunos.push({
             id: 'al-' + Date.now(),
             nome: this.formAluno.nome,
-            usuario: this.gerarUsuarioAlunoUnico(this.formAluno.nome),
+            usuario: usuarioFinal,
             matricula: this.formAluno.matricula,
             senha: this.formAluno.senha || '123',
             primeiroAcessoPendente: true
           });
-          this.exibirToast('Estudante cadastrado!');
+          this.exibirToast(`Estudante cadastrado! Login gerado: ${usuarioFinal}`);
         }
         this.modalAluno = false;
       },
