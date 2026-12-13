@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v1.3</title>
+  <title>Portal de Redação — Plataforma Online v1.4</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v1.3' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v1.4' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -395,6 +395,11 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold border"
+            :class="salvandoNaNuvem ? 'bg-amber-50 text-amber-700 border-amber-200' : (nuvemConectada ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200')">
+            <span class="w-1.5 h-1.5 rounded-full" :class="salvandoNaNuvem ? 'bg-amber-500 animate-ping' : (nuvemConectada ? 'bg-emerald-500' : 'bg-slate-400')"></span>
+            <span>{{ salvandoNaNuvem ? 'Salvando na nuvem...' : (nuvemConectada ? 'Sincronizado' : 'Conectando...') }}</span>
+          </span>
           <button v-if="perfilAtivo === 'professor' || perfilAtivo === 'coordenador'" @click="modalChaveGemini = true"
             class="px-3 py-1.5 rounded-xl border border-purple-200 bg-purple-50 text-purple-800 hover:bg-purple-100 text-xs font-semibold">
             ✨ API Gemini
@@ -526,14 +531,14 @@
             <div class="space-y-4">
               <div>
                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Instituição</label>
-                <input v-model.trim="escolaAtiva.nome" type="text" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-sm" />
+                <input v-model.trim="escolaAtiva.nome" @change="salvarEstadoNaNuvem" type="text" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-sm" />
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Cor Institucional</label>
                   <div class="flex items-center gap-3">
-                    <input v-model="escolaAtiva.corPrimaria" type="color" class="w-12 h-10 rounded-xl border border-slate-300 cursor-pointer" />
-                    <input v-model="escolaAtiva.corPrimaria" type="text" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono" />
+                    <input v-model="escolaAtiva.corPrimaria" @change="salvarEstadoNaNuvem" type="color" class="w-12 h-10 rounded-xl border border-slate-300 cursor-pointer" />
+                    <input v-model="escolaAtiva.corPrimaria" @change="salvarEstadoNaNuvem" type="text" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono" />
                   </div>
                 </div>
                 <div>
@@ -543,14 +548,14 @@
                       📁 Enviar Arquivo
                       <input type="file" accept="image/*" @change="processarUploadLogo($event, escolaAtiva)" class="hidden" />
                     </label>
-                    <input v-model.trim="escolaAtiva.logoUrl" type="text" placeholder="ou cole https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+                    <input v-model.trim="escolaAtiva.logoUrl" @change="salvarEstadoNaNuvem" type="text" placeholder="ou cole https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
                   </div>
                 </div>
               </div>
               <div v-if="escolaAtiva.logoUrl" class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
                 <img :src="escolaAtiva.logoUrl" class="w-12 h-12 rounded-xl object-contain bg-white border border-slate-200 p-1" />
                 <div class="text-xs text-slate-600 flex-1">Pré-visualização do logotipo ativo</div>
-                <button type="button" @click="escolaAtiva.logoUrl = ''" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Remover</button>
+                <button type="button" @click="escolaAtiva.logoUrl = ''; salvarEstadoNaNuvem()" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Remover</button>
               </div>
             </div>
           </div>
@@ -1590,6 +1595,7 @@
   import {
     initializeFirestore,
     doc,
+    getDoc,
     setDoc,
     onSnapshot
   } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
@@ -1615,11 +1621,11 @@
     data() {
       return {
         nuvemConectada: false,
-        ignorandoProximoSync: false,
+        primeiraLeituraConcluida: false,
+        versaoSyncLocal: 0,
         salvandoNaNuvem: false,
         carregandoGoogle: false,
         _unsubscribeSnapshot: null,
-        _debounceSyncTimer: null,
         _toastTimer: null,
 
         adminsMaster: [
@@ -1796,12 +1802,103 @@
       }
     },
 
-    watch: {
-      escolas: {
-        deep: true,
-        handler() {
-          if (this.ignorandoProximoSync) return;
-          this.salvarEstadoNaNuvem();
+    mounted() {
+      this.iniciarSincronizacaoFirebase();
+    },
+
+    methods: {
+      // =====================================================================
+      // FIREBASE FIRESTORE & GOOGLE AUTH (TEMPO REAL BLINDADO)
+      // =====================================================================
+      async iniciarSincronizacaoFirebase() {
+        try {
+          onAuthStateChanged(authFirebase, async (user) => {
+            if (user && !this._unsubscribeSnapshot) {
+              await this.carregarEstadoInicialNuvem();
+              this.escutarDocumentoNuvem();
+            }
+          });
+          if (!authFirebase.currentUser) {
+            await signInAnonymously(authFirebase);
+          }
+        } catch (err) {
+          console.error('Erro ao iniciar Firebase:', err);
+          this.exibirToast('Erro de conexão com o banco na nuvem.', 'erro');
+        }
+      },
+
+      aplicarDadosRemotos(dados) {
+        if (!dados) return;
+        const versaoRemota = Number(dados.versaoSync || 0);
+        if (this.primeiraLeituraConcluida && versaoRemota > 0 && versaoRemota < this.versaoSyncLocal) {
+          return;
+        }
+        if (Array.isArray(dados.escolas)) {
+          this.escolas = dados.escolas;
+        }
+        if (Array.isArray(dados.adminsMaster) && dados.adminsMaster.length > 0) {
+          this.adminsMaster = dados.adminsMaster;
+        }
+        if (versaoRemota > this.versaoSyncLocal) {
+          this.versaoSyncLocal = versaoRemota;
+        }
+      },
+
+      async carregarEstadoInicialNuvem() {
+        try {
+          const snap = await getDoc(docEstadoGlobal);
+          if (snap.exists()) {
+            this.aplicarDadosRemotos(snap.data());
+          }
+          this.primeiraLeituraConcluida = true;
+          this.nuvemConectada = true;
+        } catch (err) {
+          console.error('Erro ao carregar dados iniciais da nuvem:', err);
+          this.exibirToast('Não foi possível ler os dados da nuvem: ' + err.message, 'erro');
+        }
+      },
+
+      escutarDocumentoNuvem() {
+        if (this._unsubscribeSnapshot) return;
+        this._unsubscribeSnapshot = onSnapshot(docEstadoGlobal, (snap) => {
+          this.nuvemConectada = true;
+          if (this.salvandoNaNuvem) return;
+          if (snap.exists()) {
+            this.aplicarDadosRemotos(snap.data());
+          }
+          this.primeiraLeituraConcluida = true;
+        }, (err) => {
+          console.warn('Aviso Firestore:', err.message);
+          this.exibirToast('Aviso de sincronização: ' + err.message, 'erro');
+        });
+      },
+
+      async salvarEstadoNaNuvem() {
+        if (!authFirebase.currentUser || !this.primeiraLeituraConcluida) {
+          if (!this.primeiraLeituraConcluida) {
+            this.exibirToast('Aguarde a conexão inicial com a nuvem antes de salvar.', 'erro');
+          }
+          return false;
+        }
+        this.salvandoNaNuvem = true;
+        this.versaoSyncLocal = Math.max(this.versaoSyncLocal + 1, Date.now());
+        try {
+          const payload = JSON.parse(JSON.stringify({
+            escolas: this.escolas,
+            adminsMaster: this.adminsMaster,
+            versaoSync: this.versaoSyncLocal,
+            atualizadoEm: new Date().toISOString()
+          }));
+          await setDoc(docEstadoGlobal, payload);
+          return true;
+        } catch (err) {
+          console.error('Erro ao gravar no Firestore:', err);
+          this.exibirToast('Erro ao salvar na nuvem: ' + err.message, 'erro');
+          return false;
+        } finally {
+          setTimeout(() => {
+            this.salvandoNaNuvem = false;
+          }, 350);
         }
       },
       adminsMaster: {
