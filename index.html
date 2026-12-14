@@ -1416,14 +1416,13 @@
           <input v-model.number="formProposta.minPalavras" type="number" min="20" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm" />
         </div>
         <div>
-        <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Selecione as Turmas (Suas Turmas Ativas)</label>
-        <div class="space-y-1.5 max-h-36 overflow-y-auto p-3 rounded-2xl bg-slate-50 border border-slate-200">
-          <div v-if="turmasAtivasDoProfessor.length === 0" class="text-xs text-amber-700">
-            Você não possui turmas ativas vinculadas. Solicite ao Gestor Escolar na aba Equipe Escolar.
-          </div>
-          <label v-for="t in turmasAtivasDoProfessor" :key="t.id" class="flex items-center gap-2 text-xs font-medium cursor-pointer">
-            <input type="checkbox" :value="t.id" v-model="formLancamento.turmasIds" />
-            <span>{{ t.nome }} • {{ t.turno }} ({{ t.anoLetivo || '2026' }}) • {{ t.alunos.filter(a => a.ativo !== false).length }} aluno(s)</span>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Máximo de Palavras</label>
+          <input v-model.number="formProposta.maxPalavras" type="number" min="50" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm" />
+        </div>
+        <div class="col-span-2 sm:col-span-1 flex items-end">
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer pb-2">
+            <input type="checkbox" v-model="formProposta.compartilhadaEscola" />
+            <span>Compartilhar com colegas da escola</span>
           </label>
         </div>
       </div>
@@ -2904,7 +2903,7 @@
       confirmarExcluirProposta(prop) {
         this.abrirConfirmacao(
           'Excluir Proposta',
-          `Deseja excluir a proposta "${prop.titulo}"?`,
+          `Deseja remover "${prop.titulo}" do banco de propostas?`,
           async () => {
             this.escolaAtiva.propostas = this.escolaAtiva.propostas.filter(p => p.id !== prop.id);
             await this.salvarEstadoNaNuvem();
@@ -2913,15 +2912,22 @@
         );
       },
 
+      nomesTurmasProposta(prop) {
+        if (!prop || !Array.isArray(prop.turmasIds) || prop.turmasIds.length === 0) return 'Nenhuma';
+        return prop.turmasIds
+          .map(id => this.escolaAtiva?.turmas.find(t => t.id === id)?.nome)
+          .filter(Boolean)
+          .join(', ');
+      },
+
       abrirModalLancamento(prop) {
-        const amanha = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 16);
         this.modalLancamento = { visivel: true, proposta: prop };
         this.formLancamento = {
-          turmasIds: [...(prop.turmasIds || [])],
-          prazo: prop.prazo || amanha,
+          turmasIds: Array.isArray(prop.turmasIds) ? [...prop.turmasIds] : [],
+          prazo: prop.prazo || '',
           modoCorrecao: prop.modoCorrecao || 'manual',
           modoAvaliacao: Boolean(prop.modoAvaliacao),
-          tempoLimiteMinutos: prop.tempoLimiteMinutos || 60
+          tempoLimiteMinutos: prop.tempoLimiteMinutos || 50
         };
       },
 
@@ -2929,18 +2935,18 @@
         const prop = this.modalLancamento.proposta;
         if (!prop) return;
         if (this.formLancamento.turmasIds.length === 0) {
-          this.exibirToast('Selecione ao menos uma turma.', 'erro');
+          this.exibirToast('Selecione pelo menos uma turma para lançar.', 'erro');
           return;
         }
-        prop.lancada = true;
         prop.turmasIds = [...this.formLancamento.turmasIds];
         prop.prazo = this.formLancamento.prazo;
         prop.modoCorrecao = this.formLancamento.modoCorrecao;
-        prop.modoAvaliacao = this.formLancamento.modoAvaliacao;
-        prop.tempoLimiteMinutos = this.formLancamento.tempoLimiteMinutos || 60;
+        prop.modoAvaliacao = Boolean(this.formLancamento.modoAvaliacao);
+        prop.tempoLimiteMinutos = Number(this.formLancamento.tempoLimiteMinutos || 50);
+        prop.lancada = true;
         this.modalLancamento.visivel = false;
         await this.salvarEstadoNaNuvem();
-        this.exibirToast('Proposta aberta aos estudantes!');
+        this.exibirToast('Proposta lançada para as turmas selecionadas!');
       },
 
       async encerrarLancamentoProposta() {
@@ -2949,121 +2955,41 @@
         prop.lancada = false;
         this.modalLancamento.visivel = false;
         await this.salvarEstadoNaNuvem();
-        this.exibirToast('Lançamento encerrado.');
-      },
-
-      nomesTurmasProposta(prop) {
-        if (!this.escolaAtiva) return '';
-        return (prop.turmasIds || [])
-          .map(id => this.escolaAtiva.turmas.find(t => t.id === id)?.nome)
-          .filter(Boolean)
-          .join(', ') || 'Nenhuma';
-      },
-
-      // =====================================================================
-      // CORREÇÃO MANUAL & ASSISTIDA POR IA (GEMINI)
-      // =====================================================================
-      abrirMesaCorrecao(entrega) {
-        this.entregaEmCorrecao = entrega;
-        const prop = this.escolaAtiva.propostas.find(p => p.id === entrega.propostaId);
-        const baseRubrica = entrega.criteriosAvaliados?.length
-          ? entrega.criteriosAvaliados
-          : (prop?.rubrica || []).map(c => ({ ...c, notaAtribuida: entrega.zeradaPorInfracao ? 0 : c.peso }));
-        this.formCorrecao = {
-          criterios: JSON.parse(JSON.stringify(baseRubrica)),
-          comentario: entrega.comentarioProfessor || '',
-          alertaEtico: Boolean(entrega.alertaEtico)
-        };
-      },
-
-      salvarChaveGemini() {
-        localStorage.setItem('portal_redacao_gemini_key', this.chaveGeminiInput);
-        this.modalChaveGemini = false;
-        this.exibirToast('Chave da API Gemini salva neste navegador!');
-      },
-
-      async corrigirComGemini() {
-        if (!this.entregaEmCorrecao) return;
-        this.corrigindoIA = true;
-        const apiKey = localStorage.getItem('portal_redacao_gemini_key');
-        try {
-          if (!apiKey) {
-            await new Promise(r => setTimeout(r, 800));
-            this.formCorrecao.criterios.forEach(c => {
-              c.notaAtribuida = Math.round((c.peso * 0.8) / 10) * 10;
-            });
-            this.formCorrecao.comentario = 'Sugestão automática (Modo Demonstração): O texto apresenta boa progressão temática e domínio adequado da norma padrão. Recomenda-se aprofundar o repertório sociocultural no segundo parágrafo de desenvolvimento.';
-            this.exibirToast('Sugestão gerada! Revise as notas antes de liberar.');
-            return;
-          }
-
-          const prompt = `Avalie a redação abaixo segundo os critérios listados e retorne APENAS um JSON no formato {"notas":[{"id":"id_criterio","nota":numero}],"comentario":"feedback construtivo ao estudante"}.
-Critérios: ${JSON.stringify(this.formCorrecao.criterios)}
-Título: ${this.entregaEmCorrecao.tituloTexto}
-Texto: ${this.entregaEmCorrecao.texto}`;
-
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
-          const data = await resp.json();
-          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-          if (jsonMatch) {
-            const parsed = JSON.parse(jsonMatch[0]);
-            if (Array.isArray(parsed.notas)) {
-              for (const n of parsed.notas) {
-                const crit = this.formCorrecao.criterios.find(c => c.id === n.id);
-                if (crit) crit.notaAtribuida = Math.min(crit.peso, Math.max(0, Number(n.nota || 0)));
-              }
-            }
-            if (parsed.comentario) this.formCorrecao.comentario = parsed.comentario;
-          }
-          this.exibirToast('Avaliação sugerida pelo Gemini concluída!');
-        } catch (err) {
-          this.exibirToast('Erro ao consultar API Gemini. Verifique sua chave.', 'erro');
-        } finally {
-          this.corrigindoIA = false;
-        }
-      },
-
-      async salvarCorrecaoFinal() {
-        if (!this.entregaEmCorrecao) return;
-        this.entregaEmCorrecao.status = 'corrigida';
-        this.entregaEmCorrecao.criteriosAvaliados = JSON.parse(JSON.stringify(this.formCorrecao.criterios));
-        this.entregaEmCorrecao.notaFinal = this.notaFinalCalculadaCorrecao;
-        this.entregaEmCorrecao.comentarioProfessor = this.formCorrecao.comentario;
-        this.entregaEmCorrecao.alertaEtico = this.formCorrecao.alertaEtico;
-        this.entregaEmCorrecao.corrigidaEm = new Date().toISOString();
-        this.entregaEmCorrecao = null;
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast('Correção salva e nota liberada ao estudante!');
+        this.exibirToast('Lançamento encerrado.', 'info');
       },
 
       abrirFichaAluno(aluno, turma) {
         this.modalFichaAluno = { visivel: true, aluno, turma };
       },
 
+      salvarChaveGemini() {
+        localStorage.setItem('portal_redacao_gemini_key', this.chaveGeminiInput || '');
+        this.modalChaveGemini = false;
+        this.exibirToast('Chave da API Gemini salva neste navegador!');
+      },
+
       // =====================================================================
-      // FLUXO DO ESTUDANTE & MODO PROVA CRONOMETRADA
+      // ESTUDANTE: MURAL, RASCUNHO, ENTREGA E PROVA CRONOMETRADA
       // =====================================================================
       obterEntregaEstudante(propostaId) {
         if (!this.escolaAtiva || !this.usuarioLogado) return null;
-        return this.escolaAtiva.entregas.find(e => e.propostaId === propostaId && e.alunoId === this.usuarioLogado.id) || null;
+        return this.escolaAtiva.entregas.find(
+          e => e.propostaId === propostaId && e.alunoId === this.usuarioLogado.id
+        ) || null;
       },
 
       statusEntregaEstudante(propostaId) {
         const ent = this.obterEntregaEstudante(propostaId);
         if (!ent) return { rotulo: 'Pendente', classe: 'bg-amber-50 text-amber-800 border border-amber-200' };
-        if (ent.status === 'corrigida') return { rotulo: '✅ Corrigida', classe: 'bg-emerald-50 text-emerald-700 border border-emerald-200' };
-        if (ent.status === 'entregue') return { rotulo: '📨 Entregue', classe: 'bg-blue-50 text-blue-700 border border-blue-200' };
-        return { rotulo: '📝 Rascunho Salvo', classe: 'bg-slate-100 text-slate-700' };
+        if (ent.status === 'rascunho') return { rotulo: 'Rascunho Salvo', classe: 'bg-blue-50 text-blue-700 border border-blue-200' };
+        if (ent.status === 'corrigida') return { rotulo: 'Corrigida', classe: 'bg-emerald-50 text-emerald-700 border border-emerald-200' };
+        return { rotulo: 'Entregue', classe: 'bg-slate-100 text-slate-700 border border-slate-200' };
       },
 
       prepararAberturaPropostaEstudante(prop) {
         const ent = this.obterEntregaEstudante(prop.id);
-        if (prop.modoAvaliacao && (!ent || ent.status === 'rascunho')) {
+        const jaEnviada = ent && (ent.status === 'entregue' || ent.status === 'corrigida');
+        if (prop.modoAvaliacao && !jaEnviada) {
           this.modalAvisoProva = { visivel: true, proposta: prop };
           return;
         }
@@ -3080,19 +3006,18 @@ Texto: ${this.entregaEmCorrecao.texto}`;
         this.propostaAtivaEstudante = prop;
         const ent = this.obterEntregaEstudante(prop.id);
         this.formRedacaoEstudante = {
-          titulo: ent?.tituloTexto || '',
+          titulo: ent?.tituloRedacao || '',
           texto: ent?.texto || ''
         };
-        if (iniciarTimer && prop.modoAvaliacao) {
+        if (iniciarTimer) {
           this.modoAvaliacaoAtivo = true;
-          this.inicioProvaTimestamp = Date.now();
-          this.tempoRestanteSegundos = (prop.tempoLimiteMinutos || 60) * 60;
+          this.tempoRestanteSegundos = (prop.tempoLimiteMinutos || 50) * 60;
           if (this._timerProva) clearInterval(this._timerProva);
           this._timerProva = setInterval(() => {
             if (this.tempoRestanteSegundos > 0) {
               this.tempoRestanteSegundos--;
             } else {
-              this.finalizarEntregaEstudante(false, 'Tempo esgotado automaticamente');
+              this.encerrarProvaPorTempoOuSaida('Tempo esgotado na avaliação cronometrada.');
             }
           }, 1000);
         } else {
@@ -3107,18 +3032,11 @@ Texto: ${this.entregaEmCorrecao.texto}`;
       },
 
       avisarBloqueioColar() {
-        this.exibirToast('Colar ou arrastar textos está bloqueado. Digite sua redação diretamente.', 'erro');
-      },
-
-      async verificarSaidaAbaProva() {
-        if (!this.modoAvaliacaoAtivo || !this.propostaAtivaEstudante) return;
-        if (document.hidden || !document.hasFocus()) {
-          await this.finalizarEntregaEstudante(true, 'Saída da aba ou perda de foco da janela durante avaliação cronometrada.');
-        }
+        this.exibirToast('Colar ou arrastar texto não é permitido. Digite sua redação diretamente.', 'erro');
       },
 
       async salvarRascunhoEstudante() {
-        if (!this.propostaAtivaEstudante || !this.escolaAtiva) return;
+        if (!this.escolaAtiva || !this.propostaAtivaEstudante || !this.usuarioLogado) return;
         let ent = this.obterEntregaEstudante(this.propostaAtivaEstudante.id);
         if (!ent) {
           ent = {
@@ -3129,37 +3047,38 @@ Texto: ${this.entregaEmCorrecao.texto}`;
             alunoNome: this.usuarioLogado.nome,
             turmaId: this.usuarioLogado.turmaId,
             turmaNome: this.usuarioLogado.turmaNome,
-            status: 'rascunho'
+            status: 'rascunho',
+            tituloRedacao: this.formRedacaoEstudante.titulo,
+            texto: this.formRedacaoEstudante.texto,
+            atualizadoEm: new Date().toISOString()
           };
           this.escolaAtiva.entregas.push(ent);
+        } else {
+          ent.tituloRedacao = this.formRedacaoEstudante.titulo;
+          ent.texto = this.formRedacaoEstudante.texto;
+          ent.atualizadoEm = new Date().toISOString();
         }
-        ent.tituloTexto = this.formRedacaoEstudante.titulo;
-        ent.texto = this.formRedacaoEstudante.texto;
         await this.salvarEstadoNaNuvem();
         this.exibirToast('Rascunho salvo na nuvem!');
       },
 
       confirmarEnvioDefinitivoEstudante() {
+        const palavras = this.contarPalavras(this.formRedacaoEstudante.texto);
+        if (palavras < (this.propostaAtivaEstudante?.minPalavras || 1)) {
+          this.exibirToast(`Sua redação precisa ter no mínimo ${this.propostaAtivaEstudante.minPalavras} palavras (atual: ${palavras}).`, 'erro');
+          return;
+        }
         this.abrirConfirmacao(
           'Entregar Redação Definitiva',
-          'Após entregar, você não poderá mais alterar o texto. Deseja concluir o envio agora?',
+          'Após entregar, você não poderá mais editar este texto. Confirma o envio?',
           () => this.finalizarEntregaEstudante(false, '')
         );
       },
 
-      async finalizarEntregaEstudante(zeradaPorInfracao, motivoInfracao) {
-        if (!this.propostaAtivaEstudante || !this.escolaAtiva) return;
-        if (this._timerProva) {
-          clearInterval(this._timerProva);
-          this._timerProva = null;
-        }
-        let tempoGastoTexto = '';
-        if (this.inicioProvaTimestamp) {
-          const segs = Math.max(1, Math.round((Date.now() - this.inicioProvaTimestamp) / 1000));
-          const min = Math.floor(segs / 60);
-          const rest = segs % 60;
-          tempoGastoTexto = `${min}min ${rest}s`;
-        }
+      async finalizarEntregaEstudante(zeradaPorInfracao = false, motivoInfracao = '') {
+        if (!this.escolaAtiva || !this.propostaAtivaEstudante || !this.usuarioLogado) return;
+        if (this._timerProva) clearInterval(this._timerProva);
+        this.modoAvaliacaoAtivo = false;
 
         let ent = this.obterEntregaEstudante(this.propostaAtivaEstudante.id);
         if (!ent) {
@@ -3175,58 +3094,401 @@ Texto: ${this.entregaEmCorrecao.texto}`;
           this.escolaAtiva.entregas.push(ent);
         }
 
-        ent.tituloTexto = this.formRedacaoEstudante.titulo;
+        ent.tituloRedacao = this.formRedacaoEstudante.titulo;
         ent.texto = this.formRedacaoEstudante.texto;
         ent.entregueEm = new Date().toISOString();
-        ent.tempoGastoTexto = tempoGastoTexto;
 
         if (zeradaPorInfracao) {
           ent.status = 'corrigida';
-          ent.zeradaPorInfracao = true;
-          ent.motivoInfracao = motivoInfracao;
           ent.notaFinal = 0;
           ent.criteriosAvaliados = (this.propostaAtivaEstudante.rubrica || []).map(c => ({ ...c, notaAtribuida: 0 }));
-          ent.comentarioProfessor = `Avaliação encerrada automaticamente com nota zero: ${motivoInfracao}`;
+          ent.comentarioProfessor = `Avaliação encerrada automaticamente: ${motivoInfracao}`;
+          if (!Array.isArray(this.escolaAtiva.alertas)) this.escolaAtiva.alertas = [];
+          this.escolaAtiva.alertas.unshift({
+            id: 'alerta_' + Date.now(),
+            motivo: 'Saída de aba em avaliação cronometrada',
+            alunoNome: this.usuarioLogado.nome,
+            turmaNome: this.usuarioLogado.turmaNome,
+            propostaTitulo: this.propostaAtivaEstudante.titulo,
+            detalhes: motivoInfracao,
+            data: new Date().toLocaleString('pt-BR')
+          });
         } else {
           ent.status = 'entregue';
-          ent.zeradaPorInfracao = false;
         }
 
-        this.modoAvaliacaoAtivo = false;
-        this.inicioProvaTimestamp = null;
         await this.salvarEstadoNaNuvem();
+        this.exibirToast(zeradaPorInfracao ? 'Avaliação encerrada por saída de tela.' : 'Redação entregue com sucesso!', zeradaPorInfracao ? 'erro' : 'sucesso');
+      },
 
-        if (zeradaPorInfracao) {
-          this.exibirToast('Avaliação encerrada com nota 0 por saída da tela.', 'erro');
-        } else {
-          this.exibirToast('Redação entregue com sucesso!');
+      verificarSaidaAbaProva() {
+        if (!this.modoAvaliacaoAtivo) return;
+        if (document.hidden || !document.hasFocus()) {
+          this.encerrarProvaPorTempoOuSaida('O estudante saiu da aba ou minimizou a janela durante a prova.');
         }
+      },
+
+      encerrarProvaPorTempoOuSaida(motivo) {
+        if (!this.modoAvaliacaoAtivo) return;
+        this.finalizarEntregaEstudante(true, motivo);
       },
 
       async concluirPrimeiroAcesso() {
         const { novaSenha, confirmarSenha } = this.formPrimeiroAcesso;
-        if (!novaSenha || novaSenha !== confirmarSenha) {
-          this.exibirToast('As senhas não coincidem.', 'erro');
+        if (!novaSenha || novaSenha.length < 4) {
+          this.exibirToast('A senha deve ter pelo menos 4 caracteres.', 'erro');
           return;
         }
-        const esc = this.escolaAtiva;
-        if (esc && this.usuarioLogado) {
-          for (const t of esc.turmas) {
+        if (novaSenha !== confirmarSenha) {
+          this.exibirToast('As senhas digitadas não coincidem.', 'erro');
+          return;
+        }
+        if (this.escolaAtiva && this.usuarioLogado) {
+          for (const t of this.escolaAtiva.turmas) {
             const al = t.alunos.find(a => a.id === this.usuarioLogado.id);
             if (al) {
               al.senha = novaSenha;
               al.primeiroAcessoPendente = false;
+              break;
             }
           }
+          await this.salvarEstadoNaNuvem();
         }
         this.modalPrimeiroAcesso = false;
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast('Nova senha definida com sucesso!');
+        this.exibirToast('Senha pessoal definida com sucesso!');
       },
 
       // =====================================================================
       // UTILITÁRIOS DE FORMATAÇÃO
       // =====================================================================
+      contarAlunosEscola(esc) {
+        if (!esc || !Array.isArray(esc.turmas)) return 0;
+        return esc.turmas.reduce((acc, t) => acc + (Array.isArray(t.alunos) ? t.alunos.length : 0), 0);
+      },
+
+      usuarioJaExisteGlobalmente(usuario, ignorarId = null) {
+        const u = (usuario || '').trim().toLowerCase();
+        if (!u) return false;
+        return this.obterTodosUsuariosExistentes(ignorarId).has(u);
+      },
+
+      gerarUsuarioAlunoUnico(nomeCompleto, ignorarId = null) {
+        const base = this.normalizarBaseUsuario(nomeCompleto);
+        const existentes = this.obterTodosUsuariosExistentes(ignorarId);
+        if (!existentes.has(base)) return base;
+        let cont = 2;
+        while (existentes.has(`${base}${cont}`)) cont++;
+        return `${base}${cont}`;
+      },
+
+      gerarUsuarioEquipeUnico(nomeCompleto, ignorarId = null) {
+        return this.gerarUsuarioAlunoUnico(nomeCompleto, ignorarId);
+      },
+
+      processarUploadLogo(event, alvoObj) {
+        const file = event.target.files?.[0];
+        if (!file || !alvoObj) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 128;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            alvoObj.logoUrl = canvas.toDataURL('image/jpeg', 0.8);
+            if (alvoObj === this.escolaAtiva) {
+              this.salvarEstadoNaNuvem();
+            }
+            this.exibirToast('Logotipo atualizado!');
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      },
+
+      async criarNovaEscola() {
+        if (!this.formNovaEscola.nome || !this.formNovaEscola.gestorEmail) return;
+        const usuarioGestor = this.gerarUsuarioEquipeUnico(this.formNovaEscola.gestorNome);
+        const novaEsc = {
+          id: 'esc_' + Date.now(),
+          nome: this.formNovaEscola.nome,
+          cidade: this.formNovaEscola.cidade || '',
+          corPrimaria: this.formNovaEscola.corPrimaria || '#1e40af',
+          logoUrl: this.formNovaEscola.logoUrl || '',
+          ativa: true,
+          anosArquivados: [],
+          equipe: [
+            {
+              id: 'eq_' + Date.now(),
+              nome: this.formNovaEscola.gestorNome,
+              usuario: usuarioGestor,
+              email: this.formNovaEscola.gestorEmail.toLowerCase(),
+              senha: this.formNovaEscola.gestorSenha || '123',
+              perfis: ['gestor'],
+              turmasIds: []
+            }
+          ],
+          turmas: [],
+          propostas: [],
+          entregas: [],
+          alertas: []
+        };
+        this.escolas.push(novaEsc);
+        this.modalNovaEscola = false;
+        this.formNovaEscola = { nome: '', cidade: '', corPrimaria: '#1e40af', logoUrl: '', gestorNome: '', gestorEmail: '', gestorSenha: '123' };
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Escola cadastrada com sucesso!');
+      },
+
+      abrirModalGestoresMaster(esc) {
+        this.modalGestoresEscola = { visivel: true, escola: esc };
+        this.formNovoGestorMaster = { nome: '', email: '', senha: '123' };
+      },
+
+      async adicionarGestorPeloMaster() {
+        const esc = this.modalGestoresEscola.escola;
+        if (!esc || !this.formNovoGestorMaster.nome || !this.formNovoGestorMaster.email) return;
+        const emailLower = this.formNovoGestorMaster.email.toLowerCase();
+        const existente = esc.equipe.find(m => (m.email || '').toLowerCase() === emailLower);
+        if (existente) {
+          if (!existente.perfis.includes('gestor')) existente.perfis.push('gestor');
+        } else {
+          esc.equipe.push({
+            id: 'eq_' + Date.now(),
+            nome: this.formNovoGestorMaster.nome,
+            usuario: this.gerarUsuarioEquipeUnico(this.formNovoGestorMaster.nome),
+            email: emailLower,
+            senha: this.formNovoGestorMaster.senha || '123',
+            perfis: ['gestor'],
+            turmasIds: []
+          });
+        }
+        this.formNovoGestorMaster = { nome: '', email: '', senha: '123' };
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Gestor adicionado à escola!');
+      },
+
+      async removerGestorPeloMaster(membro) {
+        const esc = this.modalGestoresEscola.escola;
+        if (!esc) return;
+        if (membro.perfis.length > 1) {
+          membro.perfis = membro.perfis.filter(p => p !== 'gestor');
+        } else {
+          esc.equipe = esc.equipe.filter(m => m.id !== membro.id);
+        }
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Acesso de gestor removido.');
+      },
+
+      async alternarStatusEscola(esc) {
+        esc.ativa = esc.ativa === false ? true : false;
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast(esc.ativa ? 'Escola reativada!' : 'Escola suspensa temporariamente.', 'info');
+      },
+
+      confirmarExclusaoEscola(esc) {
+        if (esc.turmas && esc.turmas.length > 0) {
+          this.exibirToast('Exclua todas as turmas da escola antes de removê-la.', 'erro');
+          return;
+        }
+        this.abrirConfirmacao(
+          'Excluir Escola',
+          `Deseja excluir permanentemente a escola "${esc.nome}"?`,
+          async () => {
+            this.escolas = this.escolas.filter(e => e.id !== esc.id);
+            await this.salvarEstadoNaNuvem();
+            this.exibirToast('Escola excluída.');
+          }
+        );
+      },
+
+      entrarSuporteEscola(esc) {
+        this.escolaAtivaId = esc.id;
+        this.perfilAtivo = 'gestor';
+        this.modoSuporteMaster = true;
+        this.abaEscola = 'dashboard';
+        this.telaAtual = 'escola';
+      },
+
+      voltarAoMaster() {
+        this.modoSuporteMaster = false;
+        this.escolaAtivaId = null;
+        this.perfilAtivo = 'master';
+        this.telaAtual = 'master';
+      },
+
+      async adicionarAdminMaster() {
+        if (!this.formNovoMaster.nome || !this.formNovoMaster.email) return;
+        const emailLower = this.formNovoMaster.email.toLowerCase();
+        if (this.adminsMaster.some(a => a.email.toLowerCase() === emailLower)) {
+          this.exibirToast('Este e-mail já é Administrador Master.', 'erro');
+          return;
+        }
+        this.adminsMaster.push({ nome: this.formNovoMaster.nome, email: emailLower, principal: false });
+        this.formNovoMaster = { nome: '', email: '' };
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Administrador Master adicionado!');
+      },
+
+      async removerAdminMaster(adm) {
+        if (adm.principal) return;
+        this.adminsMaster = this.adminsMaster.filter(a => a.email !== adm.email);
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Administrador Master removido.');
+      },
+
+      exportarBackupJSON() {
+        const dados = {
+          exportadoEm: new Date().toISOString(),
+          adminsMaster: this.adminsMaster,
+          escolas: this.escolas
+        };
+        const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup-portal-redacao-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+
+      importarBackupJSON(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (Array.isArray(parsed.escolas)) this.escolas = parsed.escolas;
+            if (Array.isArray(parsed.adminsMaster) && parsed.adminsMaster.length > 0) this.adminsMaster = parsed.adminsMaster;
+            await this.salvarEstadoNaNuvem();
+            this.exibirToast('Backup restaurado na nuvem com sucesso!');
+          } catch {
+            this.exibirToast('Arquivo de backup inválido.', 'erro');
+          }
+        };
+        reader.readAsText(file);
+      },
+
+      baixarModeloPlanilhaAlunos() {
+        const linhas = [
+          { Nome: 'Ana Clara Souza', Matricula: '2026001', Senha: '123' },
+          { Nome: 'Lucas Gabriel Lima', Matricula: '2026002', Senha: '123' }
+        ];
+        const ws = XLSX.utils.json_to_sheet(linhas);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Estudantes');
+        XLSX.writeFile(wb, 'modelo-importacao-alunos.xlsx');
+      },
+
+      async resetarSenhaAluno(turma, aluno) {
+        const turmaViva = this.escolaAtiva?.turmas.find(t => t.id === turma.id);
+        const alVivo = turmaViva?.alunos.find(a => a.id === aluno.id);
+        if (!alVivo) return;
+        alVivo.senha = '123';
+        alVivo.primeiroAcessoPendente = true;
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast(`Senha de ${alVivo.nome} resetada para "123". O aluno criará uma nova senha ao logar.`);
+      },
+
+      abrirModalMinhaConta() {
+        if (!this.usuarioLogado) return;
+        let dataNascimento = '';
+        let emailAtual = this.usuarioLogado.email || '';
+        let usuarioAtual = this.usuarioLogado.usuario || this.usuarioLogado.email || '';
+
+        if (this.perfilAtivo === 'estudante' && this.escolaAtiva) {
+          for (const t of this.escolaAtiva.turmas) {
+            const al = t.alunos.find(a => a.id === this.usuarioLogado.id);
+            if (al) {
+              dataNascimento = al.dataNascimento || '';
+              emailAtual = al.email || '';
+              usuarioAtual = al.usuario || '';
+              break;
+            }
+          }
+        } else if (this.escolaAtiva) {
+          const m = this.escolaAtiva.equipe.find(eq =>
+            (this.usuarioLogado.email && (eq.email || '').toLowerCase() === this.usuarioLogado.email.toLowerCase()) ||
+            eq.id === this.usuarioLogado.id
+          );
+          if (m) {
+            dataNascimento = m.dataNascimento || '';
+            emailAtual = m.email || '';
+            usuarioAtual = m.usuario || '';
+          }
+        }
+
+        this.formMinhaConta = {
+          nome: this.usuarioLogado.nome || '',
+          usuario: usuarioAtual,
+          email: emailAtual,
+          dataNascimento,
+          novaSenha: '',
+          confirmarSenha: ''
+        };
+        this.modalMinhaConta = true;
+      },
+
+      async salvarMinhaConta() {
+        const { nome, email, dataNascimento, novaSenha, confirmarSenha } = this.formMinhaConta;
+        if (novaSenha && novaSenha !== confirmarSenha) {
+          this.exibirToast('A nova senha e a confirmação não coincidem.', 'erro');
+          return;
+        }
+        this.usuarioLogado.nome = nome;
+        if (email) this.usuarioLogado.email = email;
+
+        if (this.perfilAtivo === 'master') {
+          const adm = this.adminsMaster.find(a => (a.email || '').toLowerCase() === (this.usuarioLogado.email || '').toLowerCase());
+          if (adm) adm.nome = nome;
+        } else if (this.perfilAtivo === 'estudante' && this.escolaAtiva) {
+          for (const t of this.escolaAtiva.turmas) {
+            const al = t.alunos.find(a => a.id === this.usuarioLogado.id);
+            if (al) {
+              al.nome = nome;
+              al.email = email;
+              al.dataNascimento = dataNascimento;
+              if (novaSenha) {
+                al.senha = novaSenha;
+                al.primeiroAcessoPendente = false;
+              }
+            }
+          }
+        } else if (this.escolaAtiva) {
+          const m = this.escolaAtiva.equipe.find(eq =>
+            (this.usuarioLogado.email && (eq.email || '').toLowerCase() === this.usuarioLogado.email.toLowerCase()) ||
+            eq.id === this.usuarioLogado.id
+          );
+          if (m) {
+            m.nome = nome;
+            if (email) m.email = email.toLowerCase();
+            m.dataNascimento = dataNascimento;
+            if (novaSenha) m.senha = novaSenha;
+          }
+        }
+
+        this.modalMinhaConta = false;
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Configurações da conta atualizadas!');
+      },
+
       contarPalavras(texto) {
         if (!texto) return 0;
         const limpo = texto.trim();
