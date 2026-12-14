@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v2.1.3</title>
+  <title>Portal de Redação — Plataforma Online v2.2</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v2.1.3' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v2.2' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -437,59 +437,92 @@
 
         <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Status da Nuvem & Portabilidade</h2>
-            <p class="text-xs text-slate-500 mt-1">Os dados estão conectados ao projeto Firebase <strong>plataformared2</strong> em tempo real.</p>
+            <h2 class="text-lg font-extrabold text-slate-900">✨ Pool de Chaves API & Modelos Google Gemini (Contingência Automática)</h2>
+            <p class="text-xs text-slate-500 mt-1">Cadastre múltiplas chaves API (de contas ou projetos diferentes) e múltiplos modelos Gemini. Se uma chave exceder a cota ou falhar, a plataforma alterna automaticamente para a próxima opção da lista.</p>
           </div>
-          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs space-y-1">
-            <div class="font-bold">☁️ Banco de Dados em Tempo Real Ativo</div>
-            <p>Todas as escolas, administradores, usuários, propostas e redações são sincronizadas automaticamente entre todos os dispositivos conectados.</p>
-          </div>
-          <div class="flex flex-wrap gap-3 pt-2">
-            <button @click="exportarBackupJSON" class="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">
-              ⬇️ Exportar Cópia de Segurança (.json)
-            </button>
-            <label class="px-4 py-2.5 rounded-2xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold cursor-pointer">
-              ⬆️ Restaurar Backup (.json)
-              <input type="file" accept=".json" @change="importarBackupJSON" class="hidden" />
-            </label>
-          </div>
-        </div>
 
-        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">✨ Configuração Global da API Google Gemini (IA)</h2>
-            <p class="text-xs text-slate-500 mt-1">Configure a chave API e o modelo do Gemini que serão utilizados por todos os professores e no treino livre dos estudantes. Sem uma chave válida, as correções com IA permanecem desativadas.</p>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <div class="sm:col-span-7">
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Chave API (Google AI Studio)</label>
-              <input v-model.trim="chaveGeminiGlobal" type="password" placeholder="Cole sua chave AIzaSy..." class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-xs font-mono" />
+          <!-- LISTA DE CHAVES API -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-extrabold uppercase text-slate-700">1. Chaves API Cadastradas ({{ chavesGeminiLista.length }})</div>
+            <div v-if="chavesGeminiLista.length === 0" class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+              Nenhuma chave API adicionada ainda. Adicione pelo menos uma chave abaixo.
             </div>
-            <div class="sm:col-span-5">
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Modelo Gemini</label>
-              <input v-model.trim="modeloGeminiGlobal" list="modelosGeminiSugeridos" type="text" placeholder="Ex.: gemini-2.5-flash" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-xs font-mono" />
+            <div v-for="(item, idx) in chavesGeminiLista" :key="item.id" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px]">#{{ idx + 1 }}</span>
+                  <span>{{ item.rotulo || `Chave ${idx + 1}` }}</span>
+                </div>
+                <div class="text-slate-500 font-mono text-[11px] mt-0.5">{{ mascararChaveGemini(item.chave) }}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" @click="moverItemLista(chavesGeminiLista, idx, -1)" :disabled="idx === 0" title="Subir prioridade" class="px-2 py-1 rounded-lg bg-white border border-slate-300 disabled:opacity-40 font-bold">↑</button>
+                <button type="button" @click="moverItemLista(chavesGeminiLista, idx, 1)" :disabled="idx === chavesGeminiLista.length - 1" title="Descer prioridade" class="px-2 py-1 rounded-lg bg-white border border-slate-300 disabled:opacity-40 font-bold">↓</button>
+                <button type="button" @click="testarChaveUnicaGemini(item)" :disabled="testandoGeminiGlobal" class="px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-800 font-semibold disabled:opacity-50">
+                  🧪 Testar
+                </button>
+                <button type="button" @click="removerChaveGeminiLista(idx)" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 font-semibold">
+                  Remover
+                </button>
+              </div>
+            </div>
+
+            <form @submit.prevent="adicionarChaveGeminiLista" class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+              <input v-model.trim="formNovaChaveGemini.rotulo" type="text" placeholder="Apelido (ex.: Conta Principal)" class="sm:col-span-4 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+              <input v-model.trim="formNovaChaveGemini.chave" type="password" required placeholder="Cole a chave AIzaSy..." class="sm:col-span-6 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono" />
+              <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">+ Chave</button>
+            </form>
+          </div>
+
+          <!-- LISTA DE MODELOS GEMINI -->
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
+            <div class="text-xs font-extrabold uppercase text-slate-700">2. Ordem de Fallback dos Modelos Gemini ({{ modelosGeminiLista.length }})</div>
+            <div class="space-y-1.5">
+              <div v-for="(mod, idx) in modelosGeminiLista" :key="mod + '_' + idx" class="px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">{{ idx + 1 }}º</span>
+                  <span class="font-mono font-bold text-slate-900">{{ mod }}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" @click="moverItemLista(modelosGeminiLista, idx, -1)" :disabled="idx === 0" title="Subir prioridade" class="px-2 py-1 rounded-lg bg-white border border-slate-300 disabled:opacity-40 font-bold">↑</button>
+                  <button type="button" @click="moverItemLista(modelosGeminiLista, idx, 1)" :disabled="idx === modelosGeminiLista.length - 1" title="Descer prioridade" class="px-2 py-1 rounded-lg bg-white border border-slate-300 disabled:opacity-40 font-bold">↓</button>
+                  <button type="button" @click="testarModeloUnicoGemini(mod)" :disabled="testandoGeminiGlobal || chavesGeminiLista.length === 0" class="px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-800 font-semibold disabled:opacity-50">
+                    🧪 Testar
+                  </button>
+                  <button type="button" @click="removerModeloGeminiLista(idx)" class="px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 font-semibold">
+                    Remover
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <form @submit.prevent="adicionarModeloGeminiLista" class="flex gap-2 pt-1">
+              <input v-model.trim="formNovoModeloGemini" list="modelosGeminiSugeridos" type="text" required placeholder="Ex.: gemini-2.5-flash-lite, gemini-2.5-pro..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono" />
               <datalist id="modelosGeminiSugeridos">
                 <option value="gemini-2.5-flash"></option>
+                <option value="gemini-2.5-flash-lite"></option>
                 <option value="gemini-2.5-pro"></option>
                 <option value="gemini-2.0-flash"></option>
-                <option value="gemini-1.5-flash"></option>
               </datalist>
-            </div>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">+ Modelo</button>
+            </form>
           </div>
-          <div class="flex flex-wrap items-center gap-2.5 pt-1">
-            <button type="button" @click="testarChaveGeminiGlobal" :disabled="testandoGeminiGlobal" class="px-4 py-2.5 rounded-2xl border border-purple-300 bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold disabled:opacity-60">
-              {{ testandoGeminiGlobal ? '⏳ Testando conexão...' : '🧪 Testar' }}
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
+            <button type="button" @click="testarChaveGeminiGlobal" :disabled="testandoGeminiGlobal || chavesGeminiLista.length === 0" class="px-4 py-2.5 rounded-2xl border border-purple-300 bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold disabled:opacity-60">
+              {{ testandoGeminiGlobal ? '⏳ Testando pool...' : '🧪 Testar Contingência Completa' }}
             </button>
             <button type="button" @click="salvarChaveGeminiGlobal" class="px-5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm">
-              Salvar na Nuvem
+              Salvar Configuração na Nuvem
             </button>
           </div>
+
           <div v-if="resultadoTesteGemini" class="p-3 rounded-2xl text-xs font-semibold border"
             :class="resultadoTesteGemini.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-700'">
             {{ resultadoTesteGemini.mensagem }}
           </div>
-          <div class="text-[11px] font-semibold" :class="chaveGeminiGlobal ? 'text-emerald-700' : 'text-red-600'">
-            {{ chaveGeminiGlobal ? `✅ Chave configurada (Modelo: ${modeloGeminiGlobal || 'gemini-2.5-flash'}). Correções com IA habilitadas.` : '🚫 Nenhuma chave API configurada — as correções por IA estão bloqueadas até que uma chave válida seja salva.' }}
+          <div class="text-[11px] font-semibold" :class="temChaveGeminiConfigurada ? 'text-emerald-700' : 'text-red-600'">
+            {{ temChaveGeminiConfigurada ? `✅ Pool ativo: ${chavesGeminiLista.length} chave(s) × ${modelosGeminiLista.length} modelo(s) prontos para fallback automático.` : '🚫 Nenhuma chave API configurada — as correções por IA estão bloqueadas até que pelo menos uma chave seja salva.' }}
           </div>
         </div>
       </div>
@@ -1170,14 +1203,14 @@
                 </div>
 
                 <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <span class="text-[11px]" :class="chaveGeminiGlobal ? 'text-slate-400' : 'text-amber-700 font-semibold'">
-                    {{ chaveGeminiGlobal ? 'Correção instantânea Gemini' : '⚠️ IA indisponível no momento' }}
+                  <span class="text-[11px]" :class="temChaveGeminiConfigurada ? 'text-slate-400' : 'text-amber-700 font-semibold'">
+                    {{ temChaveGeminiConfigurada ? 'Correção instantânea Gemini' : '⚠️ IA indisponível no momento' }}
                   </span>
                   <div class="flex gap-2">
                     <button v-if="ultimoTreinoEstudante(prop.id) && ultimoTreinoEstudante(prop.id).status !== 'em_correcao' && ultimoTreinoEstudante(prop.id).status !== 'erro'" @click="abrirTreinoLivre(prop, true)" class="px-3.5 py-2 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                       Ver Última Correção
                     </button>
-                    <button @click="abrirTreinoLivre(prop, false)" :disabled="!chaveGeminiGlobal" class="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm">
+                    <button @click="abrirTreinoLivre(prop, false)" :disabled="!temChaveGeminiConfigurada" class="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm">
                       {{ ultimoTreinoEstudante(prop.id) ? 'Treinar Novamente →' : 'Iniciar Treino →' }}
                     </button>
                   </div>
@@ -1328,8 +1361,8 @@
                 <button v-if="resultadoTreinoAtual" @click="abrirTreinoLivre(propostaTreinoAtiva, false)" class="px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                   🔄 Reescrever / Novo Treino neste Tema
                 </button>
-                <button v-else @click="enviarTreinoLivreParaIA" :disabled="corrigindoTreinoIA || !chaveGeminiGlobal" class="px-6 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md disabled:opacity-60">
-                  {{ !chaveGeminiGlobal ? '🔒 Correção IA não configurada' : (corrigindoTreinoIA ? '✨ Corrigindo redação com IA...' : '✨ Finalizar e Corrigir com IA') }}
+                <button v-else @click="enviarTreinoLivreParaIA" :disabled="corrigindoTreinoIA || !temChaveGeminiConfigurada" class="px-6 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md disabled:opacity-60">
+                  {{ !temChaveGeminiConfigurada ? '🔒 Correção IA não configurada' : (corrigindoTreinoIA ? '✨ Corrigindo redação com IA...' : '✨ Finalizar e Corrigir com IA') }}
                 </button>
               </div>
             </div>
@@ -2192,7 +2225,7 @@
         <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Modalidade de Correção</label>
         <select v-model="formLancamento.modoCorrecao" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold">
           <option value="manual">✍️ Correção Manual pelo Professor</option>
-          <option value="ia" :disabled="!chaveGeminiGlobal">✨ Correção Assistida por IA (Gemini) {{ !chaveGeminiGlobal ? '(Requer API Key no Master)' : '' }}</option>
+          <option value="ia" :disabled="!temChaveGeminiConfigurada">✨ Correção Assistida por IA (Gemini) {{ !temChaveGeminiConfigurada ? '(Requer API Key no Master)' : '' }}</option>
         </select>
       </div>
 
@@ -2238,8 +2271,8 @@
       <div class="space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-extrabold uppercase text-slate-700">Avaliação por Critérios (Total: {{ notaFinalCalculadaCorrecao }} pts)</span>
-          <button type="button" @click="avaliarComIA" :disabled="corrigindoIA || !chaveGeminiGlobal" :title="!chaveGeminiGlobal ? 'Chave API do Gemini não configurada pelo Administrador Master' : 'Sugerir notas com IA'" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold disabled:opacity-50">
-            {{ !chaveGeminiGlobal ? '🔒 IA não configurada' : (corrigindoIA ? '✨ Analisando texto...' : '✨ Sugerir Notas com IA') }}
+          <button type="button" @click="avaliarComIA" :disabled="corrigindoIA || !temChaveGeminiConfigurada" :title="!temChaveGeminiConfigurada ? 'Chave API do Gemini não configurada pelo Administrador Master' : 'Sugerir notas com IA'" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold disabled:opacity-50">
+            {{ !temChaveGeminiConfigurada ? '🔒 IA não configurada' : (corrigindoIA ? '✨ Analisando texto...' : '✨ Sugerir Notas com IA') }}
           </button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2506,17 +2539,17 @@
 
         filtroAnoCorrecao: 'todos',
         filtroPropostaCorrecao: 'todas',
-        entregaEmCorrecao: null,
-        formCorrecao: { criterios: [], comentario: '' },
-        corrigindoIA: false,
-
-        // Auditoria / Ficha Aluno / Gemini
+        // Auditoria / Ficha Aluno / Gemini (Pool de Chaves & Modelos)
         filtroAnoPendencia: 'todos',
         filtroTurmaPendencia: 'todas',
         buscaAlunoPendencia: '',
         modalFichaAluno: { visivel: false, aluno: null, turma: null },
         chaveGeminiGlobal: '',
         modeloGeminiGlobal: 'gemini-2.5-flash',
+        chavesGeminiLista: [],
+        modelosGeminiLista: ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'],
+        formNovaChaveGemini: { rotulo: '', chave: '' },
+        formNovoModeloGemini: '',
         testandoGeminiGlobal: false,
         resultadoTesteGemini: null,
 
@@ -2542,6 +2575,9 @@
     },
 
     computed: {
+      temChaveGeminiConfigurada() {
+        return Array.isArray(this.chavesGeminiLista) && this.chavesGeminiLista.some(c => (c.chave || '').trim().length > 0);
+      },
       escolaAtiva() {
         return this.escolas.find(e => e.id === this.escolaAtivaId) || null;
       },
@@ -2955,6 +2991,18 @@
           if (typeof dados.modeloGeminiGlobal === 'string' && dados.modeloGeminiGlobal.trim()) {
             this.modeloGeminiGlobal = dados.modeloGeminiGlobal.trim();
           }
+          if (dados.chavesGeminiJson) {
+            const parsedChaves = JSON.parse(dados.chavesGeminiJson);
+            if (Array.isArray(parsedChaves)) this.chavesGeminiLista = parsedChaves;
+          } else if (this.chaveGeminiGlobal && this.chavesGeminiLista.length === 0) {
+            this.chavesGeminiLista = [{ id: 'key_legada', rotulo: 'Chave Principal', chave: this.chaveGeminiGlobal }];
+          }
+          if (dados.modelosGeminiJson) {
+            const parsedMod = JSON.parse(dados.modelosGeminiJson);
+            if (Array.isArray(parsedMod) && parsedMod.length > 0) this.modelosGeminiLista = parsedMod;
+          } else if (this.modeloGeminiGlobal && !this.modelosGeminiLista.includes(this.modeloGeminiGlobal)) {
+            this.modelosGeminiLista.unshift(this.modeloGeminiGlobal);
+          }
 
           if (dados.generosGlobaisJson) {
             const parsedGen = JSON.parse(dados.generosGlobaisJson);
@@ -2991,15 +3039,19 @@
         }
         this.salvandoNaNuvem = true;
         this.versaoSyncLocal = Math.max(this.versaoSyncLocal + 1, Date.now());
+        const primeiraChave = (this.chavesGeminiLista[0]?.chave || this.chaveGeminiGlobal || '').trim();
+        const primeiroModelo = (this.modelosGeminiLista[0] || this.modeloGeminiGlobal || 'gemini-2.5-flash').trim();
         try {
           const token = await user.getIdToken();
-          const urlRest = `https://firestore.googleapis.com/v1/projects/plataformared2/databases/(default)/documents/artifacts/plataformared2/public/data/estado_geral/principal?updateMask.fieldPaths=escolasJson&updateMask.fieldPaths=adminsMasterJson&updateMask.fieldPaths=chaveGeminiGlobal&updateMask.fieldPaths=modeloGeminiGlobal&updateMask.fieldPaths=generosGlobaisJson&updateMask.fieldPaths=rubricasGlobaisJson&updateMask.fieldPaths=propostasGlobaisJson&updateMask.fieldPaths=versaoSync&updateMask.fieldPaths=atualizadoEm`;
+          const urlRest = `https://firestore.googleapis.com/v1/projects/plataformared2/databases/(default)/documents/artifacts/plataformared2/public/data/estado_geral/principal?updateMask.fieldPaths=escolasJson&updateMask.fieldPaths=adminsMasterJson&updateMask.fieldPaths=chaveGeminiGlobal&updateMask.fieldPaths=modeloGeminiGlobal&updateMask.fieldPaths=chavesGeminiJson&updateMask.fieldPaths=modelosGeminiJson&updateMask.fieldPaths=generosGlobaisJson&updateMask.fieldPaths=rubricasGlobaisJson&updateMask.fieldPaths=propostasGlobaisJson&updateMask.fieldPaths=versaoSync&updateMask.fieldPaths=atualizadoEm`;
           const bodyRest = {
             fields: {
               escolasJson: { stringValue: JSON.stringify(this.escolas) },
               adminsMasterJson: { stringValue: JSON.stringify(this.adminsMaster) },
-              chaveGeminiGlobal: { stringValue: String(this.chaveGeminiGlobal || '') },
-              modeloGeminiGlobal: { stringValue: String(this.modeloGeminiGlobal || 'gemini-2.5-flash') },
+              chaveGeminiGlobal: { stringValue: primeiraChave },
+              modeloGeminiGlobal: { stringValue: primeiroModelo },
+              chavesGeminiJson: { stringValue: JSON.stringify(this.chavesGeminiLista || []) },
+              modelosGeminiJson: { stringValue: JSON.stringify(this.modelosGeminiLista || []) },
               generosGlobaisJson: { stringValue: JSON.stringify(this.generosGlobais || []) },
               rubricasGlobaisJson: { stringValue: JSON.stringify(this.rubricasGlobais || []) },
               propostasGlobaisJson: { stringValue: JSON.stringify(this.propostasGlobais || []) },
@@ -4093,7 +4145,7 @@
         this.formLancamento = {
           turmasIds: atuaisValidas,
           prazo: prop.prazo || '',
-          modoCorrecao: (modoSalvo === 'ia' && !this.chaveGeminiGlobal) ? 'manual' : modoSalvo,
+          modoCorrecao: (modoSalvo === 'ia' && !this.temChaveGeminiConfigurada) ? 'manual' : modoSalvo,
           modoAvaliacao: Boolean(prop.modoAvaliacao),
           tempoLimiteMinutos: prop.tempoLimiteMinutos || 50
         };
@@ -4106,7 +4158,7 @@
           this.exibirToast('Selecione pelo menos uma turma para lançar.', 'erro');
           return;
         }
-        if (this.formLancamento.modoCorrecao === 'ia' && !this.chaveGeminiGlobal) {
+        if (this.formLancamento.modoCorrecao === 'ia' && !this.temChaveGeminiConfigurada) {
           this.exibirToast('A correção por IA requer uma chave API configurada pelo Administrador Master.', 'erro');
           return;
         }
@@ -4144,26 +4196,15 @@
 
       async avaliarComIA() {
         if (!this.entregaEmCorrecao) return;
-        const chave = (this.chaveGeminiGlobal || '').trim();
-        const modelo = (this.modeloGeminiGlobal || 'gemini-2.5-flash').trim();
-        if (!chave) {
+        if (!this.temChaveGeminiConfigurada) {
           this.exibirToast('Chave API do Gemini não configurada. Solicite ao Administrador Master.', 'erro');
           return;
         }
         this.corrigindoIA = true;
         try {
           const prompt = `Avalie a redação abaixo segundo os critérios: ${JSON.stringify(this.formCorrecao.criterios)}. Retorne APENAS um JSON no formato {"notas":[n1,n2,...],"comentario":"texto curto"}. Redação: ${this.entregaEmCorrecao.texto}`;
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent?key=${encodeURIComponent(chave)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
-          const data = await resp.json();
-          if (!resp.ok) {
-            throw new Error(data?.error?.message || `HTTP ${resp.status}`);
-          }
-          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          const match = raw.match(/\{[\s\S]*\}/);
+          const { textoResposta, modeloUsado, rotuloChave } = await this.consultarGeminiComContingencia(prompt);
+          const match = textoResposta.match(/\{[\s\S]*\}/);
           if (match) {
             const parsed = JSON.parse(match[0]);
             if (Array.isArray(parsed.notas)) {
@@ -4174,15 +4215,187 @@
               });
             }
             if (parsed.comentario) this.formCorrecao.comentario = parsed.comentario;
-            this.exibirToast('Sugestão de correção gerada pela IA!');
+            this.exibirToast(`Sugestão gerada (${modeloUsado} • ${rotuloChave})!`);
           } else {
             throw new Error('Resposta inesperada do modelo Gemini.');
           }
         } catch (err) {
-          this.exibirToast('Erro ao consultar o Gemini: ' + (err.message || 'falha na requisição.'), 'erro');
+          this.exibirToast('Erro ao consultar o Gemini: ' + (err.message || 'todas as chaves/modelos falharam.'), 'erro');
         } finally {
           this.corrigindoIA = false;
         }
+      },
+
+      mascararChaveGemini(chave) {
+        const c = (chave || '').trim();
+        if (c.length <= 10) return '••••••••';
+        return `${c.slice(0, 6)}••••••••${c.slice(-4)}`;
+      },
+
+      moverItemLista(lista, idx, direcao) {
+        const novoIdx = idx + direcao;
+        if (!Array.isArray(lista) || novoIdx < 0 || novoIdx >= lista.length) return;
+        const item = lista.splice(idx, 1)[0];
+        lista.splice(novoIdx, 0, item);
+      },
+
+      adicionarChaveGeminiLista() {
+        const chave = (this.formNovaChaveGemini.chave || '').trim();
+        if (!chave) return;
+        if (this.chavesGeminiLista.some(c => c.chave === chave)) {
+          this.exibirToast('Esta chave API já está cadastrada na lista.', 'erro');
+          return;
+        }
+        const rotulo = (this.formNovaChaveGemini.rotulo || '').trim() || `Chave ${this.chavesGeminiLista.length + 1}`;
+        this.chavesGeminiLista.push({
+          id: 'key_' + Date.now(),
+          rotulo,
+          chave
+        });
+        this.formNovaChaveGemini = { rotulo: '', chave: '' };
+        this.exibirToast('Chave adicionada! Clique em "Salvar Configuração na Nuvem" para gravar.', 'info');
+      },
+
+      removerChaveGeminiLista(idx) {
+        this.chavesGeminiLista.splice(idx, 1);
+      },
+
+      adicionarModeloGeminiLista() {
+        const mod = (this.formNovoModeloGemini || '').trim();
+        if (!mod) return;
+        if (this.modelosGeminiLista.includes(mod)) {
+          this.exibirToast('Este modelo já está na lista.', 'erro');
+          return;
+        }
+        this.modelosGeminiLista.push(mod);
+        this.formNovoModeloGemini = '';
+      },
+
+      removerModeloGeminiLista(idx) {
+        if (this.modelosGeminiLista.length <= 1) {
+          this.exibirToast('Mantenha pelo menos um modelo Gemini na lista.', 'erro');
+          return;
+        }
+        this.modelosGeminiLista.splice(idx, 1);
+      },
+
+      async chamarGeminiUnitario(chave, modelo, prompt) {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent?key=${encodeURIComponent(chave)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+        }
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      },
+
+      async consultarGeminiComContingencia(prompt) {
+        const chavesValidas = (this.chavesGeminiLista || []).filter(c => (c.chave || '').trim());
+        const modelosValidos = (this.modelosGeminiLista && this.modelosGeminiLista.length > 0)
+          ? this.modelosGeminiLista
+          : ['gemini-2.5-flash'];
+        if (chavesValidas.length === 0) {
+          throw new Error('Nenhuma chave API configurada.');
+        }
+
+        let ultimoErro = null;
+        for (const itemChave of chavesValidas) {
+          for (const modelo of modelosValidos) {
+            try {
+              const textoResposta = await this.chamarGeminiUnitario(itemChave.chave.trim(), modelo.trim(), prompt);
+              if (textoResposta) {
+                return {
+                  textoResposta,
+                  modeloUsado: modelo.trim(),
+                  rotuloChave: itemChave.rotulo || 'Chave API'
+                };
+              }
+            } catch (err) {
+              ultimoErro = err;
+              console.warn(`Fallback Gemini (${itemChave.rotulo} / ${modelo}):`, err.message);
+            }
+          }
+        }
+        throw ultimoErro || new Error('Todas as combinações de chave e modelo falharam.');
+      },
+
+      async testarChaveUnicaGemini(itemChave) {
+        const modelo = (this.modelosGeminiLista[0] || 'gemini-2.5-flash').trim();
+        this.testandoGeminiGlobal = true;
+        this.resultadoTesteGemini = null;
+        try {
+          const respTxt = await this.chamarGeminiUnitario(itemChave.chave.trim(), modelo, 'Responda apenas: OK');
+          this.resultadoTesteGemini = {
+            ok: true,
+            mensagem: `✅ "${itemChave.rotulo}" validada no modelo "${modelo}"! Resposta: "${respTxt.trim()}"`
+          };
+        } catch (err) {
+          this.resultadoTesteGemini = {
+            ok: false,
+            mensagem: `❌ Falha em "${itemChave.rotulo}" (${modelo}): ${err.message}`
+          };
+        } finally {
+          this.testandoGeminiGlobal = false;
+        }
+      },
+
+      async testarModeloUnicoGemini(modelo) {
+        const primeira = this.chavesGeminiLista[0];
+        if (!primeira) return;
+        this.testandoGeminiGlobal = true;
+        this.resultadoTesteGemini = null;
+        try {
+          const respTxt = await this.chamarGeminiUnitario(primeira.chave.trim(), modelo.trim(), 'Responda apenas: OK');
+          this.resultadoTesteGemini = {
+            ok: true,
+            mensagem: `✅ Modelo "${modelo}" validado usando "${primeira.rotulo}"! Resposta: "${respTxt.trim()}"`
+          };
+        } catch (err) {
+          this.resultadoTesteGemini = {
+            ok: false,
+            mensagem: `❌ Falha no modelo "${modelo}" (${primeira.rotulo}): ${err.message}`
+          };
+        } finally {
+          this.testandoGeminiGlobal = false;
+        }
+      },
+
+      async testarChaveGeminiGlobal() {
+        if (!this.temChaveGeminiConfigurada) {
+          this.resultadoTesteGemini = { ok: false, mensagem: '⚠️ Adicione pelo menos uma chave API antes de testar.' };
+          return;
+        }
+        this.testandoGeminiGlobal = true;
+        this.resultadoTesteGemini = null;
+        try {
+          const { textoResposta, modeloUsado, rotuloChave } = await this.consultarGeminiComContingencia('Responda apenas: OK');
+          this.resultadoTesteGemini = {
+            ok: true,
+            mensagem: `✅ Contingência validada! Respondeu via "${rotuloChave}" + "${modeloUsado}": "${textoResposta.trim()}"`
+          };
+          this.exibirToast('Pool Gemini testado com sucesso!');
+        } catch (err) {
+          this.resultadoTesteGemini = {
+            ok: false,
+            mensagem: `❌ Nenhuma chave/modelo respondeu: ${err.message || 'Verifique suas chaves.'}`
+          };
+          this.exibirToast('Falha ao testar pool Gemini.', 'erro');
+        } finally {
+          this.testandoGeminiGlobal = false;
+        }
+      },
+
+      async salvarChaveGeminiGlobal() {
+        if (this.modelosGeminiLista.length === 0) {
+          this.modelosGeminiLista = ['gemini-2.5-flash'];
+        }
+        this.chaveGeminiGlobal = (this.chavesGeminiLista[0]?.chave || '').trim();
+        this.modeloGeminiGlobal = (this.modelosGeminiLista[0] || 'gemini-2.5-flash').trim();
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Pool de chaves e modelos Gemini salvo na nuvem!');
       },
 
       async salvarCorrecaoEntrega() {
@@ -4343,7 +4556,7 @@
       },
 
       retomarTreinosPendentesEstudante() {
-        if (this.corrigindoTreinoIA || !this.escolaAtiva || !this.usuarioLogado || !this.chaveGeminiGlobal) return;
+        if (this.corrigindoTreinoIA || !this.escolaAtiva || !this.usuarioLogado || !this.temChaveGeminiConfigurada) return;
         const pendente = (this.escolaAtiva.treinosLivres || []).find(
           t => t.alunoId === this.usuarioLogado.id && t.status === 'em_correcao'
         );
@@ -4387,8 +4600,7 @@
 
       async enviarTreinoLivreParaIA() {
         if (!this.escolaAtiva || !this.propostaTreinoAtiva || !this.usuarioLogado) return;
-        const chave = (this.chaveGeminiGlobal || '').trim();
-        if (!chave) {
+        if (!this.temChaveGeminiConfigurada) {
           this.exibirToast('A correção automática por IA ainda não foi configurada pelo Administrador da plataforma.', 'erro');
           return;
         }
@@ -4462,9 +4674,7 @@
       },
 
       async processarCorrecaoTreinoIA(registroTreino) {
-        const chave = (this.chaveGeminiGlobal || '').trim();
-        const modelo = (this.modeloGeminiGlobal || 'gemini-2.5-flash').trim();
-        if (!chave) {
+        if (!this.temChaveGeminiConfigurada) {
           registroTreino.status = 'erro';
           registroTreino.comentarioIA = 'Chave API do Gemini não configurada.';
           await this.salvarEstadoNaNuvem();
@@ -4477,17 +4687,8 @@
             notaAtribuida: 0
           }));
           const prompt = `Você é um corretor especialista em redação escolar e ENEM. Avalie o texto abaixo sobre o tema "${registroTreino.propostaTitulo}" (${registroTreino.genero}) segundo os critérios: ${JSON.stringify(criterios)}. Retorne APENAS um JSON válido no formato {"notas":[n1,n2,...],"comentario":"devolutiva pedagógica detalhada com pontos fortes e sugestões de melhoria"}. Redação: ${registroTreino.texto}`;
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent?key=${encodeURIComponent(chave)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          });
-          const data = await resp.json();
-          if (!resp.ok) {
-            throw new Error(data?.error?.message || `HTTP ${resp.status}`);
-          }
-          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          const match = raw.match(/\{[\s\S]*\}/);
+          const { textoResposta } = await this.consultarGeminiComContingencia(prompt);
+          const match = textoResposta.match(/\{[\s\S]*\}/);
           if (!match) {
             throw new Error('Não foi possível interpretar a resposta da IA.');
           }
