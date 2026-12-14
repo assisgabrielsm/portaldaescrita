@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v2.5.4</title>
+  <title>Portal de Redação — Plataforma Online v2.6</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v2.5.4' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v2.6' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -285,135 +285,11 @@
                 <div><strong>Equipe:</strong> {{ (esc.equipe || []).length }} membro(s)</div>
                 <div><strong>{{ (esc.modalidade || 'escola') === 'professor_independente' ? 'Grupos / Alunos:' : 'Turmas / Alunos:' }}</strong> {{ (esc.turmas || []).length }} turma(s) • {{ contarAlunosEscola(esc) }} estudante(s)</div>
                 <div><strong>Propostas / Redações:</strong> {{ (esc.propostas || []).length }} proposta(s) • {{ (esc.entregas || []).filter(e => e.status !== 'rascunho').length }} entrega(s)</div>
-              </div>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap gap-1.5">
-                <button @click="abrirModalEditarEscolaMaster(esc)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">
-                  ✏️ Editar
-                </button>
-                <button @click="abrirModalGestoresMaster(esc)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">
-                  👥 Gestores
-                </button>
-                <button @click="alternarStatusEscola(esc)" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold"
-                  :class="esc.ativa !== false ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'">
-                  {{ esc.ativa !== false ? 'Suspender' : 'Reativar' }}
-                </button>
-                <button @click="confirmarExclusaoEscola(esc)" class="px-2.5 py-1.5 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-xs font-semibold text-red-700">
-                  Excluir
-                </button>
-              </div>
-              <button @click="entrarSuporteEscola(esc)" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">
-                Acessar Escola →
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ABA: PROPOSTAS GLOBAIS DA PLATAFORMA (ADMIN MASTER) -->
-      <div v-if="abaMaster === 'propostas_globais'" class="space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-extrabold text-slate-900">Banco Global de Propostas de Redação</h2>
-            <p class="text-xs text-slate-500">Cadastre propostas modelo para todas as escolas e defina se ficam visíveis apenas para professores ou também para o treino livre dos alunos.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select v-model="filtroGeneroPropostasGlobaisMaster" class="px-3.5 py-2.5 rounded-2xl bg-white border border-slate-300 text-xs font-semibold text-slate-700">
-              <option value="todos">Todos os Gêneros</option>
-              <option v-for="gen in generosGlobais" :key="gen" :value="gen">{{ gen }}</option>
-            </select>
-            <button @click="abrirEditorPropostaGlobal(null)" class="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
-              + Nova Proposta Global
-            </button>
-          </div>
-        </div>
-
-        <div v-if="propostasGlobaisFiltradasMaster.length === 0" class="bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center">
-          <p class="text-sm font-semibold text-slate-700">Nenhuma proposta global encontrada para este filtro.</p>
-          <p class="text-xs text-slate-500 mt-1">Clique em "+ Nova Proposta Global" para criar propostas disponíveis em todas as escolas.</p>
-        </div>
-
-        <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div v-for="prop in propostasGlobaisFiltradasMaster" :key="prop.id" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">{{ prop.genero }}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
-                  :class="prop.visibilidade === 'todos' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200'">
-                  {{ prop.visibilidade === 'todos' ? '🌎 Todos (Professores e Alunos)' : '👩‍🏫 Apenas Professores' }}
-                </span>
-              </div>
-              <h3 class="font-extrabold text-base text-slate-900">{{ prop.titulo }}</h3>
-              <p class="text-xs text-slate-500 mt-1">
-                {{ prop.minPalavras }} a {{ prop.maxPalavras }} palavras • Nota máxima: <strong>{{ calcularNotaMaximaRubrica(prop) }} pts</strong> • {{ (prop.rubrica || []).length }} critério(s)
-              </p>
-            </div>
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-              <button @click="abrirEditorPropostaGlobal(prop)" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">Editar</button>
-              <button @click="confirmarExcluirPropostaGlobal(prop)" class="px-3 py-1.5 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-xs font-semibold text-red-700">Excluir</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ABA: GÊNEROS TEXTUAIS & RUBRICAS PADRÃO DA PLATAFORMA -->
-      <div v-if="abaMaster === 'catalogo'" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Gêneros Globais -->
-        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
-          <div>
-            <h2 class="text-base font-extrabold text-slate-900">📚 Gêneros Textuais Padrão</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Todo gênero cadastrado aqui aparece automaticamente para todas as escolas.</p>
-          </div>
-          <form @submit.prevent="adicionarGeneroGlobal" class="flex gap-2">
-            <input v-model.trim="formNovoGeneroGlobal" type="text" required placeholder="Ex.: Carta do Leitor, Conto..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
-            <button type="submit" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">+ Adicionar</button>
-          </form>
-          <div class="space-y-1.5 max-h-96 overflow-y-auto">
-            <div v-for="(gen, idx) in generosGlobais" :key="gen + '_' + idx" class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
-              <span class="font-semibold text-slate-800">{{ gen }}</span>
-              <button @click="removerGeneroGlobal(idx)" class="text-red-600 hover:underline font-semibold">Remover</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Modelos de Rubricas Globais -->
-        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-extrabold text-slate-900">📋 Modelos de Rubricas / Critérios Padrão</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Modelos pré-configurados disponíveis no menu suspenso de todas as escolas.</p>
-            </div>
-            <button @click="abrirModalRubricaCatalogo('global', null)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">
-              + Novo Modelo de Rubrica
-            </button>
-          </div>
-          <div class="space-y-3 max-h-[28rem] overflow-y-auto">
-            <div v-for="rub in rubricasGlobais" :key="rub.id" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <button type="button" @click="alternarExpansaoCard('rub_master_' + rub.id)" class="flex items-center gap-2.5 text-left group">
-                  <span class="w-7 h-7 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 font-bold text-xs group-hover:border-blue-400 transition shrink-0">
-                    {{ cardsExpandidos['rub_master_' + rub.id] ? '▾' : '▸' }}
+                <div class="pt-1 mt-1 border-t border-slate-200/70 flex items-center justify-between text-[11px]">
+                  <span class="text-slate-500">Documento próprio na nuvem:</span>
+                  <span class="font-mono font-bold" :class="calcularUsoDocumentoKB(esc) > 800 ? 'text-red-600' : 'text-emerald-700'">
+                    {{ calcularUsoDocumentoKB(esc) }} KB / 1.024 KB
                   </span>
-                  <div>
-                    <div class="font-extrabold text-sm text-slate-900">{{ rub.nome }}</div>
-                    <div class="text-[11px] text-slate-500">{{ rub.criterios.length }} critério(s) • Total padrão: {{ rub.criterios.reduce((s, c) => s + Number(c.peso || 0), 0) }} pts • <span class="text-blue-600 font-semibold">{{ cardsExpandidos['rub_master_' + rub.id] ? 'Ocultar detalhes' : 'Ver critérios e escala' }}</span></div>
-                  </div>
-                </button>
-                <div class="flex gap-1.5 shrink-0">
-                  <button @click="abrirModalRubricaCatalogo('global', rub)" class="px-2.5 py-1 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">Editar</button>
-                  <button @click="removerRubricaCatalogo('global', rub)" class="px-2.5 py-1 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-xs font-semibold text-red-700">Excluir</button>
-                </div>
-              </div>
-              <div v-if="cardsExpandidos['rub_master_' + rub.id]" class="space-y-2 pt-1">
-                <div class="flex flex-wrap gap-1.5">
-                  <span v-for="c in rub.criterios" :key="c.id" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-600">
-                    {{ c.nome }} ({{ c.peso }} pts)
-                  </span>
-                </div>
-                <div v-if="rub.observacoes" class="p-2.5 rounded-xl bg-white border border-slate-200 text-[11px] text-slate-600 whitespace-pre-line">
-                  <strong class="text-slate-800">Observações / Escala:</strong> {{ rub.observacoes }}
                 </div>
               </div>
             </div>
@@ -539,6 +415,43 @@
           </div>
           <div class="text-[11px] font-semibold" :class="temChaveGeminiConfigurada ? 'text-emerald-700' : 'text-red-600'">
             {{ temChaveGeminiConfigurada ? `✅ Pool ativo: ${chavesGeminiLista.length} chave(s) × ${modelosGeminiLista.length} modelo(s) prontos para fallback automático.` : '🚫 Nenhuma chave API configurada — as correções por IA estão bloqueadas até que pelo menos uma chave seja salva.' }}
+          </div>
+        </div>
+
+        <!-- MEDIDOR DE ARMAZENAMENTO ESCALÁVEL (v2.6) -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">💾 Armazenamento Modular na Nuvem (v2.6)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Cada instituição e cada proposta global possui seu próprio documento independente de <strong>1.024 KB (1 MB)</strong> no Firestore, com compressão automática de imagens.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
+              ✅ Arquitetura Distribuída Ativa
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-slate-500 font-semibold">Configurações Globais</div>
+              <div class="text-base font-extrabold text-slate-900 mt-0.5">{{ calcularUsoGlobalKB }} KB / 1.024 KB</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Admins, chaves API e rubricas</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-slate-500 font-semibold">Propostas Globais ({{ propostasGlobais.length }} docs)</div>
+              <div class="text-base font-extrabold text-slate-900 mt-0.5">{{ calcularTotalPropostasGlobaisKB }} KB totais</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">1 documento de 1 MB por proposta</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-slate-500 font-semibold">Instituições ({{ escolas.length }} docs)</div>
+              <div class="text-base font-extrabold text-slate-900 mt-0.5">{{ calcularTotalEscolasKB }} KB totais</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">1 documento de 1 MB por instituição</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" @click="otimizarImagensTodasPropostas" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">
+              🗜️ Comprimir Imagens Pesadas Existentes
+            </button>
           </div>
         </div>
       </div>
@@ -2130,6 +2043,7 @@
           <div
             ref="editorPropostaRef"
             contenteditable="true"
+            @paste="tratarColagemEditorProposta"
             data-placeholder="Cole ou digite aqui a coletânea de textos motivadores, charges e instruções..."
             class="prose-editor prose-render min-h-[160px] p-4 bg-white text-sm outline-none"
           ></div>
@@ -2563,6 +2477,8 @@
     getFirestore,
     doc,
     getDoc,
+    getDocs,
+    collection,
     onSnapshot
   } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
@@ -2579,6 +2495,8 @@
   const authFirebase = getAuth(appFirebase);
   const dbFirebase = getFirestore(appFirebase);
   const docEstadoGlobal = doc(dbFirebase, 'artifacts', 'plataformared2', 'public', 'data', 'estado_geral', 'principal');
+  const colEscolas = collection(dbFirebase, 'artifacts', 'plataformared2', 'public', 'data', 'escolas');
+  const colPropostasGlobais = collection(dbFirebase, 'artifacts', 'plataformared2', 'public', 'data', 'propostas_globais');
 
   const { createApp } = Vue;
 
@@ -2945,6 +2863,26 @@
       somenteLeituraEstudante() {
         const ent = this.entregaAtualEstudante;
         return ent && (ent.status === 'entregue' || ent.status === 'corrigida');
+      },
+      calcularUsoGlobalKB() {
+        try {
+          const payload = JSON.stringify({
+            adminsMaster: this.adminsMaster,
+            generosGlobais: this.generosGlobais,
+            rubricasGlobais: this.rubricasGlobais,
+            chavesGeminiLista: this.chavesGeminiLista,
+            modelosGeminiLista: this.modelosGeminiLista
+          });
+          return Math.max(1, Math.round(new Blob([payload]).size / 1024));
+        } catch {
+          return 1;
+        }
+      },
+      calcularTotalPropostasGlobaisKB() {
+        return (this.propostasGlobais || []).reduce((acc, p) => acc + this.calcularUsoDocumentoKB(p), 0);
+      },
+      calcularTotalEscolasKB() {
+        return (this.escolas || []).reduce((acc, e) => acc + this.calcularUsoDocumentoKB(e), 0);
       }
     },
 
@@ -2979,119 +2917,62 @@
       },
 
       // =====================================================================
-      // NORMALIZAÇÃO DO CADASTRO ÚNICO DE ESTUDANTES POR ESCOLA
+      // SINCRONIZAÇÃO COM FIREBASE (FIRESTORE MODULAR POR DOCUMENTO - v2.6)
       // =====================================================================
-      garantirEstruturaEstudantesEscola(esc) {
-        if (!esc) return;
-        if (!Array.isArray(esc.estudantes)) esc.estudantes = [];
-        if (!Array.isArray(esc.turmas)) esc.turmas = [];
+      calcularUsoDocumentoKB(obj) {
+        if (!obj) return 0;
+        try {
+          const bytes = new Blob([JSON.stringify(obj)]).size;
+          return Math.max(1, Math.round(bytes / 1024));
+        } catch {
+          return 1;
+        }
+      },
 
-        const mapaEstudantes = new Map(esc.estudantes.map(e => [e.id, e]));
+      async carregarColecoesModulares() {
+        try {
+          const [snapEscolas, snapProps] = await Promise.all([
+            getDocs(colEscolas),
+            getDocs(colPropostasGlobais)
+          ]);
 
-        for (const turma of esc.turmas) {
-          if (!Array.isArray(turma.alunoIds)) turma.alunoIds = [];
-          const anoTurma = String(turma.anoLetivo || '2026');
-
-          // Migra alunos legados que estavam aninhados dentro de turma.alunos
-          if (Array.isArray(turma.alunos) && turma.alunos.length > 0) {
-            for (const alLegado of turma.alunos) {
-              let reg = mapaEstudantes.get(alLegado.id);
-              if (!reg) {
-                reg = {
-                  id: alLegado.id,
-                  nome: alLegado.nome,
-                  usuario: alLegado.usuario,
-                  matricula: alLegado.matricula || '',
-                  email: alLegado.email || '',
-                  dataNascimento: alLegado.dataNascimento || '',
-                  senha: alLegado.senha || '123',
-                  ativo: alLegado.ativo !== false,
-                  primeiroAcessoPendente: Boolean(alLegado.primeiroAcessoPendente || alLegado.senha === '123'),
-                  turmasPorAno: { [anoTurma]: turma.id }
-                };
-                esc.estudantes.push(reg);
-                mapaEstudantes.set(reg.id, reg);
-              } else {
-                if (!reg.turmasPorAno) reg.turmasPorAno = {};
-                if (!reg.turmasPorAno[anoTurma]) reg.turmasPorAno[anoTurma] = turma.id;
-              }
-              if (!turma.alunoIds.includes(reg.id)) {
-                turma.alunoIds.push(reg.id);
-              }
+          const escolasDocs = [];
+          snapEscolas.forEach(d => {
+            const raw = d.data();
+            if (raw?.dadosJson) {
+              try {
+                const parsed = JSON.parse(raw.dadosJson);
+                if (parsed && parsed.id) {
+                  this.garantirEstruturaEstudantesEscola(parsed);
+                  escolasDocs.push(parsed);
+                }
+              } catch {}
             }
+          });
+          if (escolasDocs.length > 0) {
+            this.escolas = escolasDocs;
           }
 
-          // Garante consistência bidirecional entre turma.alunoIds e estudante.turmasPorAno
-          for (const estId of turma.alunoIds) {
-            const reg = mapaEstudantes.get(estId);
-            if (reg) {
-              if (!reg.turmasPorAno) reg.turmasPorAno = {};
-              reg.turmasPorAno[anoTurma] = turma.id;
+          const propsDocs = [];
+          snapProps.forEach(d => {
+            const raw = d.data();
+            if (raw?.dadosJson) {
+              try {
+                const parsed = JSON.parse(raw.dadosJson);
+                if (parsed && parsed.id) propsDocs.push(parsed);
+              } catch {}
             }
+          });
+          if (propsDocs.length > 0) {
+            this.propostasGlobais = propsDocs.sort((a, b) =>
+              String(b.criadaEm || '').localeCompare(String(a.criadaEm || ''))
+            );
           }
+        } catch (err) {
+          console.warn('Leitura das coleções modulares:', err);
         }
       },
 
-      sincronizarEspelhoLegadoTurmas(esc) {
-        if (!esc) return;
-        this.garantirEstruturaEstudantesEscola(esc);
-        const mapaEst = new Map((esc.estudantes || []).map(e => [e.id, e]));
-        for (const t of (esc.turmas || [])) {
-          t.alunos = (t.alunoIds || [])
-            .map(id => mapaEst.get(id))
-            .filter(Boolean)
-            .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
-        }
-      },
-
-      obterAlunosDaTurma(turmaId, escAlvo = null) {
-        const esc = escAlvo || this.escolaAtiva;
-        if (!esc) return [];
-        this.garantirEstruturaEstudantesEscola(esc);
-        const turma = (esc.turmas || []).find(t => t.id === turmaId);
-        if (!turma) return [];
-        const mapaEst = new Map((esc.estudantes || []).map(e => [e.id, e]));
-        return (turma.alunoIds || [])
-          .map(id => mapaEst.get(id))
-          .filter(Boolean)
-          .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
-      },
-
-      vincularAlunoATurma(esc, turma, alunoObj) {
-        this.garantirEstruturaEstudantesEscola(esc);
-        const anoTurma = String(turma.anoLetivo || '2026');
-        if (!alunoObj.turmasPorAno) alunoObj.turmasPorAno = {};
-
-        // Regra: o aluno fica vinculado a apenas 1 turma por ano letivo
-        const turmaAnteriorNoMesmoAnoId = alunoObj.turmasPorAno[anoTurma];
-        if (turmaAnteriorNoMesmoAnoId && turmaAnteriorNoMesmoAnoId !== turma.id) {
-          const tAnt = esc.turmas.find(t => t.id === turmaAnteriorNoMesmoAnoId);
-          if (tAnt && Array.isArray(tAnt.alunoIds)) {
-            tAnt.alunoIds = tAnt.alunoIds.filter(id => id !== alunoObj.id);
-          }
-        }
-
-        alunoObj.turmasPorAno[anoTurma] = turma.id;
-        if (!Array.isArray(turma.alunoIds)) turma.alunoIds = [];
-        if (!turma.alunoIds.includes(alunoObj.id)) {
-          turma.alunoIds.push(alunoObj.id);
-        }
-      },
-
-      descreverTurmaAtualAluno(aluno) {
-        if (!this.escolaAtiva || !aluno?.turmasPorAno) return 'Sem turma vinculada';
-        const anos = Object.keys(aluno.turmasPorAno).sort((a, b) => b.localeCompare(a, 'pt-BR', { numeric: true }));
-        for (const ano of anos) {
-          const tId = aluno.turmasPorAno[ano];
-          const t = this.escolaAtiva.turmas.find(x => x.id === tId);
-          if (t) return `${t.nome} (${ano})`;
-        }
-        return 'Sem turma vinculada';
-      },
-
-      // =====================================================================
-      // SINCRONIZAÇÃO COM FIREBASE (FIRESTORE + REST DIRETO)
-      // =====================================================================
       async iniciarSincronizacaoFirebase() {
         try {
           onAuthStateChanged(authFirebase, async (user) => {
@@ -3104,13 +2985,19 @@
               return;
             }
             if (!this.primeiraLeituraConcluida) {
+              let precisaMigrarLegado = false;
               try {
                 const snap = await getDoc(docEstadoGlobal);
                 if (snap.exists()) {
-                  this.aplicarDadosRemotos(snap.data());
+                  const dados = snap.data();
+                  this.aplicarDadosRemotos(dados);
+                  if (dados.arquiteturaModular !== true && (this.escolas.length > 0 || this.propostasGlobais.length > 0)) {
+                    precisaMigrarLegado = true;
+                  }
                 } else {
                   this.semearDadosIniciais();
                 }
+                await this.carregarColecoesModulares();
               } catch (errGet) {
                 console.warn('Leitura inicial Firestore:', errGet);
               } finally {
@@ -3118,10 +3005,51 @@
                 this.nuvemConectada = true;
               }
 
+              if (precisaMigrarLegado) {
+                await this.salvarEstadoNaNuvem();
+              }
+
               onSnapshot(docEstadoGlobal, (snapshot) => {
                 this.nuvemConectada = true;
                 if (snapshot.exists() && !this.salvandoNaNuvem) {
                   this.aplicarDadosRemotos(snapshot.data());
+                }
+              });
+
+              onSnapshot(colEscolas, (snapshot) => {
+                if (this.salvandoNaNuvem || snapshot.empty) return;
+                const lista = [];
+                snapshot.forEach(d => {
+                  const raw = d.data();
+                  if (raw?.dadosJson) {
+                    try {
+                      const parsed = JSON.parse(raw.dadosJson);
+                      if (parsed && parsed.id) {
+                        this.garantirEstruturaEstudantesEscola(parsed);
+                        lista.push(parsed);
+                      }
+                    } catch {}
+                  }
+                });
+                if (lista.length > 0) this.escolas = lista;
+              });
+
+              onSnapshot(colPropostasGlobais, (snapshot) => {
+                if (this.salvandoNaNuvem || snapshot.empty) return;
+                const lista = [];
+                snapshot.forEach(d => {
+                  const raw = d.data();
+                  if (raw?.dadosJson) {
+                    try {
+                      const parsed = JSON.parse(raw.dadosJson);
+                      if (parsed && parsed.id) lista.push(parsed);
+                    } catch {}
+                  }
+                });
+                if (lista.length > 0) {
+                  this.propostasGlobais = lista.sort((a, b) =>
+                    String(b.criadaEm || '').localeCompare(String(a.criadaEm || ''))
+                  );
                 }
               });
             }
@@ -3138,15 +3066,21 @@
         if (vRemota > this.versaoSyncLocal) this.versaoSyncLocal = vRemota;
 
         try {
-          if (dados.escolasJson) {
-            const parsedEscolas = JSON.parse(dados.escolasJson);
-            if (Array.isArray(parsedEscolas)) {
-              for (const esc of parsedEscolas) this.garantirEstruturaEstudantesEscola(esc);
-              this.escolas = parsedEscolas;
+          if (dados.arquiteturaModular !== true) {
+            if (dados.escolasJson) {
+              const parsedEscolas = JSON.parse(dados.escolasJson);
+              if (Array.isArray(parsedEscolas)) {
+                for (const esc of parsedEscolas) this.garantirEstruturaEstudantesEscola(esc);
+                this.escolas = parsedEscolas;
+              }
+            } else if (Array.isArray(dados.escolas)) {
+              for (const esc of dados.escolas) this.garantirEstruturaEstudantesEscola(esc);
+              this.escolas = dados.escolas;
             }
-          } else if (Array.isArray(dados.escolas)) {
-            for (const esc of dados.escolas) this.garantirEstruturaEstudantesEscola(esc);
-            this.escolas = dados.escolas;
+            if (dados.propostasGlobaisJson) {
+              const parsedPropsGlob = JSON.parse(dados.propostasGlobaisJson);
+              if (Array.isArray(parsedPropsGlob)) this.propostasGlobais = parsedPropsGlob;
+            }
           }
 
           if (dados.adminsMasterJson) {
@@ -3183,10 +3117,6 @@
             const parsedRub = JSON.parse(dados.rubricasGlobaisJson);
             if (Array.isArray(parsedRub) && parsedRub.length > 0) this.rubricasGlobais = parsedRub;
           }
-          if (dados.propostasGlobaisJson) {
-            const parsedPropsGlob = JSON.parse(dados.propostasGlobaisJson);
-            if (Array.isArray(parsedPropsGlob)) this.propostasGlobais = parsedPropsGlob;
-          }
         } catch (e) {
           console.error('Erro ao interpretar dados da nuvem:', e);
         }
@@ -3197,7 +3127,34 @@
         this.escolas = [];
       },
 
-      async salvarEstadoNaNuvem() {
+      async gravarDocumentoFirestoreREST(caminhoDoc, fieldsObj, token) {
+        const maskParams = Object.keys(fieldsObj)
+          .map(k => `updateMask.fieldPaths=${encodeURIComponent(k)}`)
+          .join('&');
+        const urlRest = `https://firestore.googleapis.com/v1/projects/plataformared2/databases/(default)/documents/artifacts/plataformared2/public/data/${caminhoDoc}?${maskParams}`;
+        const resp = await fetch(urlRest, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ fields: fieldsObj })
+        });
+        if (!resp.ok) {
+          const errJson = await resp.json().catch(() => ({}));
+          throw new Error(errJson?.error?.message || `HTTP ${resp.status}`);
+        }
+      },
+
+      async excluirDocumentoFirestoreREST(caminhoDoc, token) {
+        const urlRest = `https://firestore.googleapis.com/v1/projects/plataformared2/databases/(default)/documents/artifacts/plataformared2/public/data/${caminhoDoc}`;
+        await fetch(urlRest, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        }).catch(() => {});
+      },
+
+      async salvarEstadoNaNuvem(opcoes = {}) {
         const user = authFirebase.currentUser;
         if (!user || !this.primeiraLeituraConcluida) {
           if (!this.primeiraLeituraConcluida) {
@@ -3212,12 +3169,54 @@
         this.versaoSyncLocal = Math.max(this.versaoSyncLocal + 1, Date.now());
         const primeiraChave = (this.chavesGeminiLista[0]?.chave || this.chaveGeminiGlobal || '').trim();
         const primeiroModelo = (this.modelosGeminiLista[0] || this.modeloGeminiGlobal || 'gemini-2.5-flash').trim();
+        const agoraIso = new Date().toISOString();
+
         try {
           const token = await user.getIdToken();
-          const urlRest = `https://firestore.googleapis.com/v1/projects/plataformared2/databases/(default)/documents/artifacts/plataformared2/public/data/estado_geral/principal?updateMask.fieldPaths=escolasJson&updateMask.fieldPaths=adminsMasterJson&updateMask.fieldPaths=chaveGeminiGlobal&updateMask.fieldPaths=modeloGeminiGlobal&updateMask.fieldPaths=chavesGeminiJson&updateMask.fieldPaths=modelosGeminiJson&updateMask.fieldPaths=generosGlobaisJson&updateMask.fieldPaths=rubricasGlobaisJson&updateMask.fieldPaths=propostasGlobaisJson&updateMask.fieldPaths=versaoSync&updateMask.fieldPaths=atualizadoEm`;
-          const bodyRest = {
-            fields: {
-              escolasJson: { stringValue: JSON.stringify(this.escolas) },
+
+          if (opcoes.excluirEscolaId) {
+            await this.excluirDocumentoFirestoreREST(`escolas/${encodeURIComponent(opcoes.excluirEscolaId)}`, token);
+          }
+          if (opcoes.excluirPropostaGlobalId) {
+            await this.excluirDocumentoFirestoreREST(`propostas_globais/${encodeURIComponent(opcoes.excluirPropostaGlobalId)}`, token);
+          }
+
+          const escolasParaGravar = opcoes.apenasEscolaId
+            ? this.escolas.filter(e => e.id === opcoes.apenasEscolaId)
+            : this.escolas;
+
+          for (const esc of escolasParaGravar) {
+            await this.gravarDocumentoFirestoreREST(
+              `escolas/${encodeURIComponent(esc.id)}`,
+              {
+                dadosJson: { stringValue: JSON.stringify(esc) },
+                atualizadoEm: { stringValue: agoraIso }
+              },
+              token
+            );
+          }
+
+          const propsParaGravar = opcoes.apenasPropostaGlobalId
+            ? this.propostasGlobais.filter(p => p.id === opcoes.apenasPropostaGlobalId)
+            : (opcoes.apenasEscolaId ? [] : this.propostasGlobais);
+
+          for (const propG of propsParaGravar) {
+            await this.gravarDocumentoFirestoreREST(
+              `propostas_globais/${encodeURIComponent(propG.id)}`,
+              {
+                dadosJson: { stringValue: JSON.stringify(propG) },
+                atualizadoEm: { stringValue: agoraIso }
+              },
+              token
+            );
+          }
+
+          await this.gravarDocumentoFirestoreREST(
+            'estado_geral/principal',
+            {
+              arquiteturaModular: { booleanValue: true },
+              escolasJson: { stringValue: '[]' },
+              propostasGlobaisJson: { stringValue: '[]' },
               adminsMasterJson: { stringValue: JSON.stringify(this.adminsMaster) },
               chaveGeminiGlobal: { stringValue: primeiraChave },
               modeloGeminiGlobal: { stringValue: primeiroModelo },
@@ -3225,23 +3224,12 @@
               modelosGeminiJson: { stringValue: JSON.stringify(this.modelosGeminiLista || []) },
               generosGlobaisJson: { stringValue: JSON.stringify(this.generosGlobais || []) },
               rubricasGlobaisJson: { stringValue: JSON.stringify(this.rubricasGlobais || []) },
-              propostasGlobaisJson: { stringValue: JSON.stringify(this.propostasGlobais || []) },
               versaoSync: { integerValue: String(this.versaoSyncLocal) },
-              atualizadoEm: { stringValue: new Date().toISOString() }
-            }
-          };
-          const resp = await fetch(urlRest, {
-            method: 'PATCH',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Content-Type': 'application/json'
+              atualizadoEm: { stringValue: agoraIso }
             },
-            body: JSON.stringify(bodyRest)
-          });
-          if (!resp.ok) {
-            const errJson = await resp.json().catch(() => ({}));
-            throw new Error(errJson?.error?.message || `HTTP ${resp.status}`);
-          }
+            token
+          );
+
           return true;
         } catch (err) {
           console.error('Erro ao gravar no Firestore:', err);
@@ -4326,8 +4314,9 @@
           'Excluir Proposta Global',
           `Deseja remover "${prop.titulo}" do banco global da plataforma?`,
           async () => {
-            this.propostasGlobais = this.propostasGlobais.filter(p => p.id !== prop.id);
-            await this.salvarEstadoNaNuvem();
+            const idRemover = prop.id;
+            this.propostasGlobais = this.propostasGlobais.filter(p => p.id !== idRemover);
+            await this.salvarEstadoNaNuvem({ excluirPropostaGlobalId: idRemover });
             this.exibirToast('Proposta global excluída.', 'info');
           }
         );
@@ -4364,6 +4353,70 @@
         document.execCommand(cmd, false, val);
       },
 
+      comprimirDataUrlImagem(dataUrl, maxLargura = 760, qualidade = 0.78) {
+        return new Promise((resolve) => {
+          if (!dataUrl || !dataUrl.startsWith('data:image/')) {
+            resolve(dataUrl);
+            return;
+          }
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxLargura) {
+              h = Math.round((h * maxLargura) / w);
+              w = maxLargura;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const comprimida = canvas.toDataURL('image/jpeg', qualidade);
+            resolve(comprimida.length < dataUrl.length ? comprimida : dataUrl);
+          };
+          img.onerror = () => resolve(dataUrl);
+          img.src = dataUrl;
+        });
+      },
+
+      async comprimirImagensEmHtml(htmlStr) {
+        if (!htmlStr || !htmlStr.includes('data:image/')) return htmlStr;
+        const container = document.createElement('div');
+        container.innerHTML = htmlStr;
+        const imgs = Array.from(container.querySelectorAll('img'));
+        for (const img of imgs) {
+          const src = img.getAttribute('src') || '';
+          if (src.startsWith('data:image/')) {
+            const leve = await this.comprimirDataUrlImagem(src, 760, 0.78);
+            img.setAttribute('src', leve);
+          }
+        }
+        return container.innerHTML;
+      },
+
+      async tratarColagemEditorProposta(event) {
+        const items = event.clipboardData?.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type && item.type.startsWith('image/')) {
+            event.preventDefault();
+            const file = item.getAsFile();
+            if (!file) continue;
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+              const leve = await this.comprimirDataUrlImagem(ev.target.result, 760, 0.78);
+              document.execCommand('insertImage', false, leve);
+              this.exibirToast('Imagem colada e otimizada automaticamente!', 'info');
+            };
+            reader.readAsDataURL(file);
+            return;
+          }
+        }
+      },
+
       inserirImagemEditor() {
         const input = document.createElement('input');
         input.type = 'file';
@@ -4372,12 +4425,40 @@
           const file = e.target.files?.[0];
           if (!file) return;
           const reader = new FileReader();
-          reader.onload = (ev) => {
-            document.execCommand('insertImage', false, ev.target.result);
+          reader.onload = async (ev) => {
+            const leve = await this.comprimirDataUrlImagem(ev.target.result, 760, 0.78);
+            document.execCommand('insertImage', false, leve);
+            this.exibirToast('Charge/imagem otimizada e inserida!');
           };
           reader.readAsDataURL(file);
         };
         input.click();
+      },
+
+      async otimizarImagensTodasPropostas() {
+        let otimizadas = 0;
+        for (const p of (this.propostasGlobais || [])) {
+          if (p.comandoHtml && p.comandoHtml.includes('data:image/')) {
+            const antes = p.comandoHtml.length;
+            p.comandoHtml = await this.comprimirImagensEmHtml(p.comandoHtml);
+            if (p.comandoHtml.length < antes) otimizadas++;
+          }
+        }
+        for (const esc of (this.escolas || [])) {
+          for (const p of (esc.propostas || [])) {
+            if (p.comandoHtml && p.comandoHtml.includes('data:image/')) {
+              const antes = p.comandoHtml.length;
+              p.comandoHtml = await this.comprimirImagensEmHtml(p.comandoHtml);
+              if (p.comandoHtml.length < antes) otimizadas++;
+            }
+          }
+        }
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast(
+          otimizadas > 0
+            ? `${otimizadas} proposta(s) com imagens otimizadas com sucesso!`
+            : 'Todas as imagens já estão otimizadas!'
+        );
       },
 
       async salvarPropostaNoBanco() {
@@ -4385,9 +4466,11 @@
           this.exibirToast('Informe o título da proposta.', 'erro');
           return;
         }
-        const comandoHtml = this.$refs.editorPropostaRef ? this.$refs.editorPropostaRef.innerHTML : '';
+        const rawHtml = this.$refs.editorPropostaRef ? this.$refs.editorPropostaRef.innerHTML : '';
+        const comandoHtml = await this.comprimirImagensEmHtml(rawHtml);
 
         if (this.escopoEditorProposta === 'global') {
+          let propIdSalva = null;
           if (this.propostaEmEdicao) {
             Object.assign(this.propostaEmEdicao, {
               titulo: this.formProposta.titulo,
@@ -4399,9 +4482,11 @@
               comandoHtml,
               rubrica: JSON.parse(JSON.stringify(this.formProposta.rubrica))
             });
+            propIdSalva = this.propostaEmEdicao.id;
           } else {
+            propIdSalva = 'pglob_' + Date.now();
             this.propostasGlobais.unshift({
-              id: 'pglob_' + Date.now(),
+              id: propIdSalva,
               titulo: this.formProposta.titulo,
               genero: this.formProposta.genero,
               minPalavras: this.formProposta.minPalavras,
@@ -4414,8 +4499,8 @@
             });
           }
           this.modalEditorProposta = false;
-          await this.salvarEstadoNaNuvem();
-          this.exibirToast('Proposta global salva na nuvem para todas as escolas!');
+          await this.salvarEstadoNaNuvem({ apenasPropostaGlobalId: propIdSalva });
+          this.exibirToast('Proposta global salva em documento próprio na nuvem!');
           return;
         }
 
@@ -5269,6 +5354,108 @@
       // =====================================================================
       // UTILITÁRIOS DE FORMATAÇÃO
       // =====================================================================
+      garantirEstruturaEstudantesEscola(esc) {
+        if (!esc) return;
+        if (!Array.isArray(esc.estudantes)) esc.estudantes = [];
+        if (!Array.isArray(esc.turmas)) esc.turmas = [];
+        if (!Array.isArray(esc.anosArquivados)) esc.anosArquivados = [];
+        if (!Array.isArray(esc.equipe)) esc.equipe = [];
+        if (!Array.isArray(esc.propostas)) esc.propostas = [];
+        if (!Array.isArray(esc.entregas)) esc.entregas = [];
+        if (!Array.isArray(esc.alertas)) esc.alertas = [];
+
+        const mapaEstudantes = new Map(esc.estudantes.map(e => [e.id, e]));
+        for (const turma of esc.turmas) {
+          if (!Array.isArray(turma.alunoIds)) turma.alunoIds = [];
+          const anoTurma = String(turma.anoLetivo || '2026');
+          if (Array.isArray(turma.alunos)) {
+            for (const alLegado of turma.alunos) {
+              if (!alLegado || !alLegado.id) continue;
+              let est = mapaEstudantes.get(alLegado.id);
+              if (!est) {
+                est = {
+                  id: alLegado.id,
+                  nome: alLegado.nome || 'Estudante',
+                  usuario: alLegado.usuario || this.gerarUsuarioAlunoUnico(alLegado.nome || 'Estudante', alLegado.id),
+                  matricula: alLegado.matricula || '',
+                  senha: alLegado.senha || '123',
+                  email: alLegado.email || '',
+                  dataNascimento: alLegado.dataNascimento || '',
+                  ativo: alLegado.ativo !== false,
+                  primeiroAcessoPendente: Boolean(alLegado.primeiroAcessoPendente),
+                  turmasPorAno: {}
+                };
+                esc.estudantes.push(est);
+                mapaEstudantes.set(est.id, est);
+              }
+              if (!est.turmasPorAno) est.turmasPorAno = {};
+              est.turmasPorAno[anoTurma] = turma.id;
+              if (!turma.alunoIds.includes(est.id)) {
+                turma.alunoIds.push(est.id);
+              }
+            }
+          }
+          turma.alunoIds = Array.from(new Set(turma.alunoIds)).filter(id => mapaEstudantes.has(id));
+        }
+      },
+
+      sincronizarEspelhoLegadoTurmas(esc) {
+        if (!esc) return;
+        this.garantirEstruturaEstudantesEscola(esc);
+        const mapaEst = new Map((esc.estudantes || []).map(e => [e.id, e]));
+        for (const turma of (esc.turmas || [])) {
+          turma.alunos = (turma.alunoIds || [])
+            .map(id => mapaEst.get(id))
+            .filter(Boolean)
+            .map(e => ({
+              id: e.id,
+              nome: e.nome,
+              usuario: e.usuario,
+              matricula: e.matricula || '',
+              senha: e.senha,
+              ativo: e.ativo !== false,
+              primeiroAcessoPendente: Boolean(e.primeiroAcessoPendente)
+            }));
+        }
+      },
+
+      vincularAlunoATurma(esc, turmaDestino, estudante) {
+        if (!esc || !turmaDestino || !estudante) return;
+        this.garantirEstruturaEstudantesEscola(esc);
+        const anoDestino = String(turmaDestino.anoLetivo || '2026');
+        for (const t of esc.turmas) {
+          if (String(t.anoLetivo || '2026') === anoDestino && t.id !== turmaDestino.id) {
+            t.alunoIds = (t.alunoIds || []).filter(id => id !== estudante.id);
+          }
+        }
+        if (!Array.isArray(turmaDestino.alunoIds)) turmaDestino.alunoIds = [];
+        if (!turmaDestino.alunoIds.includes(estudante.id)) {
+          turmaDestino.alunoIds.push(estudante.id);
+        }
+        if (!estudante.turmasPorAno) estudante.turmasPorAno = {};
+        estudante.turmasPorAno[anoDestino] = turmaDestino.id;
+      },
+
+      obterAlunosDaTurma(turmaId) {
+        if (!this.escolaAtiva) return [];
+        this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
+        const turma = this.escolaAtiva.turmas.find(t => t.id === turmaId);
+        if (!turma) return [];
+        const idsSet = new Set(turma.alunoIds || []);
+        return (this.escolaAtiva.estudantes || [])
+          .filter(e => idsSet.has(e.id))
+          .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+      },
+
+      descreverTurmaAtualAluno(aluno) {
+        if (!this.escolaAtiva || !aluno) return 'Sem turma';
+        const turmas = (this.escolaAtiva.turmas || [])
+          .filter(t => (t.alunoIds || []).includes(aluno.id))
+          .sort((a, b) => String(b.anoLetivo || '2026').localeCompare(String(a.anoLetivo || '2026'), 'pt-BR', { numeric: true }));
+        if (turmas.length === 0) return 'Sem turma';
+        return `${turmas[0].nome} (${turmas[0].anoLetivo || '2026'})`;
+      },
+
       contarAlunosEscola(esc) {
         if (!esc) return 0;
         this.garantirEstruturaEstudantesEscola(esc);
@@ -5401,8 +5588,9 @@
           'Excluir Escola',
           `Deseja excluir permanentemente a escola "${esc.nome}"?`,
           async () => {
-            this.escolas = this.escolas.filter(e => e.id !== esc.id);
-            await this.salvarEstadoNaNuvem();
+            const idRemover = esc.id;
+            this.escolas = this.escolas.filter(e => e.id !== idRemover);
+            await this.salvarEstadoNaNuvem({ excluirEscolaId: idRemover });
             this.exibirToast('Escola excluída.');
           }
         );
