@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v1.6</title>
+  <title>Portal de Redação — Plataforma Online v1.7</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v1.6' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v1.7' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -529,7 +529,7 @@
             <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
               <div class="text-xs font-bold text-slate-400 uppercase">Turmas Ativas</div>
               <div class="text-2xl font-extrabold text-slate-900 mt-1">{{ escolaAtiva.turmas.length }}</div>
-              <div class="text-xs text-slate-500 mt-1">{{ contarAlunosEscola(escolaAtiva) }} estudantes matriculados</div>
+              <div class="text-xs text-slate-500 mt-1">{{ contarAlunosEscola(escolaAtiva) }} estudantes cadastrados</div>
             </div>
             <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
               <div class="text-xs font-bold text-slate-400 uppercase">Propostas Lançadas</div>
@@ -634,7 +634,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-extrabold text-slate-900">Turmas, Anos Letivos e Estudantes</h2>
-              <p class="text-xs text-slate-500">Gerencie anos letivos, crie ou edite turmas e controle estudantes ativos ou inativos.</p>
+              <p class="text-xs text-slate-500">Estudantes são cadastrados na escola e vinculados a uma turma por ano letivo. Puxe turmas anteriores para promover alunos.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select v-model="filtroAnoLetivoGestor" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-300 text-xs font-bold text-slate-700">
@@ -643,8 +643,11 @@
                   Ano {{ ano }} {{ isAnoArquivado(ano) ? '(Arquivado)' : '(Ativo)' }}
                 </option>
               </select>
+              <button @click="abrirModalBancoEstudantes" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
+                🧑‍🎓 Todos os Alunos ({{ escolaAtiva.estudantes?.length || 0 }})
+              </button>
               <button @click="modalAnosLetivos = true" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
-                📅 Gerenciar Anos Letivos
+                📅 Anos Letivos
               </button>
               <button @click="abrirModalNovaTurma" class="px-4 py-2.5 rounded-2xl text-white text-xs font-bold shadow-sm"
                 :style="{ backgroundColor: escolaAtiva.corPrimaria || '#1e40af' }">
@@ -674,9 +677,9 @@
                       </span>
                     </div>
                     <p class="text-xs text-slate-500 mt-0.5">
-                      {{ turma.alunos.length }} estudante(s) cadastrado(s)
-                      <span v-if="turma.alunos.filter(a => a.ativo === false).length > 0" class="text-amber-700 font-semibold">
-                        ({{ turma.alunos.filter(a => a.ativo === false).length }} inativo(s))
+                      {{ obterAlunosDaTurma(turma.id).length }} estudante(s) vinculado(s)
+                      <span v-if="obterAlunosDaTurma(turma.id).filter(a => a.ativo === false).length > 0" class="text-amber-700 font-semibold">
+                        ({{ obterAlunosDaTurma(turma.id).filter(a => a.ativo === false).length }} inativo(s))
                       </span>
                       • <span class="text-blue-600 font-semibold">{{ turmasExpandidas[turma.id] ? 'Clique para recolher' : 'Clique na flecha para ver lista' }}</span>
                     </p>
@@ -686,6 +689,9 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <button @click="abrirModalEditarTurma(turma)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
                     ✏️ Editar
+                  </button>
+                  <button type="button" @click="abrirModalPuxarAlunos(turma)" class="px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 hover:bg-blue-100 text-xs font-semibold text-blue-800">
+                    🔄 Puxar / Rematricular
                   </button>
                   <button type="button" @click="baixarModeloPlanilhaAlunos" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
                     📄 Baixar Modelo
@@ -701,8 +707,8 @@
                   <button
                     type="button"
                     @click="confirmarRemoverTurma(turma)"
-                    :title="turma.alunos.length > 0 ? 'Remova os alunos antes de excluir esta turma' : 'Excluir turma vazia'"
-                    :class="turma.alunos.length > 0 ? 'opacity-50 cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500' : 'border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700'"
+                    :title="obterAlunosDaTurma(turma.id).length > 0 ? 'Desvincule os alunos antes de excluir esta turma' : 'Excluir turma vazia'"
+                    :class="obterAlunosDaTurma(turma.id).length > 0 ? 'opacity-50 cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500' : 'border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700'"
                     class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition">
                     Excluir Turma
                   </button>
@@ -710,8 +716,8 @@
               </div>
 
               <div v-if="turmasExpandidas[turma.id]" class="overflow-x-auto">
-                <div v-if="turma.alunos.length === 0" class="p-6 text-center text-xs text-slate-500">
-                  Nenhum estudante cadastrado nesta turma ainda.
+                <div v-if="obterAlunosDaTurma(turma.id).length === 0" class="p-6 text-center text-xs text-slate-500">
+                  Nenhum estudante vinculado a esta turma ainda. Use "+ Adicionar Aluno", "Importar Excel/CSV" ou "🔄 Puxar / Rematricular".
                 </div>
                 <table v-else class="w-full text-left border-collapse">
                   <thead>
@@ -724,7 +730,7 @@
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
-                    <tr v-for="al in turma.alunos" :key="al.id" class="hover:bg-slate-50/70" :class="al.ativo === false ? 'opacity-65 bg-slate-50/50' : ''">
+                    <tr v-for="al in obterAlunosDaTurma(turma.id)" :key="al.id" class="hover:bg-slate-50/70" :class="al.ativo === false ? 'opacity-65 bg-slate-50/50' : ''">
                       <td class="py-3 px-5 font-semibold text-slate-900">
                         {{ al.nome }}
                         <span v-if="al.ativo === false" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Inativo</span>
@@ -741,8 +747,8 @@
                       </td>
                       <td class="py-3 px-5 text-right space-x-1.5 whitespace-nowrap">
                         <button type="button" @click="abrirModalEditarAluno(turma, al)" class="px-2.5 py-1 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">Editar</button>
-                        <button type="button" @click="resetarSenhaAluno(turma, al)" title="Redefinir senha para 123 e exigir nova senha no login" class="px-2.5 py-1 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-xs font-semibold text-blue-700">Resetar Senha</button>
-                        <button type="button" @click="alternarStatusAluno(turma, al)" class="px-2.5 py-1 rounded-xl border text-xs font-semibold transition"
+                        <button type="button" @click="resetarSenhaAluno(al)" title="Redefinir senha para 123 e exigir nova senha no login" class="px-2.5 py-1 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-xs font-semibold text-blue-700">Resetar Senha</button>
+                        <button type="button" @click="alternarStatusAluno(al)" class="px-2.5 py-1 rounded-xl border text-xs font-semibold transition"
                           :class="al.ativo === false ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'">
                           {{ al.ativo === false ? 'Reativar' : 'Inativar' }}
                         </button>
@@ -894,6 +900,31 @@
               </select>
             </div>
           </div>
+
+          <div v-if="entregasFiltradasCorrecao.length === 0" class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+            Nenhuma redação entregue encontrada para os filtros atuais.
+          </div>
+
+          <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div v-for="ent in entregasFiltradasCorrecao" :key="ent.id" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+                    :class="ent.status === 'corrigida' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'">
+                    {{ ent.status === 'corrigida' ? `✅ Corrigida (${ent.notaFinal} pts)` : '⏳ Aguardando Correção' }}
+                  </span>
+                  <span class="text-[11px] text-slate-400">{{ ent.turmaNome }}</span>
+                </div>
+                <h3 class="font-bold text-sm text-slate-900">{{ ent.alunoNome }}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Proposta: <strong>{{ ent.propostaTitulo }}</strong></p>
+              </div>
+              <div class="flex justify-end">
+                <button @click="abrirCorrecaoEntrega(ent)" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">
+                  {{ ent.status === 'corrigida' ? 'Revisar Correção' : 'Corrigir Redação →' }}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </template>
 
@@ -931,7 +962,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-sm">
-              <tr v-for="item in listaAuditoriaAlunos" :key="item.aluno.id" class="hover:bg-slate-50/70">
+              <tr v-for="item in listaAuditoriaAlunos" :key="item.aluno.id + '_' + item.turma.id" class="hover:bg-slate-50/70">
                 <td class="py-3.5 px-5">
                   <button @click="abrirFichaAluno(item.aluno, item.turma)" class="font-bold text-blue-700 hover:underline text-left">
                     {{ item.aluno.nome }}
@@ -1290,6 +1321,108 @@
     </div>
   </div>
 
+  <!-- MODAL: PUXAR / REMATRICULAR ALUNOS DE OUTRA TURMA -->
+  <div v-if="modalPuxarAlunos.visivel" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase text-blue-600">Rematrícula / Promoção de Turma</span>
+          <h3 class="text-base font-extrabold text-slate-900">Puxar Alunos para: {{ modalPuxarAlunos.turmaDestino?.nome }} ({{ modalPuxarAlunos.turmaDestino?.anoLetivo || '2026' }})</h3>
+        </div>
+        <button @click="modalPuxarAlunos.visivel = false" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-bold uppercase text-slate-600">Selecione a Turma de Origem (ex.: ano anterior):</label>
+        <select v-model="modalPuxarAlunos.turmaOrigemId" @change="carregarCandidatosRematricula" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold">
+          <option value="">-- Escolha uma turma de origem --</option>
+          <option v-for="t in turmasOrigemRematricula" :key="t.id" :value="t.id">
+            {{ t.nome }} • {{ t.turno }} (Ano {{ t.anoLetivo || '2026' }} • {{ obterAlunosDaTurma(t.id).length }} alunos)
+          </option>
+        </select>
+      </div>
+
+      <div v-if="modalPuxarAlunos.turmaOrigemId" class="space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-700">Marque os estudantes promovidos ({{ modalPuxarAlunos.selecionadosIds.length }} selecionado(s)):</span>
+          <div class="space-x-2">
+            <button type="button" @click="selecionarTodosCandidatosRematricula(true)" class="text-blue-700 font-semibold hover:underline">Marcar todos</button>
+            <button type="button" @click="selecionarTodosCandidatosRematricula(false)" class="text-slate-500 font-semibold hover:underline">Desmarcar</button>
+          </div>
+        </div>
+
+        <div class="max-h-56 overflow-y-auto border border-slate-200 rounded-2xl divide-y divide-slate-100">
+          <div v-if="candidatosRematricula.length === 0" class="p-4 text-center text-xs text-slate-500">
+            Esta turma de origem não possui estudantes.
+          </div>
+          <label v-for="al in candidatosRematricula" :key="al.id" class="flex items-center justify-between px-4 py-2.5 text-xs hover:bg-slate-50 cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <input type="checkbox" :value="al.id" v-model="modalPuxarAlunos.selecionadosIds" />
+              <div>
+                <div class="font-bold text-slate-900">{{ al.nome }}</div>
+                <div class="text-[11px] text-slate-500 font-mono">{{ al.usuario }}</div>
+              </div>
+            </div>
+            <span v-if="al.ativo === false" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Inativo (será reativado)</span>
+          </label>
+        </div>
+        <p class="text-[11px] text-slate-500">Os alunos selecionados manterão o mesmo usuário, senha e histórico de redações anteriores, passando a integrar esta nova turma.</p>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" @click="modalPuxarAlunos.visivel = false" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
+        <button type="button" @click="confirmarPuxarAlunos" :disabled="modalPuxarAlunos.selecionadosIds.length === 0" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-bold">
+          Confirmar Rematrícula ({{ modalPuxarAlunos.selecionadosIds.length }})
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TODOS OS ALUNOS DA ESCOLA (CADASTRO ÚNICO) -->
+  <div v-if="modalBancoEstudantes" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">🧑‍🎓 Cadastro Único de Estudantes da Escola</h3>
+          <p class="text-xs text-slate-500">Todos os estudantes cadastrados na instituição (ativos, sem turma ou inativos/formados).</p>
+        </div>
+        <button @click="modalBancoEstudantes = false" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <input v-model.trim="buscaBancoEstudantes" type="text" placeholder="Buscar por nome, usuário ou matrícula..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+      <div class="flex-1 overflow-y-auto border border-slate-200 rounded-2xl">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+              <th class="py-2.5 px-4">Estudante</th>
+              <th class="py-2.5 px-3">Usuário</th>
+              <th class="py-2.5 px-3">Turma Atual</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-4 text-right">Ação</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr v-for="al in estudantesFiltradosEscola" :key="al.id" class="hover:bg-slate-50">
+              <td class="py-2.5 px-4 font-bold text-slate-900">{{ al.nome }}</td>
+              <td class="py-2.5 px-3 font-mono text-blue-800">{{ al.usuario }}</td>
+              <td class="py-2.5 px-3 text-slate-600">{{ descreverTurmaAtualAluno(al) }}</td>
+              <td class="py-2.5 px-3">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                  :class="al.ativo === false ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'">
+                  {{ al.ativo === false ? 'Inativo' : 'Ativo' }}
+                </span>
+              </td>
+              <td class="py-2.5 px-4 text-right">
+                <button @click="alternarStatusAluno(al)" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 font-semibold">
+                  {{ al.ativo === false ? 'Reativar' : 'Inativar' }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: GERENCIAR ANOS LETIVOS (GESTOR) -->
   <div v-if="modalAnosLetivos" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
@@ -1297,7 +1430,7 @@
         <h3 class="text-base font-extrabold text-slate-900">📅 Anos Letivos da Instituição</h3>
         <button @click="modalAnosLetivos = false" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-500">Ao arquivar um ano letivo, os alunos daquele ano perdem o acesso de login, mas gestores, coordenadores e professores mantêm acesso completo às redações e histórico.</p>
+      <p class="text-xs text-slate-500">Ao arquivar um ano letivo, os alunos daquele ano perdem o acesso de login, os formandos da <strong>3ª Série</strong> são marcados automaticamente como <strong>Inativos</strong>, e a equipe escolar mantém acesso completo ao histórico.</p>
       <div class="space-y-2 max-h-60 overflow-y-auto">
         <div v-for="ano in anosLetivosDisponiveis" :key="ano" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
           <div>
@@ -1507,10 +1640,13 @@
 
       <div>
         <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Selecione as Turmas</label>
-        <div class="space-y-1.5 max-h-36 overflow-y-auto p-3 rounded-2xl bg-slate-50 border border-slate-200">
-          <label v-for="t in turmasOrdenadas" :key="t.id" class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+        <div v-if="turmasAtivasDoProfessor.length === 0" class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+          Nenhuma turma ativa vinculada ao seu perfil de professor. Solicite o vínculo ao Gestor Escolar.
+        </div>
+        <div v-else class="space-y-1.5 max-h-36 overflow-y-auto p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <label v-for="t in turmasAtivasDoProfessor" :key="t.id" class="flex items-center gap-2 text-xs font-medium cursor-pointer">
             <input type="checkbox" :value="t.id" v-model="formLancamento.turmasIds" />
-            <span>{{ t.nome }} ({{ t.alunos.length }} alunos)</span>
+            <span>{{ t.nome }} ({{ obterAlunosDaTurma(t.id).length }} alunos)</span>
           </label>
         </div>
       </div>
@@ -1547,6 +1683,52 @@
           <button type="button" @click="modalLancamento.visivel = false" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
           <button type="button" @click="confirmarLancamentoProposta" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">🚀 Abrir aos Alunos</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CORREÇÃO DA REDAÇÃO PELO PROFESSOR -->
+  <div v-if="entregaEmCorrecao" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-6 shadow-2xl space-y-5 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase text-blue-600">{{ entregaEmCorrecao.turmaNome }}</span>
+          <h3 class="text-lg font-extrabold text-slate-900">{{ entregaEmCorrecao.alunoNome }} — "{{ entregaEmCorrecao.propostaTitulo }}"</h3>
+        </div>
+        <button @click="entregaEmCorrecao = null" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-2">
+        <div v-if="entregaEmCorrecao.tituloRedacao" class="font-bold text-base text-slate-900 text-center">{{ entregaEmCorrecao.tituloRedacao }}</div>
+        <div class="text-sm text-slate-800 leading-relaxed whitespace-pre-line font-serif">{{ entregaEmCorrecao.texto }}</div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase text-slate-700">Avaliação por Critérios (Total: {{ notaFinalCalculadaCorrecao }} pts)</span>
+          <button type="button" @click="avaliarComIA" :disabled="corrigindoIA" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold disabled:opacity-60">
+            {{ corrigindoIA ? '✨ Analisando texto...' : '✨ Sugerir Notas com IA' }}
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div v-for="c in formCorrecao.criterios" :key="c.id" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <div class="text-xs">
+              <div class="font-bold text-slate-900">{{ c.nome }}</div>
+              <div class="text-[11px] text-slate-500">Máx.: {{ c.peso }} pts</div>
+            </div>
+            <input v-model.number="c.notaAtribuida" type="number" min="0" :max="c.peso" class="w-20 px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-extrabold text-right" />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Comentário / Devolutiva ao Estudante</label>
+        <textarea v-model="formCorrecao.comentario" rows="3" placeholder="Escreva orientações construtivas para o aluno..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-300 text-xs"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" @click="entregaEmCorrecao = null" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
+        <button type="button" @click="salvarCorrecaoEntrega" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✅ Salvar e Liberar Nota</button>
       </div>
     </div>
   </div>
@@ -1608,19 +1790,6 @@
     </div>
   </div>
 
-  <!-- MODAL: CONFIGURAR CHAVE API GEMINI -->
-  <div v-if="modalChaveGemini" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <h3 class="text-base font-extrabold text-slate-900">✨ Chave da API Google Gemini</h3>
-      <p class="text-xs text-slate-500">Armazenada apenas localmente neste navegador. Se ficar em branco, a correção por IA usa o modo demonstração.</p>
-      <input v-model.trim="chaveGeminiInput" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono" />
-      <div class="flex justify-end gap-2">
-        <button @click="modalChaveGemini = false" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Fechar</button>
-        <button @click="salvarChaveGemini" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">Salvar Chave</button>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL: PRIMEIRO ACESSO ESTUDANTE -->
   <div v-if="modalPrimeiroAcesso" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
@@ -1668,7 +1837,6 @@
     getFirestore,
     doc,
     getDoc,
-    setDoc,
     onSnapshot
   } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
@@ -1726,13 +1894,16 @@
         membroEmEdicao: null,
         formMembro: { nome: '', usuario: '', email: '', senha: '123', perfis: ['professor'], turmasIds: [] },
 
-        // Gestão de Turmas, Anos Letivos e Alunos
+        // Gestão de Turmas, Anos Letivos, Rematrícula e Alunos
         modalTurma: false,
         turmaEmEdicaoId: null,
         formTurma: { nome: '', turno: 'Manhã', anoLetivo: '2026' },
         turmasExpandidas: {},
         filtroAnoLetivoGestor: 'todos',
         modalAnosLetivos: false,
+        modalPuxarAlunos: { visivel: false, turmaDestino: null, turmaOrigemId: '', selecionadosIds: [] },
+        modalBancoEstudantes: false,
+        buscaBancoEstudantes: '',
         modalAluno: false,
         turmaAlvoId: null,
         alunoEmEdicaoId: null,
@@ -1759,7 +1930,7 @@
         filtroAnoCorrecao: 'todos',
         filtroPropostaCorrecao: 'todas',
         entregaEmCorrecao: null,
-        formCorrecao: { criterios: [], comentario: '', alertaEtico: false },
+        formCorrecao: { criterios: [], comentario: '' },
         corrigindoIA: false,
 
         // Auditoria / Ficha Aluno / Gemini
@@ -1768,7 +1939,6 @@
         buscaAlunoPendencia: '',
         modalFichaAluno: { visivel: false, aluno: null, turma: null },
         chaveGeminiGlobal: '',
-        chaveGeminiInput: localStorage.getItem('portal_redacao_gemini_key') || '',
 
         // Estudante
         propostaAtivaEstudante: null,
@@ -1776,7 +1946,6 @@
         modalAvisoProva: { visivel: false, proposta: null },
         modoAvaliacaoAtivo: false,
         tempoRestanteSegundos: 0,
-        inicioProvaTimestamp: null,
         _timerProva: null,
         modalPrimeiroAcesso: false,
         formPrimeiroAcesso: { novaSenha: '', confirmarSenha: '' },
@@ -1811,6 +1980,22 @@
       turmasFiltradasGestor() {
         if (this.filtroAnoLetivoGestor === 'todos') return this.turmasOrdenadas;
         return this.turmasOrdenadas.filter(t => String(t.anoLetivo || '2026') === String(this.filtroAnoLetivoGestor));
+      },
+      turmasOrigemRematricula() {
+        const destId = this.modalPuxarAlunos.turmaDestino?.id;
+        return this.turmasOrdenadas.filter(t => t.id !== destId);
+      },
+      candidatosRematricula() {
+        if (!this.modalPuxarAlunos.turmaOrigemId) return [];
+        return this.obterAlunosDaTurma(this.modalPuxarAlunos.turmaOrigemId);
+      },
+      estudantesFiltradosEscola() {
+        if (!this.escolaAtiva) return [];
+        this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
+        const busca = this.buscaBancoEstudantes.toLowerCase();
+        return [...(this.escolaAtiva.estudantes || [])]
+          .filter(a => !busca || a.nome.toLowerCase().includes(busca) || (a.usuario || '').toLowerCase().includes(busca) || (a.matricula || '').toLowerCase().includes(busca))
+          .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
       },
       membroProfessorLogado() {
         if (!this.escolaAtiva || !this.usuarioLogado || this.perfilAtivo !== 'professor') return null;
@@ -1862,8 +2047,7 @@
         let esperadas = 0;
         for (const p of abertas) {
           for (const tId of (p.turmasIds || [])) {
-            const t = this.escolaAtiva.turmas.find(x => x.id === tId);
-            if (t) esperadas += t.alunos.filter(a => a.ativo !== false).length;
+            esperadas += this.obterAlunosDaTurma(tId).filter(a => a.ativo !== false).length;
           }
         }
         if (esperadas === 0) return 100;
@@ -1885,7 +2069,7 @@
         for (const t of this.turmasVisiveisUsuario) {
           if (this.filtroAnoPendencia !== 'todos' && String(t.anoLetivo || '2026') !== String(this.filtroAnoPendencia)) continue;
           if (this.filtroTurmaPendencia !== 'todas' && t.id !== this.filtroTurmaPendencia) continue;
-          for (const al of t.alunos) {
+          for (const al of this.obterAlunosDaTurma(t.id)) {
             if (busca && !al.nome.toLowerCase().includes(busca)) continue;
             const propsTurma = abertas.filter(p => (p.turmasIds || []).includes(t.id));
             const entregues = this.escolaAtiva.entregas.filter(e => e.alunoId === al.id && e.status !== 'rascunho').length;
@@ -1952,6 +2136,117 @@
       },
 
       // =====================================================================
+      // NORMALIZAÇÃO DO CADASTRO ÚNICO DE ESTUDANTES POR ESCOLA
+      // =====================================================================
+      garantirEstruturaEstudantesEscola(esc) {
+        if (!esc) return;
+        if (!Array.isArray(esc.estudantes)) esc.estudantes = [];
+        if (!Array.isArray(esc.turmas)) esc.turmas = [];
+
+        const mapaEstudantes = new Map(esc.estudantes.map(e => [e.id, e]));
+
+        for (const turma of esc.turmas) {
+          if (!Array.isArray(turma.alunoIds)) turma.alunoIds = [];
+          const anoTurma = String(turma.anoLetivo || '2026');
+
+          // Migra alunos legados que estavam aninhados dentro de turma.alunos
+          if (Array.isArray(turma.alunos) && turma.alunos.length > 0) {
+            for (const alLegado of turma.alunos) {
+              let reg = mapaEstudantes.get(alLegado.id);
+              if (!reg) {
+                reg = {
+                  id: alLegado.id,
+                  nome: alLegado.nome,
+                  usuario: alLegado.usuario,
+                  matricula: alLegado.matricula || '',
+                  email: alLegado.email || '',
+                  dataNascimento: alLegado.dataNascimento || '',
+                  senha: alLegado.senha || '123',
+                  ativo: alLegado.ativo !== false,
+                  primeiroAcessoPendente: Boolean(alLegado.primeiroAcessoPendente || alLegado.senha === '123'),
+                  turmasPorAno: { [anoTurma]: turma.id }
+                };
+                esc.estudantes.push(reg);
+                mapaEstudantes.set(reg.id, reg);
+              } else {
+                if (!reg.turmasPorAno) reg.turmasPorAno = {};
+                if (!reg.turmasPorAno[anoTurma]) reg.turmasPorAno[anoTurma] = turma.id;
+              }
+              if (!turma.alunoIds.includes(reg.id)) {
+                turma.alunoIds.push(reg.id);
+              }
+            }
+          }
+
+          // Garante consistência bidirecional entre turma.alunoIds e estudante.turmasPorAno
+          for (const estId of turma.alunoIds) {
+            const reg = mapaEstudantes.get(estId);
+            if (reg) {
+              if (!reg.turmasPorAno) reg.turmasPorAno = {};
+              reg.turmasPorAno[anoTurma] = turma.id;
+            }
+          }
+        }
+      },
+
+      sincronizarEspelhoLegadoTurmas(esc) {
+        if (!esc) return;
+        this.garantirEstruturaEstudantesEscola(esc);
+        const mapaEst = new Map((esc.estudantes || []).map(e => [e.id, e]));
+        for (const t of (esc.turmas || [])) {
+          t.alunos = (t.alunoIds || [])
+            .map(id => mapaEst.get(id))
+            .filter(Boolean)
+            .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+        }
+      },
+
+      obterAlunosDaTurma(turmaId, escAlvo = null) {
+        const esc = escAlvo || this.escolaAtiva;
+        if (!esc) return [];
+        this.garantirEstruturaEstudantesEscola(esc);
+        const turma = (esc.turmas || []).find(t => t.id === turmaId);
+        if (!turma) return [];
+        const mapaEst = new Map((esc.estudantes || []).map(e => [e.id, e]));
+        return (turma.alunoIds || [])
+          .map(id => mapaEst.get(id))
+          .filter(Boolean)
+          .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+      },
+
+      vincularAlunoATurma(esc, turma, alunoObj) {
+        this.garantirEstruturaEstudantesEscola(esc);
+        const anoTurma = String(turma.anoLetivo || '2026');
+        if (!alunoObj.turmasPorAno) alunoObj.turmasPorAno = {};
+
+        // Regra: o aluno fica vinculado a apenas 1 turma por ano letivo
+        const turmaAnteriorNoMesmoAnoId = alunoObj.turmasPorAno[anoTurma];
+        if (turmaAnteriorNoMesmoAnoId && turmaAnteriorNoMesmoAnoId !== turma.id) {
+          const tAnt = esc.turmas.find(t => t.id === turmaAnteriorNoMesmoAnoId);
+          if (tAnt && Array.isArray(tAnt.alunoIds)) {
+            tAnt.alunoIds = tAnt.alunoIds.filter(id => id !== alunoObj.id);
+          }
+        }
+
+        alunoObj.turmasPorAno[anoTurma] = turma.id;
+        if (!Array.isArray(turma.alunoIds)) turma.alunoIds = [];
+        if (!turma.alunoIds.includes(alunoObj.id)) {
+          turma.alunoIds.push(alunoObj.id);
+        }
+      },
+
+      descreverTurmaAtualAluno(aluno) {
+        if (!this.escolaAtiva || !aluno?.turmasPorAno) return 'Sem turma vinculada';
+        const anos = Object.keys(aluno.turmasPorAno).sort((a, b) => b.localeCompare(a, 'pt-BR', { numeric: true }));
+        for (const ano of anos) {
+          const tId = aluno.turmasPorAno[ano];
+          const t = this.escolaAtiva.turmas.find(x => x.id === tId);
+          if (t) return `${t.nome} (${ano})`;
+        }
+        return 'Sem turma vinculada';
+      },
+
+      // =====================================================================
       // SINCRONIZAÇÃO COM FIREBASE (FIRESTORE + REST DIRETO)
       // =====================================================================
       async iniciarSincronizacaoFirebase() {
@@ -2002,8 +2297,12 @@
         try {
           if (dados.escolasJson) {
             const parsedEscolas = JSON.parse(dados.escolasJson);
-            if (Array.isArray(parsedEscolas)) this.escolas = parsedEscolas;
+            if (Array.isArray(parsedEscolas)) {
+              for (const esc of parsedEscolas) this.garantirEstruturaEstudantesEscola(esc);
+              this.escolas = parsedEscolas;
+            }
           } else if (Array.isArray(dados.escolas)) {
+            for (const esc of dados.escolas) this.garantirEstruturaEstudantesEscola(esc);
             this.escolas = dados.escolas;
           }
 
@@ -2034,6 +2333,9 @@
             this.exibirToast('Aguarde a conexão inicial com a nuvem antes de salvar.', 'erro');
           }
           return false;
+        }
+        for (const esc of this.escolas) {
+          this.sincronizarEspelhoLegadoTurmas(esc);
         }
         this.salvandoNaNuvem = true;
         this.versaoSyncLocal = Math.max(this.versaoSyncLocal + 1, Date.now());
@@ -2102,15 +2404,14 @@
       obterTodosUsuariosExistentes(ignorarId = null) {
         const set = new Set();
         for (const esc of this.escolas) {
+          this.garantirEstruturaEstudantesEscola(esc);
           for (const m of (esc.equipe || [])) {
             if (ignorarId && m.id === ignorarId) continue;
             if (m.usuario) set.add(m.usuario.toLowerCase());
           }
-          for (const t of (esc.turmas || [])) {
-            for (const a of (t.alunos || [])) {
-              if (ignorarId && a.id === ignorarId) continue;
-              if (a.usuario) set.add(a.usuario.toLowerCase());
-            }
+          for (const a of (esc.estudantes || [])) {
+            if (ignorarId && a.id === ignorarId) continue;
+            if (a.usuario) set.add(a.usuario.toLowerCase());
           }
         }
         return set;
@@ -2125,7 +2426,7 @@
           return;
         }
 
-        // 1. Verifica Equipe (por usuário nome.sobrenome ou e-mail)
+        // 1. Verifica Equipe
         for (const esc of this.escolas) {
           const membro = (esc.equipe || []).find(m => {
             const usr = (m.usuario || this.gerarUsuarioEquipeUnico(m.nome, m.id)).toLowerCase();
@@ -2152,49 +2453,57 @@
           }
         }
 
-        // 2. Verifica Estudante (por usuário nome.sobrenome, matrícula ou e-mail)
+        // 2. Verifica Estudante (cadastro único da escola + turma ativa mais recente)
         for (const esc of this.escolas) {
-          for (const turma of (esc.turmas || [])) {
-            const aluno = (turma.alunos || []).find(a =>
-              a.senha === senha &&
-              ((a.usuario && a.usuario.toLowerCase() === id) ||
-               (a.matricula && a.matricula.toLowerCase() === id) ||
-               (a.email && a.email.toLowerCase() === id))
-            );
-            if (aluno) {
-              if (!esc.ativa) {
-                this.erroLogin = `O acesso da instituição "${esc.nome}" está temporariamente suspenso.`;
-                return;
-              }
-              if (aluno.ativo === false) {
-                this.erroLogin = 'Seu cadastro está inativo nesta instituição. Procure a secretaria escolar.';
-                return;
-              }
-              const anoTurma = String(turma.anoLetivo || '2026');
-              if (Array.isArray(esc.anosArquivados) && esc.anosArquivados.includes(anoTurma)) {
-                this.erroLogin = `O ano letivo ${anoTurma} desta turma já foi encerrado/arquivado.`;
-                return;
-              }
-              this.usuarioLogado = {
-                id: aluno.id,
-                nome: aluno.nome,
-                usuario: aluno.usuario,
-                matricula: aluno.matricula,
-                turmaId: turma.id,
-                turmaNome: turma.nome,
-                vinculos: [{ escolaId: esc.id, escolaNome: esc.nome, perfil: 'estudante' }]
-              };
-              this.escolaAtivaId = esc.id;
-              this.perfilAtivo = 'estudante';
-              this.abaEscola = 'mural';
-              this.propostaAtivaEstudante = null;
-              this.telaAtual = 'escola';
-              if (aluno.primeiroAcessoPendente || aluno.senha === '123') {
-                this.formPrimeiroAcesso = { novaSenha: '', confirmarSenha: '' };
-                this.modalPrimeiroAcesso = true;
-              }
+          this.garantirEstruturaEstudantesEscola(esc);
+          const aluno = (esc.estudantes || []).find(a =>
+            a.senha === senha &&
+            ((a.usuario && a.usuario.toLowerCase() === id) ||
+             (a.matricula && a.matricula.toLowerCase() === id) ||
+             (a.email && a.email.toLowerCase() === id))
+          );
+          if (aluno) {
+            if (!esc.ativa) {
+              this.erroLogin = `O acesso da instituição "${esc.nome}" está temporariamente suspenso.`;
               return;
             }
+            if (aluno.ativo === false) {
+              this.erroLogin = 'Seu cadastro está inativo nesta instituição. Procure a secretaria escolar.';
+              return;
+            }
+
+            const anosArq = new Set((esc.anosArquivados || []).map(String));
+            const turmasDoAluno = (esc.turmas || [])
+              .filter(t => (t.alunoIds || []).includes(aluno.id))
+              .sort((a, b) => String(b.anoLetivo || '2026').localeCompare(String(a.anoLetivo || '2026'), 'pt-BR', { numeric: true }));
+
+            const turmaAtiva = turmasDoAluno.find(t => !anosArq.has(String(t.anoLetivo || '2026')));
+            if (!turmaAtiva) {
+              this.erroLogin = turmasDoAluno.length > 0
+                ? 'O ano letivo da sua turma foi arquivado. Aguarde a rematrícula pela secretaria escolar.'
+                : 'Você ainda não está vinculado a nenhuma turma ativa. Procure a secretaria escolar.';
+              return;
+            }
+
+            this.usuarioLogado = {
+              id: aluno.id,
+              nome: aluno.nome,
+              usuario: aluno.usuario,
+              matricula: aluno.matricula,
+              turmaId: turmaAtiva.id,
+              turmaNome: turmaAtiva.nome,
+              vinculos: [{ escolaId: esc.id, escolaNome: esc.nome, perfil: 'estudante' }]
+            };
+            this.escolaAtivaId = esc.id;
+            this.perfilAtivo = 'estudante';
+            this.abaEscola = 'mural';
+            this.propostaAtivaEstudante = null;
+            this.telaAtual = 'escola';
+            if (aluno.primeiroAcessoPendente || aluno.senha === '123') {
+              this.formPrimeiroAcesso = { novaSenha: '', confirmarSenha: '' };
+              this.modalPrimeiroAcesso = true;
+            }
+            return;
           }
         }
 
@@ -2299,6 +2608,7 @@
           this.exibirToast(`O acesso da escola "${esc.nome}" está suspenso.`, 'erro');
           return;
         }
+        this.garantirEstruturaEstudantesEscola(esc);
         this.escolaAtivaId = esc.id;
         this.perfilAtivo = v.perfil;
         this.modoSuporteMaster = false;
@@ -2321,14 +2631,15 @@
       },
 
       // =====================================================================
-      // GESTOR ESCOLAR: EQUIPE, TURMAS, ANOS LETIVOS E ALUNOS
+      // GESTOR ESCOLAR: EQUIPE, TURMAS, ANOS LETIVOS, REMATRÍCULA E ALUNOS
       // =====================================================================
       isAnoArquivado(ano) {
         return Array.isArray(this.escolaAtiva?.anosArquivados) && this.escolaAtiva.anosArquivados.includes(String(ano));
       },
 
-      alternarArquivamentoAno(ano) {
+      async alternarArquivamentoAno(ano) {
         if (!this.escolaAtiva) return;
+        this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
         if (!Array.isArray(this.escolaAtiva.anosArquivados)) {
           this.escolaAtiva.anosArquivados = [];
         }
@@ -2336,12 +2647,30 @@
         const idx = this.escolaAtiva.anosArquivados.indexOf(anoStr);
         if (idx >= 0) {
           this.escolaAtiva.anosArquivados.splice(idx, 1);
+          await this.salvarEstadoNaNuvem();
           this.exibirToast(`Ano letivo ${anoStr} reativado!`);
         } else {
           this.escolaAtiva.anosArquivados.push(anoStr);
-          this.exibirToast(`Ano letivo ${anoStr} arquivado. Alunos deste ano não podem mais logar, mas o histórico permanece disponível.`, 'info');
+          // Inativa automaticamente os formandos da 3ª Série deste ano letivo
+          let formandosInativados = 0;
+          const regexTerceiraSerie = /(3[ªa°]?\s*s[ée]rie|3[ªa°]?\s*ano\s*(do\s*)?e\.?m\.?|terceir[ao]\s*s[ée]rie)/i;
+          for (const turma of (this.escolaAtiva.turmas || [])) {
+            if (String(turma.anoLetivo || '2026') === anoStr && regexTerceiraSerie.test(turma.nome || '')) {
+              for (const estId of (turma.alunoIds || [])) {
+                const est = this.escolaAtiva.estudantes.find(e => e.id === estId);
+                if (est && est.ativo !== false) {
+                  est.ativo = false;
+                  formandosInativados++;
+                }
+              }
+            }
+          }
+          await this.salvarEstadoNaNuvem();
+          const extraMsg = formandosInativados > 0
+            ? ` ${formandosInativados} formando(s) da 3ª Série foram inativados automaticamente.`
+            : '';
+          this.exibirToast(`Ano letivo ${anoStr} arquivado.${extraMsg}`, 'info');
         }
-        this.salvarEstadoNaNuvem();
       },
 
       alternarExpansaoTurma(turmaId) {
@@ -2362,223 +2691,6 @@
 
       selecionarTodasTurmasMembro() {
         this.formMembro.turmasIds = this.turmasOrdenadas.map(t => t.id);
-      },
-
-      abrirModalNovoMembro() {
-        this.membroEmEdicao = null;
-        this.formMembro = { nome: '', usuario: '', email: '', senha: '123', perfis: ['professor'], turmasIds: [] };
-        this.modalMembroEquipe = true;
-      },
-
-      abrirModalEditarMembro(membro) {
-        this.membroEmEdicao = membro;
-        this.formMembro = {
-          nome: membro.nome,
-          usuario: membro.usuario || '',
-          email: membro.email,
-          senha: membro.senha,
-          perfis: [...membro.perfis],
-          turmasIds: Array.isArray(membro.turmasIds) ? [...membro.turmasIds] : []
-        };
-        this.modalMembroEquipe = true;
-      },
-
-      salvarMembroEquipe() {
-        if (!this.escolaAtiva) return;
-        if (this.formMembro.perfis.length === 0) {
-          this.exibirToast('Selecione pelo menos uma função na escola.', 'erro');
-          return;
-        }
-        const usuarioDigitado = (this.formMembro.usuario || '').trim().toLowerCase();
-        const existentes = this.obterTodosUsuariosExistentes(this.membroEmEdicao?.id || null);
-        if (usuarioDigitado && existentes.has(usuarioDigitado)) {
-          this.exibirToast(`Erro: o usuário "${usuarioDigitado}" já está em uso.`, 'erro');
-          return;
-        }
-        const usuarioFinal = usuarioDigitado || this.gerarUsuarioEquipeUnico(this.formMembro.nome, this.membroEmEdicao?.id || null);
-        const turmasVinculadas = this.formMembro.perfis.includes('professor') ? [...(this.formMembro.turmasIds || [])] : [];
-
-        if (this.membroEmEdicao) {
-          this.membroEmEdicao.nome = this.formMembro.nome;
-          this.membroEmEdicao.usuario = usuarioFinal;
-          this.membroEmEdicao.email = this.formMembro.email;
-          this.membroEmEdicao.senha = this.formMembro.senha;
-          this.membroEmEdicao.perfis = [...this.formMembro.perfis];
-          this.membroEmEdicao.turmasIds = turmasVinculadas;
-          this.exibirToast('Cadastro da equipe atualizado!');
-        } else {
-          this.escolaAtiva.equipe.push({
-            id: 'eq-' + Date.now(),
-            nome: this.formMembro.nome,
-            usuario: usuarioFinal,
-            email: this.formMembro.email,
-            senha: this.formMembro.senha || '123',
-            perfis: [...this.formMembro.perfis],
-            turmasIds: turmasVinculadas
-          });
-          this.exibirToast(`Membro adicionado! Usuário: ${usuarioFinal}`);
-        }
-        this.modalMembroEquipe = false;
-        this.salvarEstadoNaNuvem();
-      },
-
-      confirmarRemoverMembro(membro) {
-        this.abrirConfirmacao(
-          'Remover Membro da Equipe',
-          `Deseja realmente remover ${membro.nome} desta escola?`,
-          () => {
-            this.escolaAtiva.equipe = this.escolaAtiva.equipe.filter(m => m.id !== membro.id);
-            this.salvarEstadoNaNuvem();
-            this.exibirToast('Membro removido da equipe.', 'info');
-          }
-        );
-      },
-
-      abrirModalNovaTurma() {
-        this.turmaEmEdicaoId = null;
-        this.formTurma = { nome: '', turno: 'Manhã', anoLetivo: '2026' };
-        this.modalTurma = true;
-      },
-
-      abrirModalEditarTurma(turma) {
-        this.turmaEmEdicaoId = turma.id;
-        this.formTurma = {
-          nome: turma.nome,
-          turno: turma.turno || 'Manhã',
-          anoLetivo: String(turma.anoLetivo || '2026')
-        };
-        this.modalTurma = true;
-      },
-
-      salvarTurma() {
-        if (!this.escolaAtiva) return;
-        if (this.turmaEmEdicaoId) {
-          const turmaViva = this.escolaAtiva.turmas.find(t => t.id === this.turmaEmEdicaoId);
-          if (turmaViva) {
-            turmaViva.nome = this.formTurma.nome;
-            turmaViva.turno = this.formTurma.turno;
-            turmaViva.anoLetivo = this.formTurma.anoLetivo || '2026';
-          }
-          this.exibirToast('Turma atualizada com sucesso!');
-        } else {
-          const novoId = 'tur-' + Date.now();
-          this.escolaAtiva.turmas.push({
-            id: novoId,
-            nome: this.formTurma.nome,
-            turno: this.formTurma.turno,
-            anoLetivo: this.formTurma.anoLetivo || '2026',
-            alunos: []
-          });
-          this.exibirToast('Turma criada e salva na nuvem!');
-        }
-        this.escolaAtiva.turmas.sort((a, b) =>
-          (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { numeric: true, sensitivity: 'base' })
-        );
-        this.modalTurma = false;
-        this.turmaEmEdicaoId = null;
-        this.salvarEstadoNaNuvem();
-      },
-
-      confirmarRemoverTurma(turma) {
-        if (!turma) return;
-        const turmaViva = this.escolaAtiva?.turmas.find(t => t.id === turma.id) || turma;
-        if (turmaViva.alunos && turmaViva.alunos.length > 0) {
-          this.exibirToast(`Não é possível excluir "${turmaViva.nome}" enquanto houver ${turmaViva.alunos.length} estudante(s) matriculado(s). Remova os alunos primeiro.`, 'erro');
-          return;
-        }
-        this.abrirConfirmacao(
-          'Excluir Turma',
-          `Deseja excluir a turma vazia "${turmaViva.nome}"?`,
-          async () => {
-            if (!this.escolaAtiva) return;
-            this.escolaAtiva.turmas = this.escolaAtiva.turmas.filter(t => t.id !== turmaViva.id);
-            await this.salvarEstadoNaNuvem();
-            this.exibirToast('Turma excluída.', 'info');
-          }
-        );
-      },
-
-      abrirModalNovoAluno(turma) {
-        this.turmaAlvoId = turma.id;
-        this.alunoEmEdicaoId = null;
-        this.formAluno = { nome: '', usuario: '', matricula: '', senha: '123' };
-        this.modalAluno = true;
-      },
-
-      abrirModalEditarAluno(turma, aluno) {
-        this.turmaAlvoId = turma.id;
-        this.alunoEmEdicaoId = aluno.id;
-        this.formAluno = { nome: aluno.nome, usuario: aluno.usuario || '', matricula: aluno.matricula || '', senha: aluno.senha };
-        this.modalAluno = true;
-      },
-
-      salvarAluno() {
-        const turmaViva = this.escolaAtiva?.turmas.find(t => t.id === this.turmaAlvoId);
-        if (!turmaViva) {
-          this.exibirToast('Turma não encontrada. Tente novamente.', 'erro');
-          return;
-        }
-        const usuarioDigitado = (this.formAluno.usuario || '').trim().toLowerCase();
-        const existentes = this.obterTodosUsuariosExistentes(this.alunoEmEdicaoId || null);
-        if (usuarioDigitado && existentes.has(usuarioDigitado)) {
-          this.exibirToast(`Erro: o usuário "${usuarioDigitado}" já pertence a outro estudante ou professor.`, 'erro');
-          return;
-        }
-        const usuarioFinal = usuarioDigitado || this.gerarUsuarioAlunoUnico(this.formAluno.nome, this.alunoEmEdicaoId || null);
-
-        if (this.alunoEmEdicaoId) {
-          const alunoVivo = turmaViva.alunos.find(a => a.id === this.alunoEmEdicaoId);
-          if (alunoVivo) {
-            alunoVivo.nome = this.formAluno.nome;
-            alunoVivo.usuario = usuarioFinal;
-            alunoVivo.matricula = this.formAluno.matricula;
-            alunoVivo.senha = this.formAluno.senha;
-          }
-          this.exibirToast('Dados do estudante atualizados!');
-        } else {
-          turmaViva.alunos.push({
-            id: 'al-' + Date.now(),
-            nome: this.formAluno.nome,
-            usuario: usuarioFinal,
-            matricula: this.formAluno.matricula,
-            senha: this.formAluno.senha || '123',
-            ativo: true,
-            primeiroAcessoPendente: true
-          });
-          this.turmasExpandidas = { ...this.turmasExpandidas, [turmaViva.id]: true };
-          this.exibirToast(`Estudante cadastrado! Login gerado: ${usuarioFinal}`);
-        }
-        turmaViva.alunos.sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { sensitivity: 'base' }));
-        this.modalAluno = false;
-        this.salvarEstadoNaNuvem();
-      },
-
-      alternarStatusAluno(turma, aluno) {
-        const turmaViva = this.escolaAtiva?.turmas.find(t => t.id === turma.id);
-        const alunoVivo = turmaViva?.alunos.find(a => a.id === aluno.id);
-        if (!alunoVivo) return;
-        alunoVivo.ativo = alunoVivo.ativo === false ? true : false;
-        this.salvarEstadoNaNuvem();
-        this.exibirToast(
-          alunoVivo.ativo ? `Estudante ${alunoVivo.nome} reativado!` : `Estudante ${alunoVivo.nome} inativado (acesso bloqueado, produções mantidas).`,
-          'info'
-        );
-      },
-
-      confirmarRemoverAluno(turma, aluno) {
-        if (!turma || !aluno) return;
-        this.abrirConfirmacao(
-          'Remover Estudante',
-          `Deseja remover ${aluno.nome} da turma ${turma.nome}?`,
-          async () => {
-            const turmaViva = this.escolaAtiva?.turmas.find(t => t.id === turma.id);
-            if (turmaViva) {
-              turmaViva.alunos = turmaViva.alunos.filter(a => a.id !== aluno.id);
-              await this.salvarEstadoNaNuvem();
-              this.exibirToast('Estudante removido.', 'info');
-            }
-          }
-        );
       },
 
       abrirModalNovoMembro() {
@@ -2656,14 +2768,35 @@
         this.modalTurma = true;
       },
 
+      abrirModalEditarTurma(turma) {
+        this.turmaEmEdicaoId = turma.id;
+        this.formTurma = {
+          nome: turma.nome,
+          turno: turma.turno || 'Manhã',
+          anoLetivo: String(turma.anoLetivo || '2026')
+        };
+        this.modalTurma = true;
+      },
+
       async salvarTurma() {
         if (!this.escolaAtiva || !this.formTurma.nome) return;
         if (this.turmaEmEdicaoId) {
           const turmaViva = this.escolaAtiva.turmas.find(t => t.id === this.turmaEmEdicaoId);
           if (turmaViva) {
+            const anoAntigo = String(turmaViva.anoLetivo || '2026');
+            const anoNovo = String(this.formTurma.anoLetivo || '2026');
             turmaViva.nome = this.formTurma.nome;
             turmaViva.turno = this.formTurma.turno;
-            turmaViva.anoLetivo = this.formTurma.anoLetivo || '2026';
+            turmaViva.anoLetivo = anoNovo;
+            if (anoAntigo !== anoNovo) {
+              for (const estId of (turmaViva.alunoIds || [])) {
+                const est = (this.escolaAtiva.estudantes || []).find(e => e.id === estId);
+                if (est && est.turmasPorAno) {
+                  delete est.turmasPorAno[anoAntigo];
+                  est.turmasPorAno[anoNovo] = turmaViva.id;
+                }
+              }
+            }
           }
         } else {
           this.escolaAtiva.turmas.push({
@@ -2671,6 +2804,7 @@
             nome: this.formTurma.nome,
             turno: this.formTurma.turno,
             anoLetivo: this.formTurma.anoLetivo || '2026',
+            alunoIds: [],
             alunos: []
           });
         }
@@ -2681,6 +2815,70 @@
         this.turmaEmEdicaoId = null;
         await this.salvarEstadoNaNuvem();
         this.exibirToast('Turma salva com sucesso!');
+      },
+
+      confirmarRemoverTurma(turma) {
+        if (!turma) return;
+        const alunosVinc = this.obterAlunosDaTurma(turma.id);
+        if (alunosVinc.length > 0) {
+          this.exibirToast(`Não é possível excluir "${turma.nome}" enquanto houver ${alunosVinc.length} estudante(s) vinculado(s). Remova os alunos da turma primeiro.`, 'erro');
+          return;
+        }
+        this.abrirConfirmacao(
+          'Excluir Turma',
+          `Deseja excluir a turma vazia "${turma.nome}"?`,
+          async () => {
+            if (!this.escolaAtiva) return;
+            this.escolaAtiva.turmas = this.escolaAtiva.turmas.filter(t => t.id !== turma.id);
+            await this.salvarEstadoNaNuvem();
+            this.exibirToast('Turma excluída.', 'info');
+          }
+        );
+      },
+
+      abrirModalPuxarAlunos(turmaDestino) {
+        this.modalPuxarAlunos = {
+          visivel: true,
+          turmaDestino,
+          turmaOrigemId: '',
+          selecionadosIds: []
+        };
+      },
+
+      carregarCandidatosRematricula() {
+        const lista = this.candidatosRematricula;
+        this.modalPuxarAlunos.selecionadosIds = lista.map(a => a.id);
+      },
+
+      selecionarTodosCandidatosRematricula(marcar) {
+        this.modalPuxarAlunos.selecionadosIds = marcar ? this.candidatosRematricula.map(a => a.id) : [];
+      },
+
+      async confirmarPuxarAlunos() {
+        const turmaDest = this.modalPuxarAlunos.turmaDestino;
+        const ids = this.modalPuxarAlunos.selecionadosIds;
+        if (!this.escolaAtiva || !turmaDest || ids.length === 0) return;
+
+        this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
+        let promovidos = 0;
+        for (const estId of ids) {
+          const est = this.escolaAtiva.estudantes.find(e => e.id === estId);
+          if (est) {
+            est.ativo = true;
+            this.vincularAlunoATurma(this.escolaAtiva, turmaDest, est);
+            promovidos++;
+          }
+        }
+        this.turmasExpandidas = { ...this.turmasExpandidas, [turmaDest.id]: true };
+        this.modalPuxarAlunos.visivel = false;
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast(`${promovidos} estudante(s) rematriculado(s) em ${turmaDest.nome}!`);
+      },
+
+      abrirModalBancoEstudantes() {
+        if (this.escolaAtiva) this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
+        this.buscaBancoEstudantes = '';
+        this.modalBancoEstudantes = true;
       },
 
       abrirModalNovoAluno(turma) {
@@ -2704,6 +2902,7 @@
 
       async salvarAluno() {
         if (!this.escolaAtiva) return;
+        this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
         const turma = this.escolaAtiva.turmas.find(t => t.id === this.turmaAlvoId);
         if (!turma) return;
 
@@ -2716,36 +2915,74 @@
         const usuarioFinal = usuarioDesejado || this.gerarUsuarioAlunoUnico(this.formAluno.nome, ignorarId);
 
         if (this.alunoEmEdicaoId) {
-          const al = turma.alunos.find(a => a.id === this.alunoEmEdicaoId);
+          const al = this.escolaAtiva.estudantes.find(a => a.id === this.alunoEmEdicaoId);
           if (al) {
             al.nome = this.formAluno.nome;
             al.usuario = usuarioFinal;
             al.matricula = this.formAluno.matricula;
           }
         } else {
-          turma.alunos.push({
+          const novoEst = {
             id: 'al_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
             nome: this.formAluno.nome,
             usuario: usuarioFinal,
             matricula: this.formAluno.matricula,
             senha: this.formAluno.senha || '123',
             ativo: true,
-            primeiroAcessoPendente: true
-          });
+            primeiroAcessoPendente: true,
+            turmasPorAno: {}
+          };
+          this.escolaAtiva.estudantes.push(novoEst);
+          this.vincularAlunoATurma(this.escolaAtiva, turma, novoEst);
           this.turmasExpandidas = { ...this.turmasExpandidas, [turma.id]: true };
         }
-        turma.alunos.sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
         this.modalAluno = false;
         await this.salvarEstadoNaNuvem();
         this.exibirToast(`Estudante salvo! Login: ${usuarioFinal}`);
       },
 
+      async alternarStatusAluno(aluno) {
+        if (!this.escolaAtiva || !aluno) return;
+        this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
+        const alunoVivo = this.escolaAtiva.estudantes.find(a => a.id === aluno.id) || aluno;
+        alunoVivo.ativo = alunoVivo.ativo === false ? true : false;
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast(
+          alunoVivo.ativo ? `Estudante ${alunoVivo.nome} reativado!` : `Estudante ${alunoVivo.nome} inativado (acesso bloqueado, produções mantidas).`,
+          'info'
+        );
+      },
+
+      confirmarRemoverAluno(turma, aluno) {
+        if (!turma || !aluno) return;
+        this.abrirConfirmacao(
+          'Desvincular Estudante da Turma',
+          `Deseja remover ${aluno.nome} da turma ${turma.nome}? (O histórico do aluno na escola será mantido.)`,
+          async () => {
+            if (!this.escolaAtiva) return;
+            this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
+            const turmaViva = this.escolaAtiva.turmas.find(t => t.id === turma.id);
+            if (turmaViva && Array.isArray(turmaViva.alunoIds)) {
+              turmaViva.alunoIds = turmaViva.alunoIds.filter(id => id !== aluno.id);
+            }
+            const estVivo = this.escolaAtiva.estudantes.find(e => e.id === aluno.id);
+            const anoTurma = String(turma.anoLetivo || '2026');
+            if (estVivo && estVivo.turmasPorAno && estVivo.turmasPorAno[anoTurma] === turma.id) {
+              delete estVivo.turmasPorAno[anoTurma];
+            }
+            await this.salvarEstadoNaNuvem();
+            this.exibirToast('Estudante desvinculado da turma.', 'info');
+          }
+        );
+      },
+
       importarPlanilhaAlunos(event, turma) {
         const file = event.target.files?.[0];
-        if (!file) return;
+        if (!file || !this.escolaAtiva) return;
         const reader = new FileReader();
         reader.onload = async (e) => {
           try {
+            this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
             const wb = XLSX.read(e.target.result, { type: 'binary' });
             const sheet = wb.Sheets[wb.SheetNames[0]];
             const rows = XLSX.utils.sheet_to_json(sheet);
@@ -2755,18 +2992,20 @@
               if (!nome) continue;
               const matricula = String(row.Matricula || row.matricula || row.CGM || row.cgm || '').trim();
               const senha = String(row.Senha || row.senha || '123').trim();
-              turma.alunos.push({
+              const novoEst = {
                 id: 'al_' + Date.now() + '_' + importados,
                 nome: String(nome).trim(),
                 usuario: this.gerarUsuarioAlunoUnico(String(nome)),
                 matricula,
                 senha,
                 ativo: true,
-                primeiroAcessoPendente: true
-              });
+                primeiroAcessoPendente: true,
+                turmasPorAno: {}
+              };
+              this.escolaAtiva.estudantes.push(novoEst);
+              this.vincularAlunoATurma(this.escolaAtiva, turma, novoEst);
               importados++;
             }
-            turma.alunos.sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
             this.turmasExpandidas = { ...this.turmasExpandidas, [turma.id]: true };
             await this.salvarEstadoNaNuvem();
             this.exibirToast(`${importados} estudante(s) importado(s) para ${turma.nome}!`);
@@ -2778,7 +3017,7 @@
       },
 
       // =====================================================================
-      // PROFESSOR: PROPOSTAS, RUBRICAS E LANÇAMENTO
+      // PROFESSOR: PROPOSTAS, RUBRICAS E CORREÇÃO (COM CHAVE GLOBAL GEMINI)
       // =====================================================================
       obterModeloRubrica(tipo) {
         if (tipo === 'escolar') {
@@ -2939,8 +3178,12 @@
 
       abrirModalLancamento(prop) {
         this.modalLancamento = { visivel: true, proposta: prop };
+        const permitidasIds = new Set(this.turmasAtivasDoProfessor.map(t => t.id));
+        const atuaisValidas = Array.isArray(prop.turmasIds)
+          ? prop.turmasIds.filter(id => permitidasIds.has(id))
+          : [];
         this.formLancamento = {
-          turmasIds: Array.isArray(prop.turmasIds) ? [...prop.turmasIds] : [],
+          turmasIds: atuaisValidas,
           prazo: prop.prazo || '',
           modoCorrecao: prop.modoCorrecao || 'manual',
           modoAvaliacao: Boolean(prop.modoAvaliacao),
@@ -2973,6 +3216,71 @@
         this.modalLancamento.visivel = false;
         await this.salvarEstadoNaNuvem();
         this.exibirToast('Lançamento encerrado.', 'info');
+      },
+
+      abrirCorrecaoEntrega(ent) {
+        this.entregaEmCorrecao = ent;
+        const prop = this.escolaAtiva?.propostas.find(p => p.id === ent.propostaId);
+        const criteriosBase = (ent.criteriosAvaliados && ent.criteriosAvaliados.length > 0)
+          ? ent.criteriosAvaliados
+          : (prop?.rubrica || []).map(c => ({ ...c, notaAtribuida: c.peso }));
+        this.formCorrecao = {
+          criterios: JSON.parse(JSON.stringify(criteriosBase)),
+          comentario: ent.comentarioProfessor || ''
+        };
+      },
+
+      async avaliarComIA() {
+        if (!this.entregaEmCorrecao) return;
+        this.corrigindoIA = true;
+        try {
+          const chave = (this.chaveGeminiGlobal || '').trim();
+          if (!chave) {
+            for (const c of this.formCorrecao.criterios) {
+              c.notaAtribuida = Math.round(Number(c.peso || 0) * 0.8);
+            }
+            this.formCorrecao.comentario = 'Boa estruturação temática e progressão coerente. Revise a pontuação e aprofunde o repertório sociocultural.';
+            this.exibirToast('Sugestão gerada em modo demonstração (configure a chave API no Painel Master).', 'info');
+            return;
+          }
+          const prompt = `Avalie a redação abaixo segundo os critérios: ${JSON.stringify(this.formCorrecao.criterios)}. Retorne APENAS um JSON no formato {"notas":[n1,n2,...],"comentario":"texto curto"}. Redação: ${this.entregaEmCorrecao.texto}`;
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(chave)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const data = await resp.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const match = raw.match(/\{[\s\S]*\}/);
+          if (match) {
+            const parsed = JSON.parse(match[0]);
+            if (Array.isArray(parsed.notas)) {
+              this.formCorrecao.criterios.forEach((c, i) => {
+                if (typeof parsed.notas[i] === 'number') {
+                  c.notaAtribuida = Math.min(Number(c.peso), Math.max(0, parsed.notas[i]));
+                }
+              });
+            }
+            if (parsed.comentario) this.formCorrecao.comentario = parsed.comentario;
+            this.exibirToast('Sugestão de correção gerada pela IA!');
+          }
+        } catch (err) {
+          this.exibirToast('Não foi possível consultar a IA agora.', 'erro');
+        } finally {
+          this.corrigindoIA = false;
+        }
+      },
+
+      async salvarCorrecaoEntrega() {
+        if (!this.entregaEmCorrecao) return;
+        this.entregaEmCorrecao.status = 'corrigida';
+        this.entregaEmCorrecao.criteriosAvaliados = JSON.parse(JSON.stringify(this.formCorrecao.criterios));
+        this.entregaEmCorrecao.notaFinal = this.notaFinalCalculadaCorrecao;
+        this.entregaEmCorrecao.comentarioProfessor = this.formCorrecao.comentario;
+        this.entregaEmCorrecao.corrigidaEm = new Date().toISOString();
+        this.entregaEmCorrecao = null;
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Nota e devolutiva salvas na nuvem!');
       },
 
       abrirFichaAluno(aluno, turma) {
@@ -3160,13 +3468,11 @@
           return;
         }
         if (this.escolaAtiva && this.usuarioLogado) {
-          for (const t of this.escolaAtiva.turmas) {
-            const al = t.alunos.find(a => a.id === this.usuarioLogado.id);
-            if (al) {
-              al.senha = novaSenha;
-              al.primeiroAcessoPendente = false;
-              break;
-            }
+          this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
+          const al = this.escolaAtiva.estudantes.find(a => a.id === this.usuarioLogado.id);
+          if (al) {
+            al.senha = novaSenha;
+            al.primeiroAcessoPendente = false;
           }
           await this.salvarEstadoNaNuvem();
         }
@@ -3178,8 +3484,9 @@
       // UTILITÁRIOS DE FORMATAÇÃO
       // =====================================================================
       contarAlunosEscola(esc) {
-        if (!esc || !Array.isArray(esc.turmas)) return 0;
-        return esc.turmas.reduce((acc, t) => acc + (Array.isArray(t.alunos) ? t.alunos.length : 0), 0);
+        if (!esc) return 0;
+        this.garantirEstruturaEstudantesEscola(esc);
+        return (esc.estudantes || []).length;
       },
 
       usuarioJaExisteGlobalmente(usuario, ignorarId = null) {
@@ -3249,6 +3556,7 @@
           logoUrl: this.formNovaEscola.logoUrl || '',
           ativa: true,
           anosArquivados: [],
+          estudantes: [],
           equipe: [
             {
               id: 'eq_' + Date.now(),
@@ -3335,6 +3643,7 @@
       },
 
       entrarSuporteEscola(esc) {
+        this.garantirEstruturaEstudantesEscola(esc);
         this.escolaAtivaId = esc.id;
         this.perfilAtivo = 'gestor';
         this.modoSuporteMaster = true;
@@ -3391,7 +3700,10 @@
         reader.onload = async (e) => {
           try {
             const parsed = JSON.parse(e.target.result);
-            if (Array.isArray(parsed.escolas)) this.escolas = parsed.escolas;
+            if (Array.isArray(parsed.escolas)) {
+              for (const esc of parsed.escolas) this.garantirEstruturaEstudantesEscola(esc);
+              this.escolas = parsed.escolas;
+            }
             if (Array.isArray(parsed.adminsMaster) && parsed.adminsMaster.length > 0) this.adminsMaster = parsed.adminsMaster;
             await this.salvarEstadoNaNuvem();
             this.exibirToast('Backup restaurado na nuvem com sucesso!');
@@ -3413,10 +3725,10 @@
         XLSX.writeFile(wb, 'modelo-importacao-alunos.xlsx');
       },
 
-      async resetarSenhaAluno(turma, aluno) {
-        const turmaViva = this.escolaAtiva?.turmas.find(t => t.id === turma.id);
-        const alVivo = turmaViva?.alunos.find(a => a.id === aluno.id);
-        if (!alVivo) return;
+      async resetarSenhaAluno(aluno) {
+        if (!this.escolaAtiva || !aluno) return;
+        this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
+        const alVivo = this.escolaAtiva.estudantes.find(a => a.id === aluno.id) || aluno;
         alVivo.senha = '123';
         alVivo.primeiroAcessoPendente = true;
         await this.salvarEstadoNaNuvem();
@@ -3430,14 +3742,12 @@
         let usuarioAtual = this.usuarioLogado.usuario || this.usuarioLogado.email || '';
 
         if (this.perfilAtivo === 'estudante' && this.escolaAtiva) {
-          for (const t of this.escolaAtiva.turmas) {
-            const al = t.alunos.find(a => a.id === this.usuarioLogado.id);
-            if (al) {
-              dataNascimento = al.dataNascimento || '';
-              emailAtual = al.email || '';
-              usuarioAtual = al.usuario || '';
-              break;
-            }
+          this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
+          const al = this.escolaAtiva.estudantes.find(a => a.id === this.usuarioLogado.id);
+          if (al) {
+            dataNascimento = al.dataNascimento || '';
+            emailAtual = al.email || '';
+            usuarioAtual = al.usuario || '';
           }
         } else if (this.escolaAtiva) {
           const m = this.escolaAtiva.equipe.find(eq =>
@@ -3475,16 +3785,15 @@
           const adm = this.adminsMaster.find(a => (a.email || '').toLowerCase() === (this.usuarioLogado.email || '').toLowerCase());
           if (adm) adm.nome = nome;
         } else if (this.perfilAtivo === 'estudante' && this.escolaAtiva) {
-          for (const t of this.escolaAtiva.turmas) {
-            const al = t.alunos.find(a => a.id === this.usuarioLogado.id);
-            if (al) {
-              al.nome = nome;
-              al.email = email;
-              al.dataNascimento = dataNascimento;
-              if (novaSenha) {
-                al.senha = novaSenha;
-                al.primeiroAcessoPendente = false;
-              }
+          this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
+          const al = this.escolaAtiva.estudantes.find(a => a.id === this.usuarioLogado.id);
+          if (al) {
+            al.nome = nome;
+            al.email = email;
+            al.dataNascimento = dataNascimento;
+            if (novaSenha) {
+              al.senha = novaSenha;
+              al.primeiroAcessoPendente = false;
             }
           }
         } else if (this.escolaAtiva) {
