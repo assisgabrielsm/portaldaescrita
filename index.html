@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v2.6.1</title>
+  <title>Portal de Redação — Plataforma Online v2.6.2</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -2856,7 +2856,6 @@
       },
       estudantesFiltradosEscola() {
         if (!this.escolaAtiva) return [];
-        this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
         const busca = this.buscaBancoEstudantes.toLowerCase();
         return [...(this.escolaAtiva.estudantes || [])]
           .filter(a => !busca || a.nome.toLowerCase().includes(busca) || (a.usuario || '').toLowerCase().includes(busca) || (a.matricula || '').toLowerCase().includes(busca))
@@ -5569,13 +5568,16 @@
 
       obterAlunosDaTurma(turmaId) {
         if (!this.escolaAtiva) return [];
-        this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
-        const turma = this.escolaAtiva.turmas.find(t => t.id === turmaId);
+        const turma = (this.escolaAtiva.turmas || []).find(t => t.id === turmaId);
         if (!turma) return [];
         const idsSet = new Set(turma.alunoIds || []);
-        return (this.escolaAtiva.estudantes || [])
+        const lista = (this.escolaAtiva.estudantes || [])
           .filter(e => idsSet.has(e.id))
           .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+        if (lista.length > 0) return lista;
+        return Array.isArray(turma.alunos)
+          ? [...turma.alunos].sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'))
+          : [];
       },
 
       descreverTurmaAtualAluno(aluno) {
@@ -5589,8 +5591,8 @@
 
       contarAlunosEscola(esc) {
         if (!esc) return 0;
-        this.garantirEstruturaEstudantesEscola(esc);
-        return (esc.estudantes || []).length;
+        if (Array.isArray(esc.estudantes) && esc.estudantes.length > 0) return esc.estudantes.length;
+        return (esc.turmas || []).reduce((acc, t) => acc + (Array.isArray(t.alunoIds) ? t.alunoIds.length : (Array.isArray(t.alunos) ? t.alunos.length : 0)), 0);
       },
 
       usuarioJaExisteGlobalmente(usuario, ignorarId = null) {
