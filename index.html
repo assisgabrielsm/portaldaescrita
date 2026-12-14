@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v1.5</title>
+  <title>Portal de Redação — Plataforma Online v1.6</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v1.5' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v1.6' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -362,6 +362,22 @@
             </label>
           </div>
         </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">✨ Chave Global da API Google Gemini (IA)</h2>
+            <p class="text-xs text-slate-500 mt-1">Configure uma única chave API que será utilizada automaticamente por todos os professores da plataforma nas correções assistidas por IA.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input v-model.trim="chaveGeminiGlobal" type="password" placeholder="Cole sua chave AIzaSy..." class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-xs font-mono" />
+            <button type="button" @click="salvarChaveGeminiGlobal" class="px-5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm">
+              Salvar Chave na Nuvem
+            </button>
+          </div>
+          <div class="text-[11px] font-semibold" :class="chaveGeminiGlobal ? 'text-emerald-700' : 'text-amber-700'">
+            {{ chaveGeminiGlobal ? '✅ Chave global configurada e ativa para todas as escolas.' : '⚠️ Nenhuma chave configurada (correção por IA operará em modo demonstração).' }}
+          </div>
+        </div>
       </div>
     </main>
   </div>
@@ -403,10 +419,6 @@
             <span class="w-1.5 h-1.5 rounded-full" :class="salvandoNaNuvem ? 'bg-amber-500 animate-ping' : (nuvemConectada ? 'bg-emerald-500' : 'bg-slate-400')"></span>
             <span>{{ salvandoNaNuvem ? 'Salvando na nuvem...' : (nuvemConectada ? 'Sincronizado' : 'Conectando...') }}</span>
           </span>
-          <button v-if="perfilAtivo === 'professor' || perfilAtivo === 'coordenador'" @click="modalChaveGemini = true"
-            class="px-3 py-1.5 rounded-xl border border-purple-200 bg-purple-50 text-purple-800 hover:bg-purple-100 text-xs font-semibold">
-            ✨ API Gemini
-          </button>
           <button v-if="usuarioLogado?.vinculos?.length > 1" @click="telaAtual = 'seletor'"
             class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
             Trocar Perfil
@@ -1755,7 +1767,7 @@
         filtroTurmaPendencia: 'todas',
         buscaAlunoPendencia: '',
         modalFichaAluno: { visivel: false, aluno: null, turma: null },
-        modalChaveGemini: false,
+        chaveGeminiGlobal: '',
         chaveGeminiInput: localStorage.getItem('portal_redacao_gemini_key') || '',
 
         // Estudante
@@ -2001,6 +2013,10 @@
           } else if (Array.isArray(dados.adminsMaster) && dados.adminsMaster.length > 0) {
             this.adminsMaster = dados.adminsMaster;
           }
+
+          if (typeof dados.chaveGeminiGlobal === 'string') {
+            this.chaveGeminiGlobal = dados.chaveGeminiGlobal;
+          }
         } catch (e) {
           console.error('Erro ao interpretar dados da nuvem:', e);
         }
@@ -2023,11 +2039,12 @@
         this.versaoSyncLocal = Math.max(this.versaoSyncLocal + 1, Date.now());
         try {
           const token = await user.getIdToken();
-          const urlRest = `https://firestore.googleapis.com/v1/projects/plataformared2/databases/(default)/documents/artifacts/plataformared2/public/data/estado_geral/principal?updateMask.fieldPaths=escolasJson&updateMask.fieldPaths=adminsMasterJson&updateMask.fieldPaths=versaoSync&updateMask.fieldPaths=atualizadoEm`;
+          const urlRest = `https://firestore.googleapis.com/v1/projects/plataformared2/databases/(default)/documents/artifacts/plataformared2/public/data/estado_geral/principal?updateMask.fieldPaths=escolasJson&updateMask.fieldPaths=adminsMasterJson&updateMask.fieldPaths=chaveGeminiGlobal&updateMask.fieldPaths=versaoSync&updateMask.fieldPaths=atualizadoEm`;
           const bodyRest = {
             fields: {
               escolasJson: { stringValue: JSON.stringify(this.escolas) },
               adminsMasterJson: { stringValue: JSON.stringify(this.adminsMaster) },
+              chaveGeminiGlobal: { stringValue: String(this.chaveGeminiGlobal || '') },
               versaoSync: { integerValue: String(this.versaoSyncLocal) },
               atualizadoEm: { stringValue: new Date().toISOString() }
             }
@@ -2962,10 +2979,9 @@
         this.modalFichaAluno = { visivel: true, aluno, turma };
       },
 
-      salvarChaveGemini() {
-        localStorage.setItem('portal_redacao_gemini_key', this.chaveGeminiInput || '');
-        this.modalChaveGemini = false;
-        this.exibirToast('Chave da API Gemini salva neste navegador!');
+      async salvarChaveGeminiGlobal() {
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Chave global da API Gemini salva na nuvem!');
       },
 
       // =====================================================================
