@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v2.2</title>
+  <title>Portal de Redação — Plataforma Online v2.3</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v2.2' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v2.3' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -1183,7 +1183,10 @@
                 <div>
                   <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200">{{ prop.genero }}</span>
-                    <span v-if="ultimoTreinoEstudante(prop.id)?.status === 'em_correcao'" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 animate-pulse">
+                    <span v-if="rascunhoTreinoEstudante(prop.id)" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                      📝 Rascunho Salvo
+                    </span>
+                    <span v-else-if="ultimoTreinoEstudante(prop.id)?.status === 'em_correcao'" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 animate-pulse">
                       ⏳ Em Correção...
                     </span>
                     <span v-else-if="ultimoTreinoEstudante(prop.id)?.status === 'erro'" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">
@@ -1210,8 +1213,8 @@
                     <button v-if="ultimoTreinoEstudante(prop.id) && ultimoTreinoEstudante(prop.id).status !== 'em_correcao' && ultimoTreinoEstudante(prop.id).status !== 'erro'" @click="abrirTreinoLivre(prop, true)" class="px-3.5 py-2 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                       Ver Última Correção
                     </button>
-                    <button @click="abrirTreinoLivre(prop, false)" :disabled="!temChaveGeminiConfigurada" class="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm">
-                      {{ ultimoTreinoEstudante(prop.id) ? 'Treinar Novamente →' : 'Iniciar Treino →' }}
+                    <button @click="abrirTreinoLivre(prop, false)" :disabled="!temChaveGeminiConfigurada && !rascunhoTreinoEstudante(prop.id)" class="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm">
+                      {{ rascunhoTreinoEstudante(prop.id) ? 'Continuar Treino →' : (ultimoTreinoEstudante(prop.id) ? 'Treinar Novamente →' : 'Iniciar Treino →') }}
                     </button>
                   </div>
                 </div>
@@ -1338,21 +1341,28 @@
               </div>
 
               <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="text-xs font-bold uppercase text-slate-500">Texto da Redação (Digitação direta obrigatória)</label>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-2.5">
+                    <label class="text-xs font-bold uppercase text-slate-500">Texto da Redação (Digitação direta obrigatória)</label>
+                    <button v-if="!resultadoTreinoAtual" type="button" @click="inserirParagrafo('treino')" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-bold text-slate-700 transition">
+                      ↳ Inserir Parágrafo
+                    </button>
+                  </div>
                   <span class="text-xs font-semibold"
                     :class="contarPalavras(formTreinoEstudante.texto) < propostaTreinoAtiva.minPalavras ? 'text-amber-600' : 'text-emerald-700'">
                     {{ contarPalavras(formTreinoEstudante.texto) }} / {{ propostaTreinoAtiva.maxPalavras }} palavras
                   </span>
                 </div>
                 <textarea
+                  ref="textareaTreinoRef"
                   v-model="formTreinoEstudante.texto"
                   :disabled="Boolean(resultadoTreinoAtual)"
+                  @keydown.tab.prevent="inserirParagrafo('treino')"
                   @paste.prevent="avisarBloqueioColar"
                   @drop.prevent="avisarBloqueioColar"
                   @contextmenu.prevent
                   rows="15"
-                  placeholder="Escreva sua redação de treino aqui..."
+                  placeholder="Clique em '↳ Inserir Parágrafo' ou pressione Tab para recuar e comece a escrever sua redação..."
                   class="w-full p-5 rounded-2xl bg-slate-50 border border-slate-300 text-sm leading-relaxed font-serif focus:bg-white focus:border-purple-600 outline-none disabled:opacity-80"
                 ></textarea>
               </div>
@@ -1361,9 +1371,14 @@
                 <button v-if="resultadoTreinoAtual" @click="abrirTreinoLivre(propostaTreinoAtiva, false)" class="px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                   🔄 Reescrever / Novo Treino neste Tema
                 </button>
-                <button v-else @click="enviarTreinoLivreParaIA" :disabled="corrigindoTreinoIA || !temChaveGeminiConfigurada" class="px-6 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md disabled:opacity-60">
-                  {{ !temChaveGeminiConfigurada ? '🔒 Correção IA não configurada' : (corrigindoTreinoIA ? '✨ Corrigindo redação com IA...' : '✨ Finalizar e Corrigir com IA') }}
-                </button>
+                <template v-else>
+                  <button type="button" @click="salvarRascunhoTreinoLivre" class="px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
+                    💾 Salvar Rascunho
+                  </button>
+                  <button @click="enviarTreinoLivreParaIA" :disabled="corrigindoTreinoIA || !temChaveGeminiConfigurada" class="px-6 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md disabled:opacity-60">
+                    {{ !temChaveGeminiConfigurada ? '🔒 Correção IA não configurada' : (corrigindoTreinoIA ? '✨ Corrigindo redação com IA...' : '✨ Finalizar e Corrigir com IA') }}
+                  </button>
+                </template>
               </div>
             </div>
           </div>
@@ -1489,21 +1504,28 @@
               </div>
 
               <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="text-xs font-bold uppercase text-slate-500">Texto da Redação (Digitação direta obrigatória)</label>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-2.5">
+                    <label class="text-xs font-bold uppercase text-slate-500">Texto da Redação (Digitação direta obrigatória)</label>
+                    <button v-if="!somenteLeituraEstudante" type="button" @click="inserirParagrafo('oficial')" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-bold text-slate-700 transition">
+                      ↳ Inserir Parágrafo
+                    </button>
+                  </div>
                   <span class="text-xs font-semibold"
                     :class="contarPalavras(formRedacaoEstudante.texto) < propostaAtivaEstudante.minPalavras ? 'text-amber-600' : 'text-emerald-700'">
                     {{ contarPalavras(formRedacaoEstudante.texto) }} / {{ propostaAtivaEstudante.maxPalavras }} palavras
                   </span>
                 </div>
                 <textarea
+                  ref="textareaOficialRef"
                   v-model="formRedacaoEstudante.texto"
                   :disabled="somenteLeituraEstudante"
+                  @keydown.tab.prevent="inserirParagrafo('oficial')"
                   @paste.prevent="avisarBloqueioColar"
                   @drop.prevent="avisarBloqueioColar"
                   @contextmenu.prevent
                   rows="15"
-                  placeholder="Escreva sua redação aqui..."
+                  placeholder="Clique em '↳ Inserir Parágrafo' ou pressione Tab para recuar e comece a escrever sua redação..."
                   class="w-full p-5 rounded-2xl bg-slate-50 border border-slate-300 text-sm leading-relaxed font-serif focus:bg-white focus:border-blue-600 outline-none disabled:opacity-80"
                 ></textarea>
               </div>
@@ -2764,7 +2786,7 @@
       meusTreinosLivres() {
         if (!this.escolaAtiva || !this.usuarioLogado) return [];
         return (this.escolaAtiva.treinosLivres || [])
-          .filter(t => t.alunoId === this.usuarioLogado.id)
+          .filter(t => t.alunoId === this.usuarioLogado.id && t.status !== 'rascunho')
           .sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
       },
       entregaAtualEstudante() {
@@ -4569,6 +4591,13 @@
         return this.meusTreinosLivres.find(t => t.propostaId === propostaGlobalId) || null;
       },
 
+      rascunhoTreinoEstudante(propostaGlobalId) {
+        if (!this.escolaAtiva || !this.usuarioLogado) return null;
+        return (this.escolaAtiva.treinosLivres || []).find(
+          t => t.alunoId === this.usuarioLogado.id && t.propostaId === propostaGlobalId && t.status === 'rascunho'
+        ) || null;
+      },
+
       abrirTreinoLivre(prop, carregarUltimoResultado = false) {
         this.propostaTreinoAtiva = prop;
         if (carregarUltimoResultado) {
@@ -4579,8 +4608,63 @@
             return;
           }
         }
+        const rascunho = this.rascunhoTreinoEstudante(prop.id);
+        if (rascunho) {
+          this.formTreinoEstudante = { titulo: rascunho.tituloRedacao || '', texto: rascunho.texto || '' };
+          this.resultadoTreinoAtual = null;
+          return;
+        }
         this.formTreinoEstudante = { titulo: '', texto: '' };
         this.resultadoTreinoAtual = null;
+      },
+
+      async salvarRascunhoTreinoLivre() {
+        if (!this.escolaAtiva || !this.propostaTreinoAtiva || !this.usuarioLogado) return;
+        if (!Array.isArray(this.escolaAtiva.treinosLivres)) {
+          this.escolaAtiva.treinosLivres = [];
+        }
+        let rasc = this.rascunhoTreinoEstudante(this.propostaTreinoAtiva.id);
+        if (!rasc) {
+          rasc = {
+            id: 'treino_rasc_' + Date.now(),
+            propostaId: this.propostaTreinoAtiva.id,
+            propostaTitulo: this.propostaTreinoAtiva.titulo,
+            genero: this.propostaTreinoAtiva.genero,
+            alunoId: this.usuarioLogado.id,
+            alunoNome: this.usuarioLogado.nome,
+            tituloRedacao: this.formTreinoEstudante.titulo,
+            texto: this.formTreinoEstudante.texto,
+            status: 'rascunho',
+            criadoEm: new Date().toISOString()
+          };
+          this.escolaAtiva.treinosLivres.unshift(rasc);
+        } else {
+          rasc.tituloRedacao = this.formTreinoEstudante.titulo;
+          rasc.texto = this.formTreinoEstudante.texto;
+          rasc.criadoEm = new Date().toISOString();
+        }
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Rascunho do treino livre salvo na nuvem!');
+      },
+
+      inserirParagrafo(destino) {
+        const el = destino === 'treino' ? this.$refs.textareaTreinoRef : this.$refs.textareaOficialRef;
+        const modelo = destino === 'treino' ? this.formTreinoEstudante : this.formRedacaoEstudante;
+        if (!el || !modelo) return;
+        const recuo = '\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0';
+        const textoAtual = modelo.texto || '';
+        const inicio = typeof el.selectionStart === 'number' ? el.selectionStart : textoAtual.length;
+        const fim = typeof el.selectionEnd === 'number' ? el.selectionEnd : textoAtual.length;
+        const antes = textoAtual.slice(0, inicio);
+        const depois = textoAtual.slice(fim);
+        const precisaQuebra = antes.length > 0 && !antes.endsWith('\n');
+        const insercao = (precisaQuebra ? '\n' : '') + recuo;
+        modelo.texto = antes + insercao + depois;
+        this.$nextTick(() => {
+          el.focus();
+          const novaPos = antes.length + insercao.length;
+          el.setSelectionRange(novaPos, novaPos);
+        });
       },
 
       visualizarTreinoHistorico(treinoObj) {
@@ -4636,6 +4720,10 @@
         if (!Array.isArray(this.escolaAtiva.treinosLivres)) {
           this.escolaAtiva.treinosLivres = [];
         }
+        // Remove eventual rascunho salvo deste mesmo tema ao enviar para correção definitiva
+        this.escolaAtiva.treinosLivres = this.escolaAtiva.treinosLivres.filter(
+          t => !(t.alunoId === this.usuarioLogado.id && t.propostaId === propAtual.id && t.status === 'rascunho')
+        );
         this.escolaAtiva.treinosLivres.unshift(registroTreino);
 
         // Volta imediatamente para a tela principal da aba Treino Livre (IA)
