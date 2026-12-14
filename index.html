@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v1.5.1</title>
+  <title>Portal de Redação — Plataforma Online v1.5</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v1.5.1' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v1.5' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -1348,32 +1348,6 @@
     </div>
   </div>
 
-  <!-- MODAL: NOVA TURMA -->
-  <div v-if="modalTurma" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
-      <h3 class="text-lg font-extrabold text-slate-900">Nova Turma</h3>
-      <form @submit.prevent="salvarTurma" class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Turma</label>
-          <input v-model.trim="formTurma.nome" type="text" required placeholder="Ex.: 3ª Série A" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Turno</label>
-          <select v-model="formTurma.turno" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm">
-            <option>Manhã</option>
-            <option>Tarde</option>
-            <option>Noite</option>
-            <option>Integral</option>
-          </select>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" @click="modalTurma = false" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Criar Turma</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- MODAL: ADICIONAR / EDITAR ALUNO -->
   <div v-if="modalAluno" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
@@ -2490,16 +2464,19 @@
       },
 
       confirmarRemoverTurma(turma) {
-        if (turma.alunos && turma.alunos.length > 0) {
-          this.exibirToast(`Não é possível excluir "${turma.nome}" enquanto houver ${turma.alunos.length} estudante(s) matriculado(s). Remova os alunos primeiro.`, 'erro');
+        if (!turma) return;
+        const turmaViva = this.escolaAtiva?.turmas.find(t => t.id === turma.id) || turma;
+        if (turmaViva.alunos && turmaViva.alunos.length > 0) {
+          this.exibirToast(`Não é possível excluir "${turmaViva.nome}" enquanto houver ${turmaViva.alunos.length} estudante(s) matriculado(s). Remova os alunos primeiro.`, 'erro');
           return;
         }
         this.abrirConfirmacao(
           'Excluir Turma',
-          `Deseja excluir a turma vazia "${turma.nome}"?`,
-          () => {
-            this.escolaAtiva.turmas = this.escolaAtiva.turmas.filter(t => t.id !== turma.id);
-            this.salvarEstadoNaNuvem();
+          `Deseja excluir a turma vazia "${turmaViva.nome}"?`,
+          async () => {
+            if (!this.escolaAtiva) return;
+            this.escolaAtiva.turmas = this.escolaAtiva.turmas.filter(t => t.id !== turmaViva.id);
+            await this.salvarEstadoNaNuvem();
             this.exibirToast('Turma excluída.', 'info');
           }
         );
@@ -2573,359 +2550,16 @@
       },
 
       confirmarRemoverAluno(turma, aluno) {
+        if (!turma || !aluno) return;
         this.abrirConfirmacao(
           'Remover Estudante',
           `Deseja remover ${aluno.nome} da turma ${turma.nome}?`,
-          () => {
+          async () => {
             const turmaViva = this.escolaAtiva?.turmas.find(t => t.id === turma.id);
             if (turmaViva) {
               turmaViva.alunos = turmaViva.alunos.filter(a => a.id !== aluno.id);
-              this.salvarEstadoNaNuvem();
-            }
-            this.exibirToast('Estudante removido.', 'info');
-          }
-        );
-      },
-
-      // =====================================================================
-      // ENGRENAGEM: CONFIGURAÇÕES DA MINHA CONTA (TODOS OS PERFIS)
-      // =====================================================================
-      abrirModalMinhaConta() {
-        if (!this.usuarioLogado) return;
-        if (this.perfilAtivo === 'master') {
-          const adm = this.adminsMaster.find(a => a.email.toLowerCase() === (this.usuarioLogado.email || '').toLowerCase());
-          this.formMinhaConta = {
-            nome: adm?.nome || this.usuarioLogado.nome || '',
-            usuario: 'Administrador Master',
-            email: this.usuarioLogado.email || '',
-            dataNascimento: adm?.dataNascimento || '',
-            novaSenha: '',
-            confirmarSenha: ''
-          };
-        } else if (this.perfilAtivo === 'estudante') {
-          let alunoObj = null;
-          for (const t of (this.escolaAtiva?.turmas || [])) {
-            const enc = t.alunos.find(a => a.id === this.usuarioLogado.id);
-            if (enc) { alunoObj = enc; break; }
-          }
-          this.formMinhaConta = {
-            nome: alunoObj?.nome || this.usuarioLogado.nome || '',
-            usuario: alunoObj?.usuario || this.usuarioLogado.usuario || '',
-            email: alunoObj?.email || '',
-            dataNascimento: alunoObj?.dataNascimento || '',
-            novaSenha: '',
-            confirmarSenha: ''
-          };
-        } else {
-          const membroObj = (this.escolaAtiva?.equipe || []).find(m =>
-            (this.usuarioLogado.email && (m.email || '').toLowerCase() === this.usuarioLogado.email.toLowerCase()) ||
-            (this.usuarioLogado.usuario && (m.usuario || '').toLowerCase() === this.usuarioLogado.usuario.toLowerCase())
-          );
-          this.formMinhaConta = {
-            nome: membroObj?.nome || this.usuarioLogado.nome || '',
-            usuario: membroObj?.usuario || this.usuarioLogado.usuario || '',
-            email: membroObj?.email || this.usuarioLogado.email || '',
-            dataNascimento: membroObj?.dataNascimento || '',
-            novaSenha: '',
-            confirmarSenha: ''
-          };
-        }
-        this.modalMinhaConta = true;
-      },
-
-      salvarMinhaConta() {
-        if (this.formMinhaConta.novaSenha && this.formMinhaConta.novaSenha !== this.formMinhaConta.confirmarSenha) {
-          this.exibirToast('As senhas digitadas não conferem.', 'erro');
-          return;
-        }
-        if (this.perfilAtivo === 'master') {
-          const adm = this.adminsMaster.find(a => a.email.toLowerCase() === (this.usuarioLogado.email || '').toLowerCase());
-          if (adm) {
-            adm.nome = this.formMinhaConta.nome;
-            adm.dataNascimento = this.formMinhaConta.dataNascimento;
-          }
-          this.usuarioLogado.nome = this.formMinhaConta.nome;
-        } else if (this.perfilAtivo === 'estudante') {
-          for (const t of (this.escolaAtiva?.turmas || [])) {
-            const al = t.alunos.find(a => a.id === this.usuarioLogado.id);
-            if (al) {
-              al.nome = this.formMinhaConta.nome;
-              al.email = this.formMinhaConta.email;
-              al.dataNascimento = this.formMinhaConta.dataNascimento;
-              if (this.formMinhaConta.novaSenha) {
-                al.senha = this.formMinhaConta.novaSenha;
-                al.primeiroAcessoPendente = false;
-              }
-            }
-          }
-          this.usuarioLogado.nome = this.formMinhaConta.nome;
-        } else {
-          const membroObj = (this.escolaAtiva?.equipe || []).find(m =>
-            (this.usuarioLogado.email && (m.email || '').toLowerCase() === this.usuarioLogado.email.toLowerCase()) ||
-            (this.usuarioLogado.usuario && (m.usuario || '').toLowerCase() === this.usuarioLogado.usuario.toLowerCase())
-          );
-          if (membroObj) {
-            membroObj.nome = this.formMinhaConta.nome;
-            membroObj.email = this.formMinhaConta.email;
-            membroObj.dataNascimento = this.formMinhaConta.dataNascimento;
-            if (this.formMinhaConta.novaSenha) {
-              membroObj.senha = this.formMinhaConta.novaSenha;
-            }
-          }
-          this.usuarioLogado.nome = this.formMinhaConta.nome;
-          this.usuarioLogado.email = this.formMinhaConta.email;
-        }
-        this.modalMinhaConta = false;
-        this.salvarEstadoNaNuvem();
-        this.exibirToast('Configurações da sua conta atualizadas!');
-      },
-
-      usuarioJaExisteGlobalmente(usuarioCandidato, ignorarId = null) {
-        const alvo = (usuarioCandidato || '').trim().toLowerCase();
-        if (!alvo) return false;
-        for (const esc of this.escolas) {
-          for (const m of (esc.equipe || [])) {
-            if (ignorarId && m.id === ignorarId) continue;
-            if ((m.usuario || '').toLowerCase() === alvo) return true;
-          }
-          for (const t of (esc.turmas || [])) {
-            for (const a of (t.alunos || [])) {
-              if (ignorarId && a.id === ignorarId) continue;
-              if ((a.usuario || '').toLowerCase() === alvo) return true;
-            }
-          }
-        }
-        return false;
-      },
-
-      gerarUsuarioEquipeUnico(nomeCompleto, ignorarId = null) {
-        const base = this.normalizarBaseUsuario(nomeCompleto);
-        if (!this.usuarioJaExisteGlobalmente(base, ignorarId)) return base;
-        let cont = 2;
-        while (this.usuarioJaExisteGlobalmente(`${base}${cont}`, ignorarId)) cont++;
-        return `${base}${cont}`;
-      },
-
-      gerarUsuarioAlunoUnico(nomeCompleto, ignorarId = null) {
-        const base = this.normalizarBaseUsuario(nomeCompleto);
-        if (!this.usuarioJaExisteGlobalmente(base, ignorarId)) return base;
-        let cont = 2;
-        while (this.usuarioJaExisteGlobalmente(`${base}${cont}`, ignorarId)) cont++;
-        return `${base}${cont}`;
-      },
-
-      // =====================================================================
-      // UPLOAD E COMPRESSÃO DE LOGOTIPO
-      // =====================================================================
-      processarUploadLogo(event, objetoAlvo) {
-        const file = event.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const maxDim = 128;
-            let w = img.width;
-            let h = img.height;
-            if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
-            else if (h >= w && h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            objetoAlvo.logoUrl = canvas.toDataURL('image/jpeg', 0.8);
-            if (objetoAlvo === this.escolaAtiva) {
-              this.salvarEstadoNaNuvem();
-            }
-            this.exibirToast('Logotipo carregado e otimizado!');
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      },
-
-      // =====================================================================
-      // PAINEL ADMIN MASTER
-      // =====================================================================
-      contarAlunosEscola(esc) {
-        return (esc.turmas || []).reduce((soma, t) => soma + (t.alunos || []).length, 0);
-      },
-
-      async criarNovaEscola() {
-        const { nome, cidade, corPrimaria, logoUrl, gestorNome, gestorEmail, gestorSenha } = this.formNovaEscola;
-        if (!nome || !gestorNome || !gestorEmail) return;
-        const novaEscola = {
-          id: 'esc_' + Date.now(),
-          nome,
-          cidade,
-          corPrimaria: corPrimaria || '#1e40af',
-          logoUrl: logoUrl || '',
-          ativa: true,
-          equipe: [
-            {
-              id: 'eq_' + Date.now(),
-              nome: gestorNome,
-              usuario: this.gerarUsuarioEquipeUnico(gestorNome),
-              email: gestorEmail.toLowerCase(),
-              senha: gestorSenha || '123',
-              perfis: ['gestor']
-            }
-          ],
-          turmas: [],
-          propostas: [],
-          entregas: []
-        };
-        this.escolas.push(novaEscola);
-        this.modalNovaEscola = false;
-        this.formNovaEscola = { nome: '', cidade: '', corPrimaria: '#1e40af', logoUrl: '', gestorNome: '', gestorEmail: '', gestorSenha: '123' };
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast('Escola cadastrada com sucesso!');
-      },
-
-      async alternarStatusEscola(esc) {
-        esc.ativa = !esc.ativa;
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast(esc.ativa ? 'Escola reativada.' : 'Acesso da escola suspenso.');
-      },
-
-      confirmarExclusaoEscola(esc) {
-        if ((esc.turmas || []).length > 0) {
-          this.exibirToast('Não é possível excluir uma escola que ainda possui turmas cadastradas.', 'erro');
-          return;
-        }
-        this.abrirConfirmacao(
-          'Excluir Escola',
-          `Deseja realmente excluir permanentemente a instituição "${esc.nome}"?`,
-          async () => {
-            this.escolas = this.escolas.filter(e => e.id !== esc.id);
-            await this.salvarEstadoNaNuvem();
-            this.exibirToast('Escola excluída.');
-          }
-        );
-      },
-
-      abrirModalGestoresMaster(esc) {
-        this.modalGestoresEscola = { visivel: true, escola: esc };
-        this.formNovoGestorMaster = { nome: '', email: '', senha: '123' };
-      },
-
-      async adicionarGestorPeloMaster() {
-        const esc = this.modalGestoresEscola.escola;
-        if (!esc) return;
-        esc.equipe.push({
-          id: 'eq_' + Date.now(),
-          nome: this.formNovoGestorMaster.nome,
-          usuario: this.gerarUsuarioEquipeUnico(this.formNovoGestorMaster.nome),
-          email: this.formNovoGestorMaster.email.toLowerCase(),
-          senha: this.formNovoGestorMaster.senha || '123',
-          perfis: ['gestor']
-        });
-        this.formNovoGestorMaster = { nome: '', email: '', senha: '123' };
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast('Gestor adicionado à escola!');
-      },
-
-      async removerGestorPeloMaster(g) {
-        const esc = this.modalGestoresEscola.escola;
-        if (!esc) return;
-        esc.equipe = esc.equipe.filter(m => m.id !== g.id);
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast('Gestor removido.');
-      },
-
-      entrarSuporteEscola(esc) {
-        this.escolaAtivaId = esc.id;
-        this.perfilAtivo = 'gestor';
-        this.modoSuporteMaster = true;
-        this.abaEscola = 'dashboard';
-        this.telaAtual = 'escola';
-      },
-
-      voltarAoMaster() {
-        this.escolaAtivaId = null;
-        this.perfilAtivo = 'master';
-        this.modoSuporteMaster = false;
-        this.telaAtual = 'master';
-      },
-
-      async adicionarAdminMaster() {
-        const email = this.formNovoMaster.email.toLowerCase();
-        if (this.adminsMaster.some(a => a.email.toLowerCase() === email)) {
-          this.exibirToast('Este e-mail já é Administrador Master.', 'erro');
-          return;
-        }
-        this.adminsMaster.push({ nome: this.formNovoMaster.nome, email, principal: false });
-        this.formNovoMaster = { nome: '', email: '' };
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast('Administrador Master adicionado!');
-      },
-
-      async removerAdminMaster(adm) {
-        if (adm.principal) return;
-        this.adminsMaster = this.adminsMaster.filter(a => a.email !== adm.email);
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast('Administrador removido.');
-      },
-
-      exportarBackupJSON() {
-        const blob = new Blob([JSON.stringify({ adminsMaster: this.adminsMaster, escolas: this.escolas }, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `backup-portal-redacao-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-      },
-
-      importarBackupJSON(event) {
-        const file = event.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = async (e) => {
-          try {
-            const dados = JSON.parse(e.target.result);
-            if (Array.isArray(dados.escolas)) this.escolas = dados.escolas;
-            if (Array.isArray(dados.adminsMaster)) this.adminsMaster = dados.adminsMaster;
-            await this.salvarEstadoNaNuvem();
-            this.exibirToast('Backup restaurado com sucesso!');
-          } catch (err) {
-            this.exibirToast('Arquivo JSON inválido.', 'erro');
-          }
-        };
-        reader.readAsText(file);
-      },
-
-      // =====================================================================
-      // GESTOR ESCOLAR: EQUIPE, TURMAS E ESTUDANTES
-      // =====================================================================
-      baixarModeloPlanilhaAlunos() {
-        const dadosExemplo = [
-          { Nome: 'Ana Clara Souza', Matricula: '2026001', Senha: '123' },
-          { Nome: 'Bruno Henrique Lima', Matricula: '2026002', Senha: '123' }
-        ];
-        const ws = XLSX.utils.json_to_sheet(dadosExemplo);
-        ws['!cols'] = [{ wch: 32 }, { wch: 16 }, { wch: 12 }];
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Estudantes');
-        XLSX.writeFile(wb, 'modelo-importacao-alunos.xlsx');
-        this.exibirToast('Planilha modelo baixada!');
-      },
-
-      resetarSenhaAluno(turma, aluno) {
-        this.abrirConfirmacao(
-          'Resetar Senha do Estudante',
-          `Deseja redefinir a senha de ${aluno.nome} para "123"? No próximo acesso, o estudante deverá cadastrar uma nova senha pessoal.`,
-          async () => {
-            const turmaViva = this.escolaAtiva?.turmas.find(t => t.id === turma.id);
-            const al = turmaViva?.alunos.find(a => a.id === aluno.id);
-            if (al) {
-              al.senha = '123';
-              al.primeiroAcessoPendente = true;
               await this.salvarEstadoNaNuvem();
-              this.exibirToast(`Senha de ${al.nome} redefinida para 123.`);
+              this.exibirToast('Estudante removido.', 'info');
             }
           }
         );
@@ -3033,22 +2667,6 @@
         this.exibirToast('Turma salva com sucesso!');
       },
 
-      confirmarRemoverTurma(turma) {
-        if ((turma.alunos || []).length > 0) {
-          this.exibirToast('Não é possível excluir uma turma com estudantes cadastrados. Remova os alunos primeiro.', 'erro');
-          return;
-        }
-        this.abrirConfirmacao(
-          'Excluir Turma',
-          `Deseja realmente excluir a turma "${turma.nome}"?`,
-          async () => {
-            this.escolaAtiva.turmas = this.escolaAtiva.turmas.filter(t => t.id !== turma.id);
-            await this.salvarEstadoNaNuvem();
-            this.exibirToast('Turma excluída.');
-          }
-        );
-      },
-
       abrirModalNovoAluno(turma) {
         this.turmaAlvoId = turma.id;
         this.alunoEmEdicaoId = null;
@@ -3104,21 +2722,6 @@
         this.modalAluno = false;
         await this.salvarEstadoNaNuvem();
         this.exibirToast(`Estudante salvo! Login: ${usuarioFinal}`);
-      },
-
-      confirmarRemoverAluno(turma, aluno) {
-        this.abrirConfirmacao(
-          'Remover Estudante',
-          `Deseja remover ${aluno.nome} da turma ${turma.nome}?`,
-          async () => {
-            const turmaViva = this.escolaAtiva?.turmas.find(t => t.id === turma.id);
-            if (turmaViva) {
-              turmaViva.alunos = turmaViva.alunos.filter(a => a.id !== aluno.id);
-              await this.salvarEstadoNaNuvem();
-              this.exibirToast('Estudante removido.');
-            }
-          }
-        );
       },
 
       importarPlanilhaAlunos(event, turma) {
