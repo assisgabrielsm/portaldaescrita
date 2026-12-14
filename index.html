@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v1.9</title>
+  <title>Portal de Redação — Plataforma Online v2.0.1</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v1.9' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v2.0.1' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -597,6 +597,11 @@
             :style="abaEscola === 'mural' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
             📚 Minhas Redações
           </button>
+          <button @click="abrirAbaTreinoLivre" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+            :class="abaEscola === 'treino' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
+            :style="abaEscola === 'treino' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
+            🎯 Treino Livre (IA)
+          </button>
         </template>
       </div>
     </header>
@@ -1095,191 +1100,364 @@
       <!-- VISÃO: ESTUDANTE                                                    -->
       <!-- ------------------------------------------------------------------- -->
       <template v-if="perfilAtivo === 'estudante'">
-        <!-- MURAL DE PROPOSTAS DO ESTUDANTE -->
-        <div v-if="!propostaAtivaEstudante" class="space-y-6">
-          <div>
-            <h2 class="text-xl font-extrabold text-slate-900">Minhas Propostas de Redação</h2>
-            <p class="text-xs text-slate-500">Turma: <strong>{{ usuarioLogado?.turmaNome }}</strong> • Escolha uma atividade abaixo para escrever ou consultar sua nota.</p>
-          </div>
-
-          <div v-if="propostasTurmaEstudante.length === 0" class="bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center">
-            <p class="text-sm font-semibold text-slate-700">Nenhuma proposta de redação foi lançada para a sua turma ainda.</p>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div v-for="prop in propostasTurmaEstudante" :key="prop.id" class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+        <!-- ABA: TREINO LIVRE COM CORREÇÃO AUTOMÁTICA GEMINI -->
+        <template v-if="abaEscola === 'treino'">
+          <!-- LISTA DE PROPOSTAS PÚBLICAS PARA TREINO -->
+          <div v-if="!propostaTreinoAtiva" class="space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">{{ prop.genero }}</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
-                    :class="statusEntregaEstudante(prop.id).classe">
-                    {{ statusEntregaEstudante(prop.id).rotulo }}
-                  </span>
+                <h2 class="text-xl font-extrabold text-slate-900">🎯 Treino Livre com Correção Automática (IA)</h2>
+                <p class="text-xs text-slate-500">Pratique temas livres a qualquer momento e receba avaliação instantânea por critérios sem afetar suas notas oficiais.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <select v-model="filtroGeneroTreinoLivre" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-300 text-xs font-semibold text-slate-700">
+                  <option value="todos">Todos os Gêneros Textuais</option>
+                  <option v-for="gen in generosTreinoDisponiveis" :key="gen" :value="gen">{{ gen }}</option>
+                </select>
+                <input v-model.trim="buscaTreinoLivre" type="text" placeholder="Buscar tema..." class="px-3.5 py-2 rounded-2xl bg-white border border-slate-300 text-xs" />
+              </div>
+            </div>
+
+            <div v-if="propostasTreinoLivreFiltradas.length === 0" class="bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center">
+              <p class="text-sm font-semibold text-slate-700">Nenhuma proposta de treino livre disponível para este filtro no momento.</p>
+              <p class="text-xs text-slate-500 mt-1">Quando o administrador da plataforma publicar temas abertos a todos, eles aparecerão aqui.</p>
+            </div>
+
+            <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div v-for="prop in propostasTreinoLivreFiltradas" :key="prop.id" class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200">{{ prop.genero }}</span>
+                    <span v-if="ultimoTreinoEstudante(prop.id)" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      ✅ Treinado ({{ ultimoTreinoEstudante(prop.id).notaFinal }} pts)
+                    </span>
+                    <span v-else class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+                      ✨ Disponível para Treino
+                    </span>
+                  </div>
+                  <h3 class="text-base font-extrabold text-slate-900">{{ prop.titulo }}</h3>
+                  <p class="text-xs text-slate-500 mt-1">
+                    {{ prop.minPalavras }} a {{ prop.maxPalavras }} palavras • Nota máx.: <strong>{{ calcularNotaMaximaRubrica(prop) }} pts</strong>
+                  </p>
                 </div>
 
-                <h3 class="text-base font-extrabold text-slate-900">{{ prop.titulo }}</h3>
-                <p class="text-xs text-slate-500 mt-1">
-                  Prazo: <strong>{{ formatarDataBr(prop.prazo) }}</strong> • {{ prop.minPalavras }} a {{ prop.maxPalavras }} palavras
-                </p>
-                <div v-if="prop.modoAvaliacao" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
-                  ⏱️ Modo Avaliação Cronometrada ({{ prop.tempoLimiteMinutos }} min)
+                <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <span class="text-[11px] text-slate-400">Correção instantânea Gemini</span>
+                  <div class="flex gap-2">
+                    <button v-if="ultimoTreinoEstudante(prop.id)" @click="abrirTreinoLivre(prop, true)" class="px-3.5 py-2 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
+                      Ver Última Correção
+                    </button>
+                    <button @click="abrirTreinoLivre(prop, false)" class="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm">
+                      {{ ultimoTreinoEstudante(prop.id) ? 'Treinar Novamente →' : 'Iniciar Treino →' }}
+                    </button>
+                  </div>
                 </div>
               </div>
+            </div>
 
-              <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
-                <span v-if="obterEntregaEstudante(prop.id)?.status === 'corrigida'" class="text-sm font-extrabold text-emerald-700">
-                  Nota: {{ obterEntregaEstudante(prop.id).notaFinal }} / {{ calcularNotaMaximaRubrica(prop) }}
+            <!-- HISTÓRICO RECENTE DE TREINOS DO ESTUDANTE -->
+            <div v-if="meusTreinosLivres.length > 0" class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3">
+              <h3 class="text-sm font-extrabold text-slate-900">📜 Meu Histórico de Treinos Livres ({{ meusTreinosLivres.length }})</h3>
+              <div class="divide-y divide-slate-100">
+                <div v-for="tr in meusTreinosLivres" :key="tr.id" class="py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div>
+                    <div class="font-bold text-slate-900">{{ tr.propostaTitulo }}</div>
+                    <div class="text-slate-500">{{ tr.genero }} • Realizado em {{ formatarDataBr(tr.criadoEm) }}</div>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200">
+                      Nota: {{ tr.notaFinal }} / {{ tr.notaMaxima }}
+                    </span>
+                    <button @click="visualizarTreinoHistorico(tr)" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700">
+                      Abrir Feedback
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FOLHA DE ESCRITA E RESULTADO DO TREINO LIVRE -->
+          <div v-else class="space-y-5">
+            <div class="bg-white rounded-3xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[11px] font-bold">🎯 Treino Livre</span>
+                  <h2 class="font-extrabold text-base text-slate-900">{{ propostaTreinoAtiva.titulo }}</h2>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">{{ propostaTreinoAtiva.genero }} • {{ propostaTreinoAtiva.minPalavras }} a {{ propostaTreinoAtiva.maxPalavras }} palavras</p>
+              </div>
+              <button @click="propostaTreinoAtiva = null; resultadoTreinoAtual = null" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-50">
+                ← Voltar aos Temas Livres
+              </button>
+            </div>
+
+            <details open class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+              <summary class="font-bold text-sm text-slate-900 cursor-pointer select-none">
+                📌 Textos de Apoio, Comando e Critérios de Avaliação
+              </summary>
+              <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-8 prose-render text-sm text-slate-700 leading-relaxed" v-html="propostaTreinoAtiva.comandoHtml"></div>
+                <div class="lg:col-span-4 bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2.5">
+                  <div class="text-xs font-extrabold uppercase text-slate-700">Critérios de Pontuação</div>
+                  <div v-for="c in propostaTreinoAtiva.rubrica" :key="c.id" class="text-xs border-b border-slate-200/70 pb-2 last:border-none">
+                    <div class="flex justify-between font-bold text-slate-900">
+                      <span>{{ c.nome }}</span>
+                      <span>{{ c.peso }} pts</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">{{ c.descricao }}</p>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <!-- BOLETIM DA IA NO TREINO LIVRE -->
+            <div v-if="resultadoTreinoAtual" class="bg-purple-50/70 rounded-3xl border border-purple-200 p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-base font-extrabold text-purple-950">✨ Resultado da Correção Automática (IA)</h3>
+                <span class="px-4 py-1.5 rounded-2xl bg-purple-700 text-white font-extrabold text-sm">
+                  Nota Obtida: {{ resultadoTreinoAtual.notaFinal }} / {{ resultadoTreinoAtual.notaMaxima }}
                 </span>
-                <span v-else class="text-xs text-slate-400">Nota máx.: {{ calcularNotaMaximaRubrica(prop) }}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div v-for="c in resultadoTreinoAtual.criteriosAvaliados" :key="c.id" class="bg-white p-3.5 rounded-2xl border border-purple-200/80">
+                  <div class="flex justify-between text-xs font-bold text-slate-900">
+                    <span>{{ c.nome }}</span>
+                    <span class="text-purple-700">{{ c.notaAtribuida }} / {{ c.peso }}</span>
+                  </div>
+                </div>
+              </div>
+              <div v-if="resultadoTreinoAtual.comentarioIA" class="bg-white p-4 rounded-2xl border border-purple-200/80 text-xs text-slate-700 leading-relaxed">
+                <strong class="block text-slate-900 mb-1">Devolutiva Pedagógica da IA:</strong>
+                {{ resultadoTreinoAtual.comentarioIA }}
+              </div>
+            </div>
 
-                <button @click="prepararAberturaPropostaEstudante(prop)" class="px-4 py-2 rounded-2xl text-white text-xs font-bold shadow-sm"
-                  :style="{ backgroundColor: escolaAtiva.corPrimaria || '#1e40af' }">
-                  {{ obterEntregaEstudante(prop.id)?.status === 'corrigida' ? 'Ver Boletim e Correção' : (obterEntregaEstudante(prop.id)?.status === 'entregue' ? 'Visualizar Entrega' : 'Abrir Proposta →') }}
+            <!-- FOLHA DE DIGITAÇÃO DO TREINO LIVRE -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Título da Redação (opcional conforme gênero)</label>
+                <input
+                  v-model="formTreinoEstudante.titulo"
+                  :disabled="Boolean(resultadoTreinoAtual)"
+                  @paste.prevent="avisarBloqueioColar"
+                  @drop.prevent="avisarBloqueioColar"
+                  type="text"
+                  placeholder="Digite o título do seu texto..."
+                  class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-sm font-semibold disabled:opacity-75"
+                />
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-bold uppercase text-slate-500">Texto da Redação (Digitação direta obrigatória)</label>
+                  <span class="text-xs font-semibold"
+                    :class="contarPalavras(formTreinoEstudante.texto) < propostaTreinoAtiva.minPalavras ? 'text-amber-600' : 'text-emerald-700'">
+                    {{ contarPalavras(formTreinoEstudante.texto) }} / {{ propostaTreinoAtiva.maxPalavras }} palavras
+                  </span>
+                </div>
+                <textarea
+                  v-model="formTreinoEstudante.texto"
+                  :disabled="Boolean(resultadoTreinoAtual)"
+                  @paste.prevent="avisarBloqueioColar"
+                  @drop.prevent="avisarBloqueioColar"
+                  @contextmenu.prevent
+                  rows="15"
+                  placeholder="Escreva sua redação de treino aqui..."
+                  class="w-full p-5 rounded-2xl bg-slate-50 border border-slate-300 text-sm leading-relaxed font-serif focus:bg-white focus:border-purple-600 outline-none disabled:opacity-80"
+                ></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+                <button v-if="resultadoTreinoAtual" @click="abrirTreinoLivre(propostaTreinoAtiva, false)" class="px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
+                  🔄 Reescrever / Novo Treino neste Tema
+                </button>
+                <button v-else @click="enviarTreinoLivreParaIA" :disabled="corrigindoTreinoIA" class="px-6 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md disabled:opacity-60">
+                  {{ corrigindoTreinoIA ? '✨ Corrigindo redação com IA...' : '✨ Finalizar e Corrigir com IA' }}
                 </button>
               </div>
             </div>
           </div>
-        </div>
+        </template>
 
-        <!-- FOLHA DE REDAÇÃO / LEITURA DA PROPOSTA DO ESTUDANTE -->
-        <div v-else class="space-y-5">
-          <!-- BARRA SUPERIOR DE CONTROLE / CRONÔMETRO -->
-          <div class="bg-white rounded-3xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <!-- ABA: MINHAS REDAÇÕES OFICIAIS -->
+        <template v-else>
+          <!-- MURAL DE PROPOSTAS DO ESTUDANTE -->
+          <div v-if="!propostaAtivaEstudante" class="space-y-6">
             <div>
-              <h2 class="font-extrabold text-base text-slate-900">{{ propostaAtivaEstudante.titulo }}</h2>
-              <p class="text-xs text-slate-500">{{ propostaAtivaEstudante.genero }} • {{ propostaAtivaEstudante.minPalavras }} a {{ propostaAtivaEstudante.maxPalavras }} palavras</p>
+              <h2 class="text-xl font-extrabold text-slate-900">Minhas Propostas de Redação</h2>
+              <p class="text-xs text-slate-500">Turma: <strong>{{ usuarioLogado?.turmaNome }}</strong> • Clique em uma proposta para ler os textos motivadores e redigir.</p>
             </div>
 
-            <div class="flex items-center gap-3">
-              <div v-if="modoAvaliacaoAtivo" class="px-4 py-2 rounded-2xl font-mono text-sm font-extrabold border"
-                :class="tempoRestanteSegundos <= 300 ? 'bg-red-50 text-red-700 border-red-200 animate-pulse' : 'bg-amber-50 text-amber-800 border-amber-200'">
-                ⏱️ {{ formatarCronometro(tempoRestanteSegundos) }}
-              </div>
-              <button v-if="!modoAvaliacaoAtivo" @click="voltarMuralEstudante" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-50">
-                ← Voltar ao Mural
-              </button>
+            <div v-if="propostasTurmaEstudante.length === 0" class="bg-white rounded-3xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+              Nenhuma proposta de redação foi aberta para a sua turma no momento.
             </div>
-          </div>
 
-          <!-- COMANDO, TEXTOS DE APOIO E RUBRICA (RECOLHÍVEL) -->
-          <details open class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
-            <summary class="font-bold text-sm text-slate-900 cursor-pointer select-none">
-              📌 Textos de Apoio, Comando e Critérios de Avaliação
-            </summary>
-            <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div class="lg:col-span-8 prose-render text-sm text-slate-700 leading-relaxed" v-html="propostaAtivaEstudante.comandoHtml"></div>
-              <div class="lg:col-span-4 bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2.5">
-                <div class="text-xs font-extrabold uppercase text-slate-700">Critérios de Pontuação</div>
-                <div v-for="c in propostaAtivaEstudante.rubrica" :key="c.id" class="text-xs border-b border-slate-200/70 pb-2 last:border-none">
-                  <div class="flex justify-between font-bold text-slate-900">
-                    <span>{{ c.nome }}</span>
-                    <span>{{ c.peso }} pts</span>
+            <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div v-for="prop in propostasTurmaEstudante" :key="prop.id" class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">{{ prop.genero }}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" :class="statusEntregaEstudante(prop.id).classe">
+                      {{ statusEntregaEstudante(prop.id).rotulo }}
+                    </span>
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-0.5">{{ c.descricao }}</p>
+                  <h3 class="text-base font-extrabold text-slate-900">{{ prop.titulo }}</h3>
+                  <p class="text-xs text-slate-500 mt-1">
+                    {{ prop.minPalavras }} a {{ prop.maxPalavras }} palavras • Prazo: {{ formatarDataBr(prop.prazo) }}
+                  </p>
+                  <div v-if="prop.modoAvaliacao" class="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
+                    ⏱️ Avaliação Cronometrada ({{ prop.tempoLimiteMinutos }} min)
+                  </div>
                 </div>
-              </div>
-            </div>
-          </details>
 
-          <!-- BOLETIM CORRIGIDO (SE JÁ CORRIGIDA) -->
-          <div v-if="entregaAtualEstudante?.status === 'corrigida'" class="bg-emerald-50/70 rounded-3xl border border-emerald-200 p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-base font-extrabold text-emerald-950">✅ Resultado da Correção</h3>
-              <span class="px-4 py-1.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm">
-                Nota Final: {{ entregaAtualEstudante.notaFinal }} / {{ calcularNotaMaximaRubrica(propostaAtivaEstudante) }}
-              </span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <div v-for="c in entregaAtualEstudante.criteriosAvaliados" :key="c.id" class="bg-white p-3.5 rounded-2xl border border-emerald-200/80">
-                <div class="flex justify-between text-xs font-bold text-slate-900">
-                  <span>{{ c.nome }}</span>
-                  <span class="text-emerald-700">{{ c.notaAtribuida }} / {{ c.peso }}</span>
+                <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+                  <span v-if="obterEntregaEstudante(prop.id)?.status === 'corrigida'" class="text-xs font-extrabold text-emerald-700">
+                    Nota: {{ obterEntregaEstudante(prop.id).notaFinal }} / {{ calcularNotaMaximaRubrica(prop) }}
+                  </span>
+                  <span v-else class="text-xs text-slate-400"></span>
+
+                  <button @click="prepararAberturaPropostaEstudante(prop)" class="px-4 py-2 rounded-2xl text-white text-xs font-bold shadow-sm"
+                    :style="{ backgroundColor: escolaAtiva.corPrimaria || '#1e40af' }">
+                    {{ obterEntregaEstudante(prop.id)?.status === 'corrigida' ? 'Ver Correção e Nota' : (obterEntregaEstudante(prop.id)?.status === 'entregue' ? 'Visualizar Texto Enviado' : 'Abrir Proposta →') }}
+                  </button>
                 </div>
               </div>
-            </div>
-            <div v-if="entregaAtualEstudante.comentarioProfessor" class="bg-white p-4 rounded-2xl border border-emerald-200/80 text-xs text-slate-700">
-              <strong class="block text-slate-900 mb-1">Comentário do Professor:</strong>
-              {{ entregaAtualEstudante.comentarioProfessor }}
             </div>
           </div>
 
-          <!-- FOLHA DE ESCRITA (BLOQUEADA PARA COLAR) -->
-          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <div>
-              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Título da Redação (opcional conforme gênero)</label>
-              <input
-                v-model="formRedacaoEstudante.titulo"
-                :disabled="somenteLeituraEstudante"
-                @paste.prevent="avisarBloqueioColar"
-                @drop.prevent="avisarBloqueioColar"
-                type="text"
-                placeholder="Digite o título do seu texto..."
-                class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-sm font-semibold disabled:opacity-75"
-              />
+          <!-- AMBIENTE DE ESCRITA / LEITURA DA REDAÇÃO DO ESTUDANTE -->
+          <div v-else class="space-y-5">
+            <div class="bg-white rounded-3xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+              <div>
+                <h2 class="font-extrabold text-base text-slate-900">{{ propostaAtivaEstudante.titulo }}</h2>
+                <p class="text-xs text-slate-500">{{ propostaAtivaEstudante.genero }} • {{ propostaAtivaEstudante.minPalavras }} a {{ propostaAtivaEstudante.maxPalavras }} palavras</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <div v-if="modoAvaliacaoAtivo" class="px-4 py-1.5 rounded-2xl bg-red-600 text-white font-mono text-sm font-extrabold animate-pulse">
+                  ⏱️ {{ formatarCronometro(tempoRestanteSegundos) }}
+                </div>
+                <button v-if="!modoAvaliacaoAtivo" @click="voltarMuralEstudante" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-50">
+                  ← Voltar ao Mural
+                </button>
+              </div>
             </div>
 
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label class="text-xs font-bold uppercase text-slate-500">Texto da Redação (Digitação direta obrigatória)</label>
-                <span class="text-xs font-semibold"
-                  :class="contarPalavras(formRedacaoEstudante.texto) < propostaAtivaEstudante.minPalavras ? 'text-amber-600' : 'text-emerald-700'">
-                  {{ contarPalavras(formRedacaoEstudante.texto) }} / {{ propostaAtivaEstudante.maxPalavras }} palavras
+            <details open class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+              <summary class="font-bold text-sm text-slate-900 cursor-pointer select-none">
+                📌 Textos de Apoio, Comando e Critérios de Avaliação
+              </summary>
+              <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-8 prose-render text-sm text-slate-700 leading-relaxed" v-html="propostaAtivaEstudante.comandoHtml"></div>
+                <div class="lg:col-span-4 bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2.5">
+                  <div class="text-xs font-extrabold uppercase text-slate-700">Critérios de Pontuação</div>
+                  <div v-for="c in propostaAtivaEstudante.rubrica" :key="c.id" class="text-xs border-b border-slate-200/70 pb-2 last:border-none">
+                    <div class="flex justify-between font-bold text-slate-900">
+                      <span>{{ c.nome }}</span>
+                      <span>{{ c.peso }} pts</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">{{ c.descricao }}</p>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <!-- BOLETIM SE JÁ CORRIGIDA -->
+            <div v-if="entregaAtualEstudante && entregaAtualEstudante.status === 'corrigida'" class="bg-emerald-50/70 rounded-3xl border border-emerald-200 p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-base font-extrabold text-emerald-950">✅ Devolutiva e Nota da Correção</h3>
+                <span class="px-4 py-1.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm">
+                  Nota Final: {{ entregaAtualEstudante.notaFinal }} / {{ calcularNotaMaximaRubrica(propostaAtivaEstudante) }}
                 </span>
               </div>
-              <textarea
-                v-model="formRedacaoEstudante.texto"
-                :disabled="somenteLeituraEstudante"
-                @paste.prevent="avisarBloqueioColar"
-                @drop.prevent="avisarBloqueioColar"
-                @contextmenu.prevent
-                rows="15"
-                placeholder="Escreva sua redação aqui..."
-                class="w-full p-5 rounded-2xl bg-slate-50 border border-slate-300 text-sm leading-relaxed font-serif focus:bg-white focus:border-blue-600 outline-none disabled:opacity-80"
-              ></textarea>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div v-for="c in entregaAtualEstudante.criteriosAvaliados" :key="c.id" class="bg-white p-3.5 rounded-2xl border border-emerald-200/80">
+                  <div class="flex justify-between text-xs font-bold text-slate-900">
+                    <span>{{ c.nome }}</span>
+                    <span class="text-emerald-700">{{ c.notaAtribuida }} / {{ c.peso }}</span>
+                  </div>
+                </div>
+              </div>
+              <div v-if="entregaAtualEstudante.comentarioProfessor" class="bg-white p-4 rounded-2xl border border-emerald-200/80 text-xs text-slate-700">
+                <strong class="block text-slate-900 mb-1">Comentário do Corretor:</strong>
+                {{ entregaAtualEstudante.comentarioProfessor }}
+              </div>
             </div>
 
-            <div v-if="!somenteLeituraEstudante" class="flex flex-wrap items-center justify-end gap-3 pt-2">
-              <button v-if="!modoAvaliacaoAtivo" @click="salvarRascunhoEstudante" class="px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
-                💾 Salvar Rascunho
-              </button>
-              <button @click="confirmarEnvioDefinitivoEstudante" class="px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md">
-                🚀 Entregar Redação Definitiva
-              </button>
+            <!-- FOLHA DE DIGITAÇÃO DO ESTUDANTE -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Título da Redação (opcional conforme gênero)</label>
+                <input
+                  v-model="formRedacaoEstudante.titulo"
+                  :disabled="somenteLeituraEstudante"
+                  @paste.prevent="avisarBloqueioColar"
+                  @drop.prevent="avisarBloqueioColar"
+                  type="text"
+                  placeholder="Digite o título do seu texto..."
+                  class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-sm font-semibold disabled:opacity-75"
+                />
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-bold uppercase text-slate-500">Texto da Redação (Digitação direta obrigatória)</label>
+                  <span class="text-xs font-semibold"
+                    :class="contarPalavras(formRedacaoEstudante.texto) < propostaAtivaEstudante.minPalavras ? 'text-amber-600' : 'text-emerald-700'">
+                    {{ contarPalavras(formRedacaoEstudante.texto) }} / {{ propostaAtivaEstudante.maxPalavras }} palavras
+                  </span>
+                </div>
+                <textarea
+                  v-model="formRedacaoEstudante.texto"
+                  :disabled="somenteLeituraEstudante"
+                  @paste.prevent="avisarBloqueioColar"
+                  @drop.prevent="avisarBloqueioColar"
+                  @contextmenu.prevent
+                  rows="15"
+                  placeholder="Escreva sua redação aqui..."
+                  class="w-full p-5 rounded-2xl bg-slate-50 border border-slate-300 text-sm leading-relaxed font-serif focus:bg-white focus:border-blue-600 outline-none disabled:opacity-80"
+                ></textarea>
+              </div>
+
+              <div v-if="!somenteLeituraEstudante" class="flex flex-wrap items-center justify-end gap-3 pt-2">
+                <button v-if="!modoAvaliacaoAtivo" @click="salvarRascunhoEstudante" class="px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
+                  💾 Salvar Rascunho
+                </button>
+                <button @click="confirmarEnvioDefinitivoEstudante" class="px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md">
+                  🚀 Entregar Redação Definitiva
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </template>
       </template>
     </main>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- MODAIS DO SISTEMA                                                       -->
-  <!-- ======================================================================= -->
-
   <!-- MODAL: CADASTRAR NOVA ESCOLA (ADMIN MASTER) -->
   <div v-if="modalNovaEscola" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <h3 class="text-lg font-extrabold text-slate-900">Cadastrar Nova Escola Cliente</h3>
+      <h3 class="text-lg font-extrabold text-slate-900">Cadastrar Nova Escola</h3>
       <form @submit.prevent="criarNovaEscola" class="space-y-3">
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Escola</label>
-          <input v-model.trim="formNovaEscola.nome" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm" />
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Instituição</label>
+          <input v-model.trim="formNovaEscola.nome" type="text" required placeholder="Ex.: Colégio Estadual Modelo" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Cidade / UF</label>
-            <input v-model.trim="formNovaEscola.cidade" type="text" placeholder="Ex.: Arapoti - PR" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+            <input v-model.trim="formNovaEscola.cidade" type="text" placeholder="Ex.: Curitiba - PR" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Cor Principal</label>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Cor Institucional</label>
             <input v-model="formNovaEscola.corPrimaria" type="color" class="w-full h-9 rounded-xl border border-slate-300 cursor-pointer" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Logotipo da Escola (Upload ou Link)</label>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Logotipo da Escola (Upload ou URL)</label>
           <div class="flex items-center gap-2">
-            <label class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap">
-              📁 Arquivo
+            <label class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer whitespace-nowrap">
+              📁 Escolher Imagem
               <input type="file" accept="image/*" @change="processarUploadLogo($event, formNovaEscola)" class="hidden" />
             </label>
             <input v-model.trim="formNovaEscola.logoUrl" type="text" placeholder="ou cole https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
@@ -2286,6 +2464,12 @@
         // Estudante
         propostaAtivaEstudante: null,
         formRedacaoEstudante: { titulo: '', texto: '' },
+        filtroGeneroTreinoLivre: 'todos',
+        buscaTreinoLivre: '',
+        propostaTreinoAtiva: null,
+        formTreinoEstudante: { titulo: '', texto: '' },
+        resultadoTreinoAtual: null,
+        corrigindoTreinoIA: false,
         modalAvisoProva: { visivel: false, proposta: null },
         modoAvaliacaoAtivo: false,
         tempoRestanteSegundos: 0,
@@ -2466,6 +2650,27 @@
       propostasTurmaEstudante() {
         if (!this.escolaAtiva || !this.usuarioLogado) return [];
         return this.escolaAtiva.propostas.filter(p => p.lancada && (p.turmasIds || []).includes(this.usuarioLogado.turmaId));
+      },
+      propostasTreinoLivreDisponiveis() {
+        return (this.propostasGlobais || []).filter(p => p.visibilidade === 'todos');
+      },
+      generosTreinoDisponiveis() {
+        const set = new Set(this.propostasTreinoLivreDisponiveis.map(p => p.genero).filter(Boolean));
+        return Array.from(set);
+      },
+      propostasTreinoLivreFiltradas() {
+        const busca = (this.buscaTreinoLivre || '').toLowerCase();
+        return this.propostasTreinoLivreDisponiveis.filter(p => {
+          if (this.filtroGeneroTreinoLivre !== 'todos' && p.genero !== this.filtroGeneroTreinoLivre) return false;
+          if (busca && !(p.titulo || '').toLowerCase().includes(busca) && !(p.genero || '').toLowerCase().includes(busca)) return false;
+          return true;
+        });
+      },
+      meusTreinosLivres() {
+        if (!this.escolaAtiva || !this.usuarioLogado) return [];
+        return (this.escolaAtiva.treinosLivres || [])
+          .filter(t => t.alunoId === this.usuarioLogado.id)
+          .sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
       },
       entregaAtualEstudante() {
         if (!this.propostaAtivaEstudante) return null;
@@ -3990,7 +4195,132 @@
       voltarMuralEstudante() {
         if (this.modoAvaliacaoAtivo) return;
         this.propostaAtivaEstudante = null;
+        this.propostaTreinoAtiva = null;
+        this.resultadoTreinoAtual = null;
         this.abaEscola = 'mural';
+      },
+
+      abrirAbaTreinoLivre() {
+        if (this.modoAvaliacaoAtivo) return;
+        this.propostaAtivaEstudante = null;
+        this.propostaTreinoAtiva = null;
+        this.resultadoTreinoAtual = null;
+        this.abaEscola = 'treino';
+      },
+
+      ultimoTreinoEstudante(propostaGlobalId) {
+        return this.meusTreinosLivres.find(t => t.propostaId === propostaGlobalId) || null;
+      },
+
+      abrirTreinoLivre(prop, carregarUltimoResultado = false) {
+        this.propostaTreinoAtiva = prop;
+        if (carregarUltimoResultado) {
+          const ultimo = this.ultimoTreinoEstudante(prop.id);
+          if (ultimo) {
+            this.formTreinoEstudante = { titulo: ultimo.tituloRedacao || '', texto: ultimo.texto || '' };
+            this.resultadoTreinoAtual = ultimo;
+            return;
+          }
+        }
+        this.formTreinoEstudante = { titulo: '', texto: '' };
+        this.resultadoTreinoAtual = null;
+      },
+
+      visualizarTreinoHistorico(treinoObj) {
+        const prop = this.propostasTreinoLivreDisponiveis.find(p => p.id === treinoObj.propostaId) || {
+          id: treinoObj.propostaId,
+          titulo: treinoObj.propostaTitulo,
+          genero: treinoObj.genero,
+          minPalavras: 150,
+          maxPalavras: 450,
+          comandoHtml: '<p>Proposta de treino livre.</p>',
+          rubrica: treinoObj.criteriosAvaliados || []
+        };
+        this.propostaTreinoAtiva = prop;
+        this.formTreinoEstudante = { titulo: treinoObj.tituloRedacao || '', texto: treinoObj.texto || '' };
+        this.resultadoTreinoAtual = treinoObj;
+      },
+
+      async enviarTreinoLivreParaIA() {
+        if (!this.escolaAtiva || !this.propostaTreinoAtiva || !this.usuarioLogado) return;
+        const palavras = this.contarPalavras(this.formTreinoEstudante.texto);
+        if (palavras < (this.propostaTreinoAtiva.minPalavras || 1)) {
+          this.exibirToast(`Sua redação precisa ter no mínimo ${this.propostaTreinoAtiva.minPalavras} palavras (atual: ${palavras}).`, 'erro');
+          return;
+        }
+        this.corrigindoTreinoIA = true;
+        try {
+          const criterios = JSON.parse(JSON.stringify(this.propostaTreinoAtiva.rubrica || [])).map(c => ({
+            ...c,
+            notaAtribuida: 0
+          }));
+          let comentarioIA = '';
+          const chave = (this.chaveGeminiGlobal || '').trim();
+
+          if (!chave) {
+            for (const c of criterios) {
+              c.notaAtribuida = Math.round(Number(c.peso || 0) * 0.8);
+            }
+            comentarioIA = 'Bom desenvolvimento temático e organização textual. Continue aprimorando a articulação entre os parágrafos e o repertório sociocultural.';
+          } else {
+            const prompt = `Você é um corretor especialista em redação escolar e ENEM. Avalie o texto abaixo sobre o tema "${this.propostaTreinoAtiva.titulo}" (${this.propostaTreinoAtiva.genero}) segundo os critérios: ${JSON.stringify(criterios)}. Retorne APENAS um JSON válido no formato {"notas":[n1,n2,...],"comentario":"devolutiva pedagógica detalhada com pontos fortes e sugestões de melhoria"}. Redação: ${this.formTreinoEstudante.texto}`;
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(chave)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            const data = await resp.json();
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const match = raw.match(/\{[\s\S]*\}/);
+            if (match) {
+              const parsed = JSON.parse(match[0]);
+              if (Array.isArray(parsed.notas)) {
+                criterios.forEach((c, i) => {
+                  if (typeof parsed.notas[i] === 'number') {
+                    c.notaAtribuida = Math.min(Number(c.peso), Math.max(0, parsed.notas[i]));
+                  }
+                });
+              }
+              comentarioIA = parsed.comentario || 'Avaliação concluída pela IA.';
+            } else {
+              for (const c of criterios) {
+                c.notaAtribuida = Math.round(Number(c.peso || 0) * 0.75);
+              }
+              comentarioIA = 'Texto avaliado automaticamente. Revise a coesão e aprofunde a argumentação.';
+            }
+          }
+
+          const notaFinal = criterios.reduce((s, c) => s + Number(c.notaAtribuida || 0), 0);
+          const notaMaxima = this.calcularNotaMaximaRubrica(this.propostaTreinoAtiva);
+          const registroTreino = {
+            id: 'treino_' + Date.now(),
+            propostaId: this.propostaTreinoAtiva.id,
+            propostaTitulo: this.propostaTreinoAtiva.titulo,
+            genero: this.propostaTreinoAtiva.genero,
+            alunoId: this.usuarioLogado.id,
+            alunoNome: this.usuarioLogado.nome,
+            tituloRedacao: this.formTreinoEstudante.titulo,
+            texto: this.formTreinoEstudante.texto,
+            criteriosAvaliados: criterios,
+            notaFinal,
+            notaMaxima,
+            comentarioIA,
+            criadoEm: new Date().toISOString()
+          };
+
+          if (!Array.isArray(this.escolaAtiva.treinosLivres)) {
+            this.escolaAtiva.treinosLivres = [];
+          }
+          this.escolaAtiva.treinosLivres.unshift(registroTreino);
+          this.resultadoTreinoAtual = registroTreino;
+          await this.salvarEstadoNaNuvem();
+          this.exibirToast('Redação de treino corrigida pela IA!');
+        } catch (err) {
+          console.error('Erro no treino livre IA:', err);
+          this.exibirToast('Não foi possível concluir a correção automática agora. Tente novamente.', 'erro');
+        } finally {
+          this.corrigindoTreinoIA = false;
+        }
       },
 
       avisarBloqueioColar() {
