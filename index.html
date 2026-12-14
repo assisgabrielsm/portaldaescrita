@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v1.7</title>
+  <title>Portal de Redação — Plataforma Online v1.7.1</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v1.7' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v1.7.1' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -1411,9 +1411,12 @@
                   {{ al.ativo === false ? 'Inativo' : 'Ativo' }}
                 </span>
               </td>
-              <td class="py-2.5 px-4 text-right">
+              <td class="py-2.5 px-4 text-right space-x-1.5 whitespace-nowrap">
                 <button @click="alternarStatusAluno(al)" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 font-semibold">
                   {{ al.ativo === false ? 'Reativar' : 'Inativar' }}
+                </button>
+                <button @click="confirmarExcluirAlunoDefinitivo(al)" class="px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 font-semibold">
+                  Excluir
                 </button>
               </td>
             </tr>
@@ -2962,8 +2965,13 @@
             if (!this.escolaAtiva) return;
             this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
             const turmaViva = this.escolaAtiva.turmas.find(t => t.id === turma.id);
-            if (turmaViva && Array.isArray(turmaViva.alunoIds)) {
-              turmaViva.alunoIds = turmaViva.alunoIds.filter(id => id !== aluno.id);
+            if (turmaViva) {
+              if (Array.isArray(turmaViva.alunoIds)) {
+                turmaViva.alunoIds = turmaViva.alunoIds.filter(id => id !== aluno.id);
+              }
+              if (Array.isArray(turmaViva.alunos)) {
+                turmaViva.alunos = turmaViva.alunos.filter(a => a.id !== aluno.id);
+              }
             }
             const estVivo = this.escolaAtiva.estudantes.find(e => e.id === aluno.id);
             const anoTurma = String(turma.anoLetivo || '2026');
@@ -2972,6 +2980,29 @@
             }
             await this.salvarEstadoNaNuvem();
             this.exibirToast('Estudante desvinculado da turma.', 'info');
+          }
+        );
+      },
+
+      confirmarExcluirAlunoDefinitivo(aluno) {
+        if (!aluno || !this.escolaAtiva) return;
+        this.abrirConfirmacao(
+          'Excluir Estudante do Cadastro da Escola',
+          `Deseja excluir permanentemente ${aluno.nome} do cadastro da escola e de todas as turmas?`,
+          async () => {
+            if (!this.escolaAtiva) return;
+            this.garantirEstruturaEstudantesEscola(this.escolaAtiva);
+            this.escolaAtiva.estudantes = this.escolaAtiva.estudantes.filter(e => e.id !== aluno.id);
+            for (const t of (this.escolaAtiva.turmas || [])) {
+              if (Array.isArray(t.alunoIds)) {
+                t.alunoIds = t.alunoIds.filter(id => id !== aluno.id);
+              }
+              if (Array.isArray(t.alunos)) {
+                t.alunos = t.alunos.filter(a => a.id !== aluno.id);
+              }
+            }
+            await this.salvarEstadoNaNuvem();
+            this.exibirToast('Estudante excluído do cadastro da escola.', 'info');
           }
         );
       },
