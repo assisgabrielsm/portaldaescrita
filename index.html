@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v2.3</title>
+  <title>Portal de Redação — Plataforma Online v2.4</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v2.3' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v2.4' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -399,6 +399,9 @@
                 <span v-for="c in rub.criterios" :key="c.id" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-600">
                   {{ c.nome }} ({{ c.peso }} pts)
                 </span>
+              </div>
+              <div v-if="rub.observacoes" class="p-2.5 rounded-xl bg-white border border-slate-200 text-[11px] text-slate-600 whitespace-pre-line">
+                <strong class="text-slate-800">Observações / Escala:</strong> {{ rub.observacoes }}
               </div>
             </div>
           </div>
@@ -1299,6 +1302,10 @@
                     </div>
                     <p class="text-[11px] text-slate-500 mt-0.5">{{ c.descricao }}</p>
                   </div>
+                  <div v-if="propostaTreinoAtiva.observacoesRubrica" class="pt-2 border-t border-slate-200 text-[11px] text-slate-700 whitespace-pre-line">
+                    <strong class="block text-slate-900 mb-0.5">📋 Observações / Critérios das Notas:</strong>
+                    {{ propostaTreinoAtiva.observacoesRubrica }}
+                  </div>
                 </div>
               </div>
             </details>
@@ -1461,6 +1468,10 @@
                       <span>{{ c.peso }} pts</span>
                     </div>
                     <p class="text-[11px] text-slate-500 mt-0.5">{{ c.descricao }}</p>
+                  </div>
+                  <div v-if="propostaAtivaEstudante.observacoesRubrica" class="pt-2 border-t border-slate-200 text-[11px] text-slate-700 whitespace-pre-line">
+                    <strong class="block text-slate-900 mb-0.5">📋 Observações / Critérios das Notas:</strong>
+                    {{ propostaAtivaEstudante.observacoesRubrica }}
                   </div>
                 </div>
               </div>
@@ -2029,9 +2040,13 @@
           <div v-for="(crit, idx) in formProposta.rubrica" :key="crit.id" class="grid grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-slate-200">
             <input v-model="crit.nome" type="text" placeholder="Nome do critério" class="col-span-4 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold" />
             <input v-model="crit.descricao" type="text" placeholder="Descrição ao aluno" class="col-span-5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs" />
-            <input v-model.number="crit.peso" type="number" min="1" class="col-span-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-right" />
+            <input v-model.number="crit.peso" type="number" step="0.1" min="0.1" class="col-span-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-right" />
             <button type="button" @click="formProposta.rubrica.splice(idx, 1)" class="col-span-1 text-red-600 font-bold text-xs text-center">✕</button>
           </div>
+        </div>
+        <div class="pt-2 border-t border-slate-200/80">
+          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Observações / Critérios das Notas (Orientação para Professor, IA e Estudantes)</label>
+          <textarea v-model="formProposta.observacoesRubrica" rows="3" placeholder="Ex.: 0,0 (Nulo): Critério não cumprido... | 1,2 (Regular): ... | 2,0 (Excelente): Critério cumprido com pleno domínio..." class="w-full p-3 rounded-xl bg-white border border-slate-300 text-xs leading-relaxed"></textarea>
         </div>
       </div>
 
@@ -2158,6 +2173,9 @@
               {{ c.nome }} ({{ c.peso }} pts)
             </span>
           </div>
+          <div v-if="rub.observacoes" class="p-2.5 rounded-xl bg-white border border-slate-200 text-[11px] text-slate-600 whitespace-pre-line">
+            <strong class="text-slate-800">Observações / Escala:</strong> {{ rub.observacoes }}
+          </div>
         </div>
 
         <div v-for="rub in (escolaAtiva?.rubricasPersonalizadas || [])" :key="'resc_' + rub.id" class="p-4 rounded-2xl bg-emerald-50/40 border border-emerald-200 space-y-2">
@@ -2178,6 +2196,9 @@
             <span v-for="c in rub.criterios" :key="c.id" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-600">
               {{ c.nome }} ({{ c.peso }} pts)
             </span>
+          </div>
+          <div v-if="rub.observacoes" class="p-2.5 rounded-xl bg-white border border-emerald-200 text-[11px] text-slate-600 whitespace-pre-line">
+            <strong class="text-slate-800">Observações / Escala:</strong> {{ rub.observacoes }}
           </div>
         </div>
       </div>
@@ -2207,9 +2228,14 @@
           <div v-for="(c, idx) in formRubricaCatalogo.criterios" :key="c.id" class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
             <input v-model="c.nome" type="text" required placeholder="Critério" class="col-span-4 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold" />
             <input v-model="c.descricao" type="text" placeholder="Descrição" class="col-span-5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs" />
-            <input v-model.number="c.peso" type="number" min="1" required class="col-span-2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-right" />
+            <input v-model.number="c.peso" type="number" step="0.1" min="0.1" required class="col-span-2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-right" />
             <button type="button" @click="formRubricaCatalogo.criterios.splice(idx, 1)" class="col-span-1 text-red-600 font-bold text-xs text-center">✕</button>
           </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Observações / Critérios das Notas (Orientação para Professores, IA e Alunos)</label>
+          <textarea v-model="formRubricaCatalogo.observacoes" rows="4" placeholder="Cole aqui a tabela de níveis ou orientações de avaliação (ex.: 0,0 Nulo | 0,5 Insuficiente | 1,2 Regular | 1,4 Adequado | 1,8 Muito Bom | 2,0 Excelente)..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-300 text-xs leading-relaxed"></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
@@ -2297,13 +2323,17 @@
             {{ !temChaveGeminiConfigurada ? '🔒 IA não configurada' : (corrigindoIA ? '✨ Analisando texto...' : '✨ Sugerir Notas com IA') }}
           </button>
         </div>
+        <div v-if="observacoesPropostaEmCorrecao" class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 text-xs text-slate-700 whitespace-pre-line">
+          <strong class="block text-blue-950 mb-1">📋 Observações / Critérios das Notas desta Proposta:</strong>
+          {{ observacoesPropostaEmCorrecao }}
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div v-for="c in formCorrecao.criterios" :key="c.id" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
             <div class="text-xs">
               <div class="font-bold text-slate-900">{{ c.nome }}</div>
               <div class="text-[11px] text-slate-500">Máx.: {{ c.peso }} pts</div>
             </div>
-            <input v-model.number="c.notaAtribuida" type="number" min="0" :max="c.peso" class="w-20 px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-extrabold text-right" />
+            <input v-model.number="c.notaAtribuida" type="number" step="0.1" min="0" :max="c.peso" class="w-20 px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-extrabold text-right" />
           </div>
         </div>
       </div>
@@ -2510,7 +2540,7 @@
         modalGerenciarGenerosEscola: false,
         modalGerenciarRubricasEscola: false,
         modalRubricaCatalogo: { visivel: false, escopo: 'global', emEdicaoId: null },
-        formRubricaCatalogo: { nome: '', criterios: [] },
+        formRubricaCatalogo: { nome: '', observacoes: '', criterios: [] },
         modeloRubricaSelecionadoId: '',
 
         // Modais Admin Master
@@ -2554,6 +2584,7 @@
           maxPalavras: 450,
           compartilhadaEscola: true,
           visibilidade: 'professores',
+          observacoesRubrica: '',
           rubrica: []
         },
         modalLancamento: { visivel: false, proposta: null },
@@ -2709,7 +2740,13 @@
         });
       },
       notaFinalCalculadaCorrecao() {
-        return this.formCorrecao.criterios.reduce((acc, c) => acc + Number(c.notaAtribuida || 0), 0);
+        const soma = this.formCorrecao.criterios.reduce((acc, c) => acc + Number(c.notaAtribuida || 0), 0);
+        return Math.round(soma * 100) / 100;
+      },
+      observacoesPropostaEmCorrecao() {
+        if (!this.escolaAtiva || !this.entregaEmCorrecao) return '';
+        const prop = (this.escolaAtiva.propostas || []).find(p => p.id === this.entregaEmCorrecao.propostaId);
+        return prop?.observacoesRubrica || '';
       },
       alertasEscola() {
         return this.escolaAtiva?.alertas || [];
@@ -3834,11 +3871,13 @@
         if (rubricaObj) {
           this.formRubricaCatalogo = {
             nome: rubricaObj.nome,
+            observacoes: rubricaObj.observacoes || '',
             criterios: JSON.parse(JSON.stringify(rubricaObj.criterios || []))
           };
         } else {
           this.formRubricaCatalogo = {
             nome: '',
+            observacoes: '',
             criterios: [
               { id: 'c_' + Date.now(), nome: 'Critério 1', descricao: 'Descrição do critério', peso: 25 }
             ]
@@ -3868,12 +3907,14 @@
           const item = listaAlvo.find(r => r.id === this.modalRubricaCatalogo.emEdicaoId);
           if (item) {
             item.nome = this.formRubricaCatalogo.nome;
+            item.observacoes = this.formRubricaCatalogo.observacoes || '';
             item.criterios = JSON.parse(JSON.stringify(this.formRubricaCatalogo.criterios));
           }
         } else {
           listaAlvo.push({
             id: 'rub_' + Date.now(),
             nome: this.formRubricaCatalogo.nome,
+            observacoes: this.formRubricaCatalogo.observacoes || '',
             criterios: JSON.parse(JSON.stringify(this.formRubricaCatalogo.criterios))
           });
         }
@@ -3906,6 +3947,7 @@
           ...c,
           id: 'c_' + Date.now() + '_' + idx
         }));
+        this.formProposta.observacoesRubrica = encontrada.observacoes || '';
       },
 
       adicionarCriterioRubrica() {
@@ -3918,7 +3960,8 @@
       },
 
       calcularNotaMaximaRubrica(prop) {
-        return (prop.rubrica || []).reduce((s, c) => s + Number(c.peso || 0), 0);
+        const soma = (prop.rubrica || []).reduce((s, c) => s + Number(c.peso || 0), 0);
+        return Math.round(soma * 100) / 100;
       },
 
       abrirEditorNovaProposta() {
@@ -3933,6 +3976,7 @@
           maxPalavras: 450,
           compartilhadaEscola: true,
           visibilidade: 'professores',
+          observacoesRubrica: primeiraRubrica?.observacoes || '',
           rubrica: primeiraRubrica
             ? JSON.parse(JSON.stringify(primeiraRubrica.criterios)).map((c, idx) => ({ ...c, id: 'c_' + Date.now() + '_' + idx }))
             : []
@@ -3954,6 +3998,7 @@
           maxPalavras: prop.maxPalavras,
           compartilhadaEscola: prop.compartilhadaEscola !== false,
           visibilidade: prop.visibilidade || 'professores',
+          observacoesRubrica: prop.observacoesRubrica || '',
           rubrica: JSON.parse(JSON.stringify(prop.rubrica || []))
         };
         this.modalEditorProposta = true;
@@ -3974,6 +4019,7 @@
             maxPalavras: prop.maxPalavras,
             compartilhadaEscola: true,
             visibilidade: prop.visibilidade || 'professores',
+            observacoesRubrica: prop.observacoesRubrica || '',
             rubrica: JSON.parse(JSON.stringify(prop.rubrica || []))
           };
         } else {
@@ -3986,6 +4032,7 @@
             maxPalavras: 450,
             compartilhadaEscola: true,
             visibilidade: 'professores',
+            observacoesRubrica: primeiraRubrica?.observacoes || '',
             rubrica: primeiraRubrica
               ? JSON.parse(JSON.stringify(primeiraRubrica.criterios)).map((c, idx) => ({ ...c, id: 'c_' + Date.now() + '_' + idx }))
               : []
@@ -4071,6 +4118,7 @@
               minPalavras: this.formProposta.minPalavras,
               maxPalavras: this.formProposta.maxPalavras,
               visibilidade: this.formProposta.visibilidade || 'professores',
+              observacoesRubrica: this.formProposta.observacoesRubrica || '',
               comandoHtml,
               rubrica: JSON.parse(JSON.stringify(this.formProposta.rubrica))
             });
@@ -4082,6 +4130,7 @@
               minPalavras: this.formProposta.minPalavras,
               maxPalavras: this.formProposta.maxPalavras,
               visibilidade: this.formProposta.visibilidade || 'professores',
+              observacoesRubrica: this.formProposta.observacoesRubrica || '',
               comandoHtml,
               rubrica: JSON.parse(JSON.stringify(this.formProposta.rubrica)),
               criadaEm: new Date().toISOString()
@@ -4100,6 +4149,7 @@
             minPalavras: this.formProposta.minPalavras,
             maxPalavras: this.formProposta.maxPalavras,
             compartilhadaEscola: this.formProposta.compartilhadaEscola,
+            observacoesRubrica: this.formProposta.observacoesRubrica || '',
             comandoHtml,
             rubrica: JSON.parse(JSON.stringify(this.formProposta.rubrica))
           });
@@ -4111,6 +4161,7 @@
             minPalavras: this.formProposta.minPalavras,
             maxPalavras: this.formProposta.maxPalavras,
             compartilhadaEscola: this.formProposta.compartilhadaEscola,
+            observacoesRubrica: this.formProposta.observacoesRubrica || '',
             comandoHtml,
             rubrica: JSON.parse(JSON.stringify(this.formProposta.rubrica)),
             lancada: false,
@@ -4224,7 +4275,10 @@
         }
         this.corrigindoIA = true;
         try {
-          const prompt = `Avalie a redação abaixo segundo os critérios: ${JSON.stringify(this.formCorrecao.criterios)}. Retorne APENAS um JSON no formato {"notas":[n1,n2,...],"comentario":"texto curto"}. Redação: ${this.entregaEmCorrecao.texto}`;
+          const obsExtra = this.observacoesPropostaEmCorrecao
+            ? `\nSiga rigorosamente estas observações e escala de notas definidas para a avaliação:\n${this.observacoesPropostaEmCorrecao}\n`
+            : '';
+          const prompt = `Avalie a redação abaixo segundo os critérios: ${JSON.stringify(this.formCorrecao.criterios)}.${obsExtra}Retorne APENAS um JSON no formato {"notas":[n1,n2,...],"comentario":"texto curto"}. Redação: ${this.entregaEmCorrecao.texto}`;
           const { textoResposta, modeloUsado, rotuloChave } = await this.consultarGeminiComContingencia(prompt);
           const match = textoResposta.match(/\{[\s\S]*\}/);
           if (match) {
@@ -4232,7 +4286,8 @@
             if (Array.isArray(parsed.notas)) {
               this.formCorrecao.criterios.forEach((c, i) => {
                 if (typeof parsed.notas[i] === 'number') {
-                  c.notaAtribuida = Math.min(Number(c.peso), Math.max(0, parsed.notas[i]));
+                  const clamped = Math.min(Number(c.peso), Math.max(0, parsed.notas[i]));
+                  c.notaAtribuida = Math.round(clamped * 100) / 100;
                 }
               });
             }
@@ -4710,6 +4765,7 @@
           tituloRedacao: this.formTreinoEstudante.titulo,
           texto: this.formTreinoEstudante.texto,
           criteriosAvaliados: criterios,
+          observacoesRubrica: propAtual.observacoesRubrica || '',
           status: 'em_correcao',
           notaFinal: 0,
           notaMaxima,
@@ -4774,7 +4830,12 @@
             ...c,
             notaAtribuida: 0
           }));
-          const prompt = `Você é um corretor especialista em redação escolar e ENEM. Avalie o texto abaixo sobre o tema "${registroTreino.propostaTitulo}" (${registroTreino.genero}) segundo os critérios: ${JSON.stringify(criterios)}. Retorne APENAS um JSON válido no formato {"notas":[n1,n2,...],"comentario":"devolutiva pedagógica detalhada com pontos fortes e sugestões de melhoria"}. Redação: ${registroTreino.texto}`;
+          const propOrigem = this.propostasTreinoLivreDisponiveis.find(p => p.id === registroTreino.propostaId);
+          const obsRub = registroTreino.observacoesRubrica || propOrigem?.observacoesRubrica || '';
+          const obsExtra = obsRub
+            ? `\nSiga rigorosamente estas observações e escala de notas definidas para a avaliação:\n${obsRub}\n`
+            : '';
+          const prompt = `Você é um corretor especialista em redação escolar e ENEM. Avalie o texto abaixo sobre o tema "${registroTreino.propostaTitulo}" (${registroTreino.genero}) segundo os critérios: ${JSON.stringify(criterios)}.${obsExtra}Retorne APENAS um JSON válido no formato {"notas":[n1,n2,...],"comentario":"devolutiva pedagógica detalhada com pontos fortes e sugestões de melhoria"}. Redação: ${registroTreino.texto}`;
           const { textoResposta } = await this.consultarGeminiComContingencia(prompt);
           const match = textoResposta.match(/\{[\s\S]*\}/);
           if (!match) {
@@ -4784,11 +4845,13 @@
           if (Array.isArray(parsed.notas)) {
             criterios.forEach((c, i) => {
               if (typeof parsed.notas[i] === 'number') {
-                c.notaAtribuida = Math.min(Number(c.peso), Math.max(0, parsed.notas[i]));
+                const clamped = Math.min(Number(c.peso), Math.max(0, parsed.notas[i]));
+                c.notaAtribuida = Math.round(clamped * 100) / 100;
               }
             });
           }
-          const notaFinal = criterios.reduce((s, c) => s + Number(c.notaAtribuida || 0), 0);
+          const soma = criterios.reduce((s, c) => s + Number(c.notaAtribuida || 0), 0);
+          const notaFinal = Math.round(soma * 100) / 100;
           registroTreino.criteriosAvaliados = criterios;
           registroTreino.notaFinal = notaFinal;
           registroTreino.comentarioIA = parsed.comentario || 'Avaliação concluída pela IA.';
