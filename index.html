@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v2.0.1</title>
+  <title>Portal de Redação — Plataforma Online v2.1</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v2.0.1' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v2.1' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -457,17 +457,39 @@
 
         <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900">✨ Chave Global da API Google Gemini (IA)</h2>
-            <p class="text-xs text-slate-500 mt-1">Configure uma única chave API que será utilizada automaticamente por todos os professores da plataforma nas correções assistidas por IA.</p>
+            <h2 class="text-lg font-extrabold text-slate-900">✨ Configuração Global da API Google Gemini (IA)</h2>
+            <p class="text-xs text-slate-500 mt-1">Configure a chave API e o modelo do Gemini que serão utilizados por todos os professores e no treino livre dos estudantes. Sem uma chave válida, as correções com IA permanecem desativadas.</p>
           </div>
-          <div class="flex flex-col sm:flex-row gap-2.5">
-            <input v-model.trim="chaveGeminiGlobal" type="password" placeholder="Cole sua chave AIzaSy..." class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-xs font-mono" />
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-7">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Chave API (Google AI Studio)</label>
+              <input v-model.trim="chaveGeminiGlobal" type="password" placeholder="Cole sua chave AIzaSy..." class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-xs font-mono" />
+            </div>
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Modelo Gemini</label>
+              <input v-model.trim="modeloGeminiGlobal" list="modelosGeminiSugeridos" type="text" placeholder="Ex.: gemini-2.5-flash" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-xs font-mono" />
+              <datalist id="modelosGeminiSugeridos">
+                <option value="gemini-2.5-flash"></option>
+                <option value="gemini-2.5-pro"></option>
+                <option value="gemini-2.0-flash"></option>
+                <option value="gemini-1.5-flash"></option>
+              </datalist>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button type="button" @click="testarChaveGeminiGlobal" :disabled="testandoGeminiGlobal" class="px-4 py-2.5 rounded-2xl border border-purple-300 bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold disabled:opacity-60">
+              {{ testandoGeminiGlobal ? '⏳ Testando conexão...' : '🧪 Testar' }}
+            </button>
             <button type="button" @click="salvarChaveGeminiGlobal" class="px-5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm">
-              Salvar Chave na Nuvem
+              Salvar na Nuvem
             </button>
           </div>
-          <div class="text-[11px] font-semibold" :class="chaveGeminiGlobal ? 'text-emerald-700' : 'text-amber-700'">
-            {{ chaveGeminiGlobal ? '✅ Chave global configurada e ativa para todas as escolas.' : '⚠️ Nenhuma chave configurada (correção por IA operará em modo demonstração).' }}
+          <div v-if="resultadoTesteGemini" class="p-3 rounded-2xl text-xs font-semibold border"
+            :class="resultadoTesteGemini.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-700'">
+            {{ resultadoTesteGemini.mensagem }}
+          </div>
+          <div class="text-[11px] font-semibold" :class="chaveGeminiGlobal ? 'text-emerald-700' : 'text-red-600'">
+            {{ chaveGeminiGlobal ? `✅ Chave configurada (Modelo: ${modeloGeminiGlobal || 'gemini-2.5-flash'}). Correções com IA habilitadas.` : '🚫 Nenhuma chave API configurada — as correções por IA estão bloqueadas até que uma chave válida seja salva.' }}
           </div>
         </div>
       </div>
@@ -1142,12 +1164,14 @@
                 </div>
 
                 <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <span class="text-[11px] text-slate-400">Correção instantânea Gemini</span>
+                  <span class="text-[11px]" :class="chaveGeminiGlobal ? 'text-slate-400' : 'text-amber-700 font-semibold'">
+                    {{ chaveGeminiGlobal ? 'Correção instantânea Gemini' : '⚠️ IA indisponível no momento' }}
+                  </span>
                   <div class="flex gap-2">
                     <button v-if="ultimoTreinoEstudante(prop.id)" @click="abrirTreinoLivre(prop, true)" class="px-3.5 py-2 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                       Ver Última Correção
                     </button>
-                    <button @click="abrirTreinoLivre(prop, false)" class="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm">
+                    <button @click="abrirTreinoLivre(prop, false)" :disabled="!chaveGeminiGlobal" class="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm">
                       {{ ultimoTreinoEstudante(prop.id) ? 'Treinar Novamente →' : 'Iniciar Treino →' }}
                     </button>
                   </div>
@@ -1272,8 +1296,8 @@
                 <button v-if="resultadoTreinoAtual" @click="abrirTreinoLivre(propostaTreinoAtiva, false)" class="px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                   🔄 Reescrever / Novo Treino neste Tema
                 </button>
-                <button v-else @click="enviarTreinoLivreParaIA" :disabled="corrigindoTreinoIA" class="px-6 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md disabled:opacity-60">
-                  {{ corrigindoTreinoIA ? '✨ Corrigindo redação com IA...' : '✨ Finalizar e Corrigir com IA' }}
+                <button v-else @click="enviarTreinoLivreParaIA" :disabled="corrigindoTreinoIA || !chaveGeminiGlobal" class="px-6 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md disabled:opacity-60">
+                  {{ !chaveGeminiGlobal ? '🔒 Correção IA não configurada' : (corrigindoTreinoIA ? '✨ Corrigindo redação com IA...' : '✨ Finalizar e Corrigir com IA') }}
                 </button>
               </div>
             </div>
@@ -2136,7 +2160,7 @@
         <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Modalidade de Correção</label>
         <select v-model="formLancamento.modoCorrecao" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold">
           <option value="manual">✍️ Correção Manual pelo Professor</option>
-          <option value="ia">✨ Correção Assistida por IA (Gemini)</option>
+          <option value="ia" :disabled="!chaveGeminiGlobal">✨ Correção Assistida por IA (Gemini) {{ !chaveGeminiGlobal ? '(Requer API Key no Master)' : '' }}</option>
         </select>
       </div>
 
@@ -2182,8 +2206,8 @@
       <div class="space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-extrabold uppercase text-slate-700">Avaliação por Critérios (Total: {{ notaFinalCalculadaCorrecao }} pts)</span>
-          <button type="button" @click="avaliarComIA" :disabled="corrigindoIA" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold disabled:opacity-60">
-            {{ corrigindoIA ? '✨ Analisando texto...' : '✨ Sugerir Notas com IA' }}
+          <button type="button" @click="avaliarComIA" :disabled="corrigindoIA || !chaveGeminiGlobal" :title="!chaveGeminiGlobal ? 'Chave API do Gemini não configurada pelo Administrador Master' : 'Sugerir notas com IA'" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold disabled:opacity-50">
+            {{ !chaveGeminiGlobal ? '🔒 IA não configurada' : (corrigindoIA ? '✨ Analisando texto...' : '✨ Sugerir Notas com IA') }}
           </button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2460,6 +2484,9 @@
         buscaAlunoPendencia: '',
         modalFichaAluno: { visivel: false, aluno: null, turma: null },
         chaveGeminiGlobal: '',
+        modeloGeminiGlobal: 'gemini-2.5-flash',
+        testandoGeminiGlobal: false,
+        resultadoTesteGemini: null,
 
         // Estudante
         propostaAtivaEstudante: null,
@@ -2893,6 +2920,9 @@
           if (typeof dados.chaveGeminiGlobal === 'string') {
             this.chaveGeminiGlobal = dados.chaveGeminiGlobal;
           }
+          if (typeof dados.modeloGeminiGlobal === 'string' && dados.modeloGeminiGlobal.trim()) {
+            this.modeloGeminiGlobal = dados.modeloGeminiGlobal.trim();
+          }
 
           if (dados.generosGlobaisJson) {
             const parsedGen = JSON.parse(dados.generosGlobaisJson);
@@ -2931,12 +2961,13 @@
         this.versaoSyncLocal = Math.max(this.versaoSyncLocal + 1, Date.now());
         try {
           const token = await user.getIdToken();
-          const urlRest = `https://firestore.googleapis.com/v1/projects/plataformared2/databases/(default)/documents/artifacts/plataformared2/public/data/estado_geral/principal?updateMask.fieldPaths=escolasJson&updateMask.fieldPaths=adminsMasterJson&updateMask.fieldPaths=chaveGeminiGlobal&updateMask.fieldPaths=generosGlobaisJson&updateMask.fieldPaths=rubricasGlobaisJson&updateMask.fieldPaths=propostasGlobaisJson&updateMask.fieldPaths=versaoSync&updateMask.fieldPaths=atualizadoEm`;
+          const urlRest = `https://firestore.googleapis.com/v1/projects/plataformared2/databases/(default)/documents/artifacts/plataformared2/public/data/estado_geral/principal?updateMask.fieldPaths=escolasJson&updateMask.fieldPaths=adminsMasterJson&updateMask.fieldPaths=chaveGeminiGlobal&updateMask.fieldPaths=modeloGeminiGlobal&updateMask.fieldPaths=generosGlobaisJson&updateMask.fieldPaths=rubricasGlobaisJson&updateMask.fieldPaths=propostasGlobaisJson&updateMask.fieldPaths=versaoSync&updateMask.fieldPaths=atualizadoEm`;
           const bodyRest = {
             fields: {
               escolasJson: { stringValue: JSON.stringify(this.escolas) },
               adminsMasterJson: { stringValue: JSON.stringify(this.adminsMaster) },
               chaveGeminiGlobal: { stringValue: String(this.chaveGeminiGlobal || '') },
+              modeloGeminiGlobal: { stringValue: String(this.modeloGeminiGlobal || 'gemini-2.5-flash') },
               generosGlobaisJson: { stringValue: JSON.stringify(this.generosGlobais || []) },
               rubricasGlobaisJson: { stringValue: JSON.stringify(this.rubricasGlobais || []) },
               propostasGlobaisJson: { stringValue: JSON.stringify(this.propostasGlobais || []) },
@@ -4025,10 +4056,11 @@
         const atuaisValidas = Array.isArray(prop.turmasIds)
           ? prop.turmasIds.filter(id => permitidasIds.has(id))
           : [];
+        const modoSalvo = prop.modoCorrecao || 'manual';
         this.formLancamento = {
           turmasIds: atuaisValidas,
           prazo: prop.prazo || '',
-          modoCorrecao: prop.modoCorrecao || 'manual',
+          modoCorrecao: (modoSalvo === 'ia' && !this.chaveGeminiGlobal) ? 'manual' : modoSalvo,
           modoAvaliacao: Boolean(prop.modoAvaliacao),
           tempoLimiteMinutos: prop.tempoLimiteMinutos || 50
         };
@@ -4039,6 +4071,10 @@
         if (!prop) return;
         if (this.formLancamento.turmasIds.length === 0) {
           this.exibirToast('Selecione pelo menos uma turma para lançar.', 'erro');
+          return;
+        }
+        if (this.formLancamento.modoCorrecao === 'ia' && !this.chaveGeminiGlobal) {
+          this.exibirToast('A correção por IA requer uma chave API configurada pelo Administrador Master.', 'erro');
           return;
         }
         prop.turmasIds = [...this.formLancamento.turmasIds];
@@ -4075,24 +4111,24 @@
 
       async avaliarComIA() {
         if (!this.entregaEmCorrecao) return;
+        const chave = (this.chaveGeminiGlobal || '').trim();
+        const modelo = (this.modeloGeminiGlobal || 'gemini-2.5-flash').trim();
+        if (!chave) {
+          this.exibirToast('Chave API do Gemini não configurada. Solicite ao Administrador Master.', 'erro');
+          return;
+        }
         this.corrigindoIA = true;
         try {
-          const chave = (this.chaveGeminiGlobal || '').trim();
-          if (!chave) {
-            for (const c of this.formCorrecao.criterios) {
-              c.notaAtribuida = Math.round(Number(c.peso || 0) * 0.8);
-            }
-            this.formCorrecao.comentario = 'Boa estruturação temática e progressão coerente. Revise a pontuação e aprofunde o repertório sociocultural.';
-            this.exibirToast('Sugestão gerada em modo demonstração (configure a chave API no Painel Master).', 'info');
-            return;
-          }
           const prompt = `Avalie a redação abaixo segundo os critérios: ${JSON.stringify(this.formCorrecao.criterios)}. Retorne APENAS um JSON no formato {"notas":[n1,n2,...],"comentario":"texto curto"}. Redação: ${this.entregaEmCorrecao.texto}`;
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(chave)}`, {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent?key=${encodeURIComponent(chave)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
           });
           const data = await resp.json();
+          if (!resp.ok) {
+            throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+          }
           const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
           const match = raw.match(/\{[\s\S]*\}/);
           if (match) {
@@ -4106,12 +4142,76 @@
             }
             if (parsed.comentario) this.formCorrecao.comentario = parsed.comentario;
             this.exibirToast('Sugestão de correção gerada pela IA!');
+          } else {
+            throw new Error('Resposta inesperada do modelo Gemini.');
           }
         } catch (err) {
-          this.exibirToast('Não foi possível consultar a IA agora.', 'erro');
+          this.exibirToast('Erro ao consultar o Gemini: ' + (err.message || 'falha na requisição.'), 'erro');
         } finally {
           this.corrigindoIA = false;
         }
+      },
+
+      async salvarCorrecaoEntrega() {
+        if (!this.entregaEmCorrecao) return;
+        this.entregaEmCorrecao.status = 'corrigida';
+        this.entregaEmCorrecao.criteriosAvaliados = JSON.parse(JSON.stringify(this.formCorrecao.criterios));
+        this.entregaEmCorrecao.notaFinal = this.notaFinalCalculadaCorrecao;
+        this.entregaEmCorrecao.comentarioProfessor = this.formCorrecao.comentario;
+        this.entregaEmCorrecao.corrigidaEm = new Date().toISOString();
+        this.entregaEmCorrecao = null;
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Nota e devolutiva salvas na nuvem!');
+      },
+
+      abrirFichaAluno(aluno, turma) {
+        this.modalFichaAluno = { visivel: true, aluno, turma };
+      },
+
+      async testarChaveGeminiGlobal() {
+        const chave = (this.chaveGeminiGlobal || '').trim();
+        const modelo = (this.modeloGeminiGlobal || 'gemini-2.5-flash').trim();
+        if (!chave) {
+          this.resultadoTesteGemini = { ok: false, mensagem: '⚠️ Cole uma chave API antes de testar.' };
+          return;
+        }
+        this.testandoGeminiGlobal = true;
+        this.resultadoTesteGemini = null;
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent?key=${encodeURIComponent(chave)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: 'Responda apenas: OK' }] }]
+            })
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            throw new Error(data?.error?.message || `Erro HTTP ${resp.status}`);
+          }
+          const respostaTexto = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'OK';
+          this.resultadoTesteGemini = {
+            ok: true,
+            mensagem: `✅ Conexão validada com sucesso no modelo "${modelo}"! Resposta: "${respostaTexto.trim()}"`
+          };
+          this.exibirToast('API Gemini testada e aprovada!');
+        } catch (err) {
+          this.resultadoTesteGemini = {
+            ok: false,
+            mensagem: `❌ Falha no teste (${modelo}): ${err.message || 'Verifique a chave API e o nome do modelo.'}`
+          };
+          this.exibirToast('Falha ao testar API Gemini.', 'erro');
+        } finally {
+          this.testandoGeminiGlobal = false;
+        }
+      },
+
+      async salvarChaveGeminiGlobal() {
+        if (!this.modeloGeminiGlobal) {
+          this.modeloGeminiGlobal = 'gemini-2.5-flash';
+        }
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Configuração da API Gemini salva na nuvem!');
       },
 
       async salvarCorrecaoEntrega() {
@@ -4243,6 +4343,12 @@
 
       async enviarTreinoLivreParaIA() {
         if (!this.escolaAtiva || !this.propostaTreinoAtiva || !this.usuarioLogado) return;
+        const chave = (this.chaveGeminiGlobal || '').trim();
+        const modelo = (this.modeloGeminiGlobal || 'gemini-2.5-flash').trim();
+        if (!chave) {
+          this.exibirToast('A correção automática por IA ainda não foi configurada pelo Administrador da plataforma.', 'erro');
+          return;
+        }
         const palavras = this.contarPalavras(this.formTreinoEstudante.texto);
         if (palavras < (this.propostaTreinoAtiva.minPalavras || 1)) {
           this.exibirToast(`Sua redação precisa ter no mínimo ${this.propostaTreinoAtiva.minPalavras} palavras (atual: ${palavras}).`, 'erro');
@@ -4255,39 +4361,30 @@
             notaAtribuida: 0
           }));
           let comentarioIA = '';
-          const chave = (this.chaveGeminiGlobal || '').trim();
-
-          if (!chave) {
-            for (const c of criterios) {
-              c.notaAtribuida = Math.round(Number(c.peso || 0) * 0.8);
+          const prompt = `Você é um corretor especialista em redação escolar e ENEM. Avalie o texto abaixo sobre o tema "${this.propostaTreinoAtiva.titulo}" (${this.propostaTreinoAtiva.genero}) segundo os critérios: ${JSON.stringify(criterios)}. Retorne APENAS um JSON válido no formato {"notas":[n1,n2,...],"comentario":"devolutiva pedagógica detalhada com pontos fortes e sugestões de melhoria"}. Redação: ${this.formTreinoEstudante.texto}`;
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent?key=${encodeURIComponent(chave)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+          }
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const match = raw.match(/\{[\s\S]*\}/);
+          if (match) {
+            const parsed = JSON.parse(match[0]);
+            if (Array.isArray(parsed.notas)) {
+              criterios.forEach((c, i) => {
+                if (typeof parsed.notas[i] === 'number') {
+                  c.notaAtribuida = Math.min(Number(c.peso), Math.max(0, parsed.notas[i]));
+                }
+              });
             }
-            comentarioIA = 'Bom desenvolvimento temático e organização textual. Continue aprimorando a articulação entre os parágrafos e o repertório sociocultural.';
+            comentarioIA = parsed.comentario || 'Avaliação concluída pela IA.';
           } else {
-            const prompt = `Você é um corretor especialista em redação escolar e ENEM. Avalie o texto abaixo sobre o tema "${this.propostaTreinoAtiva.titulo}" (${this.propostaTreinoAtiva.genero}) segundo os critérios: ${JSON.stringify(criterios)}. Retorne APENAS um JSON válido no formato {"notas":[n1,n2,...],"comentario":"devolutiva pedagógica detalhada com pontos fortes e sugestões de melhoria"}. Redação: ${this.formTreinoEstudante.texto}`;
-            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(chave)}`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            });
-            const data = await resp.json();
-            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            const match = raw.match(/\{[\s\S]*\}/);
-            if (match) {
-              const parsed = JSON.parse(match[0]);
-              if (Array.isArray(parsed.notas)) {
-                criterios.forEach((c, i) => {
-                  if (typeof parsed.notas[i] === 'number') {
-                    c.notaAtribuida = Math.min(Number(c.peso), Math.max(0, parsed.notas[i]));
-                  }
-                });
-              }
-              comentarioIA = parsed.comentario || 'Avaliação concluída pela IA.';
-            } else {
-              for (const c of criterios) {
-                c.notaAtribuida = Math.round(Number(c.peso || 0) * 0.75);
-              }
-              comentarioIA = 'Texto avaliado automaticamente. Revise a coesão e aprofunde a argumentação.';
-            }
+            throw new Error('Não foi possível interpretar a resposta da IA.');
           }
 
           const notaFinal = criterios.reduce((s, c) => s + Number(c.notaAtribuida || 0), 0);
