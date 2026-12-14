@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v2.4.1</title>
+  <title>Portal de Redação — Plataforma Online v2.5</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v2.4.1' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v2.5' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -244,17 +244,17 @@
       <div v-if="abaMaster === 'escolas'" class="space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-xl font-extrabold text-slate-900">Instituições Cadastradas</h2>
-            <p class="text-xs text-slate-500">Gerencie escolas, gestores, status de assinatura ou acesse qualquer escola como suporte.</p>
+            <h2 class="text-xl font-extrabold text-slate-900">Instituições & Clientes Cadastrados</h2>
+            <p class="text-xs text-slate-500">Gerencie escolas regulares, cursinhos preparatórios e professores independentes cadastrados na plataforma.</p>
           </div>
-          <button @click="modalNovaEscola = true" class="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
-            + Cadastrar Nova Escola
+          <button @click="abrirModalNovaEscola" class="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+            + Cadastrar Nova Instituição
           </button>
         </div>
 
         <div v-if="escolas.length === 0" class="bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center">
-          <p class="text-sm font-semibold text-slate-700">Nenhuma escola cadastrada na nuvem ainda.</p>
-          <p class="text-xs text-slate-500 mt-1">Clique em "+ Cadastrar Nova Escola" acima para criar a primeira instituição.</p>
+          <p class="text-sm font-semibold text-slate-700">Nenhuma instituição cadastrada na nuvem ainda.</p>
+          <p class="text-xs text-slate-500 mt-1">Clique em "+ Cadastrar Nova Instituição" acima para criar o primeiro cliente.</p>
         </div>
 
         <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -270,9 +270,12 @@
                   <div>
                     <h3 class="font-extrabold text-sm text-slate-900">{{ esc.nome }}</h3>
                     <p class="text-xs text-slate-500">{{ esc.cidade || 'Instituição de Ensino' }}</p>
+                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
+                      {{ traduzirModalidadeInstituicao(esc.modalidade) }}
+                    </span>
                   </div>
                 </div>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0"
                   :class="esc.ativa !== false ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200'">
                   {{ esc.ativa !== false ? 'Ativa' : 'Suspensa' }}
                 </span>
@@ -280,7 +283,7 @@
 
               <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 space-y-1">
                 <div><strong>Equipe:</strong> {{ (esc.equipe || []).length }} membro(s)</div>
-                <div><strong>Turmas / Alunos:</strong> {{ (esc.turmas || []).length }} turma(s) • {{ contarAlunosEscola(esc) }} estudante(s)</div>
+                <div><strong>{{ (esc.modalidade || 'escola') === 'professor_independente' ? 'Grupos / Alunos:' : 'Turmas / Alunos:' }}</strong> {{ (esc.turmas || []).length }} turma(s) • {{ contarAlunosEscola(esc) }} estudante(s)</div>
                 <div><strong>Propostas / Redações:</strong> {{ (esc.propostas || []).length }} proposta(s) • {{ (esc.entregas || []).filter(e => e.status !== 'rascunho').length }} entrega(s)</div>
               </div>
             </div>
@@ -706,13 +709,23 @@
           </div>
 
           <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 max-w-2xl">
-            <h2 class="text-lg font-extrabold text-slate-900">Identidade Visual da Escola</h2>
-            <p class="text-xs text-slate-500 mt-1 mb-5">Personalize o nome institucional, logotipo e cor principal exibidos para professores e estudantes.</p>
+            <h2 class="text-lg font-extrabold text-slate-900">Identidade Visual & Modalidade</h2>
+            <p class="text-xs text-slate-500 mt-1 mb-5">Personalize o nome institucional, modalidade de ensino, logotipo e cor principal exibidos para professores e estudantes.</p>
 
             <div class="space-y-4">
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Instituição</label>
-                <input v-model.trim="escolaAtiva.nome" @change="salvarEstadoNaNuvem" type="text" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-sm" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Instituição / Titular</label>
+                  <input v-model.trim="escolaAtiva.nome" @change="salvarEstadoNaNuvem" type="text" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Modalidade da Instituição</label>
+                  <select v-model="escolaAtiva.modalidade" @change="salvarEstadoNaNuvem" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800">
+                    <option value="escola">🏫 Escola Regular (Ensino Fundamental / Médio)</option>
+                    <option value="cursinho">🎯 Cursinho Pré-Vestibular / Preparatório</option>
+                    <option value="professor_independente">👩‍🏫 Professor Independente / Mentoria</option>
+                  </select>
+                </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -1852,67 +1865,72 @@
   <div v-if="modalAnosLetivos" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900">📅 Anos Letivos da Instituição</h3>
+        <h3 class="text-base font-extrabold text-slate-900">📅 Anos / Ciclos Letivos da Instituição</h3>
         <button @click="modalAnosLetivos = false" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-500">Ao arquivar um ano letivo, os alunos daquele ano perdem o acesso de login, os formandos da <strong>3ª Série</strong> são marcados automaticamente como <strong>Inativos</strong>, e a equipe escolar mantém acesso completo ao histórico.</p>
+      <p v-if="(escolaAtiva?.modalidade || 'escola') === 'escola'" class="text-xs text-slate-500">
+        Ao arquivar um ano letivo na modalidade <strong>Escola Regular</strong>, os alunos daquele ano perdem o acesso de login, os formandos da <strong>3ª Série</strong> são marcados automaticamente como <strong>Inativos</strong>, e a equipe escolar mantém acesso completo ao histórico.
+      </p>
+      <p v-else class="text-xs text-slate-500">
+        Na modalidade <strong>{{ traduzirModalidadeInstituicao(escolaAtiva?.modalidade) }}</strong>, arquivar um ciclo encerra o acesso às turmas daquele período <strong>sem inativar automaticamente</strong> os estudantes da base.
+      </p>
       <div class="space-y-2 max-h-60 overflow-y-auto">
         <div v-for="ano in anosLetivosDisponiveis" :key="ano" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
           <div>
             <span class="font-extrabold text-slate-900 text-sm">Ano Letivo {{ ano }}</span>
-            <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold"
-              :class="isAnoArquivado(ano) ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'">
-              {{ isAnoArquivado(ano) ? 'Arquivado' : 'Ativo' }}
-            </span>
-          </div>
-          <button @click="alternarArquivamentoAno(ano)" class="px-3 py-1.5 rounded-xl border font-semibold transition"
-            :class="isAnoArquivado(ano) ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-amber-300 text-amber-800 hover:bg-amber-50'">
-            {{ isAnoArquivado(ano) ? 'Reativar Ano' : 'Arquivar Ano' }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: CONFIGURAÇÕES DA CONTA (ENGRENAGEM UNIVERSAL) -->
-  <div v-if="modalMinhaConta" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+  <!-- MODAL: CADASTRAR NOVA ESCOLA (ADMIN MASTER) -->
+  <div v-if="modalNovaEscola" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <h3 class="text-lg font-extrabold text-slate-900">Cadastrar Nova Instituição</h3>
+      <form @submit.prevent="criarNovaEscola" class="space-y-3">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">⚙️ Configurações da Minha Conta</h3>
-          <p class="text-xs text-slate-500">{{ traduzirPerfil(perfilAtivo) }}</p>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Modalidade da Instituição</label>
+          <select v-model="formNovaEscola.modalidade" class="w-full px-3.5 py-2.5 rounded-xl bg-blue-50/70 border border-blue-300 text-xs font-bold text-slate-900">
+            <option value="escola">🏫 Escola Regular (Ensino Fundamental / Médio)</option>
+            <option value="cursinho">🎯 Cursinho Pré-Vestibular / Preparatório</option>
+            <option value="professor_independente">👩‍🏫 Professor Independente / Mentoria</option>
+          </select>
+          <p class="text-[11px] text-slate-500 mt-1">
+            {{ formNovaEscola.modalidade === 'escola' ? 'Inativa automaticamente formandos da 3ª Série ao arquivar o ano letivo.' : (formNovaEscola.modalidade === 'cursinho' ? 'Sem arquivamento automático de formandos ao encerrar ciclos.' : 'Titular já recebe acesso combinado de Gestor + Professor, sem inativação automática de formandos.') }}
+          </p>
         </div>
-        <button @click="modalMinhaConta = false" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
-      </div>
-      <form @submit.prevent="salvarMinhaConta" class="space-y-3">
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome Completo</label>
-          <input v-model.trim="formMinhaConta.nome" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm" />
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">{{ formNovaEscola.modalidade === 'professor_independente' ? 'Nome do Curso / Mentoria' : 'Nome da Instituição' }}</label>
+          <input v-model.trim="formNovaEscola.nome" type="text" required :placeholder="formNovaEscola.modalidade === 'professor_independente' ? 'Ex.: Mentoria Redação Nota 1000 — Prof. Assis' : 'Ex.: Colégio Estadual Modelo'" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Usuário de Acesso</label>
-            <input :value="formMinhaConta.usuario" type="text" disabled class="w-full px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-mono text-slate-500" />
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Cidade / UF</label>
+            <input v-model.trim="formNovaEscola.cidade" type="text" placeholder="Ex.: Curitiba - PR" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Data de Nascimento</label>
-            <input v-model="formMinhaConta.dataNascimento" type="date" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Cor Institucional</label>
+            <input v-model="formNovaEscola.corPrimaria" type="color" class="w-full h-9 rounded-xl border border-slate-300 cursor-pointer" />
           </div>
         </div>
-        <div v-if="perfilAtivo !== 'master'">
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">E-mail (Google / Recuperação)</label>
-          <input v-model.trim="formMinhaConta.email" type="email" placeholder="seuemail@gmail.com" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
-        </div>
-        <div v-if="perfilAtivo !== 'master'" class="pt-2 border-t border-slate-100 space-y-2.5">
-          <div class="text-xs font-bold text-slate-700">Alterar Senha de Acesso (deixe em branco para manter a atual):</div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <input v-model="formMinhaConta.novaSenha" type="password" minlength="4" placeholder="Nova senha" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
-            <input v-model="formMinhaConta.confirmarSenha" type="password" minlength="4" placeholder="Confirmar senha" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Logotipo (Upload ou URL)</label>
+          <div class="flex items-center gap-2">
+            <label class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer whitespace-nowrap">
+              📁 Escolher Imagem
+              <input type="file" accept="image/*" @change="processarUploadLogo($event, formNovaEscola)" class="hidden" />
+            </label>
+            <input v-model.trim="formNovaEscola.logoUrl" type="text" placeholder="ou cole https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
           </div>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" @click="modalMinhaConta = false" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Salvar Alterações</button>
+        <div class="pt-2 border-t border-slate-100">
+          <p class="text-xs font-bold text-slate-700 mb-2">
+            {{ formNovaEscola.modalidade === 'professor_independente' ? 'Professor Titular (Gestor + Professor):' : 'Primeiro Gestor Escolar:' }}
+          </p>
+          <div class="space-y-2.5">
+            <input v-model.trim="formNovaEscola.gestorNome" type="text" required placeholder="Nome completo" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+            <input v-model.trim="formNovaEscola.gestorEmail" type="email" required placeholder="E-mail (Google ou login)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+            <input v-model="formNovaEscola.gestorSenha" type="text" required placeholder="Senha provisória" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" @click="modalNovaEscola = false" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Criar Instituição</button>
         </div>
       </form>
     </div>
@@ -2595,7 +2613,7 @@
 
         // Modais Admin Master
         modalNovaEscola: false,
-        formNovaEscola: { nome: '', cidade: '', corPrimaria: '#1e40af', logoUrl: '', gestorNome: '', gestorEmail: '', gestorSenha: '123' },
+        formNovaEscola: { modalidade: 'escola', nome: '', cidade: '', corPrimaria: '#1e40af', logoUrl: '', gestorNome: '', gestorEmail: '', gestorSenha: '123' },
         modalGestoresEscola: { visivel: false, escola: null },
         formNovoGestorMaster: { nome: '', email: '', senha: '123' },
         formNovoMaster: { nome: '', email: '' },
@@ -3205,6 +3223,45 @@
         return mapa[perfil] || perfil;
       },
 
+      traduzirModalidadeInstituicao(modalidade) {
+        const mapa = {
+          escola: '🏫 Escola Regular',
+          cursinho: '🎯 Cursinho Preparatório',
+          professor_independente: '👩‍🏫 Professor Independente'
+        };
+        return mapa[modalidade || 'escola'] || '🏫 Escola Regular';
+      },
+
+      buscarVinculosExistentesUsuario(email, usuario = '', ignorarEscolaId = null) {
+        const emailLower = (email || '').trim().toLowerCase();
+        const usrLower = (usuario || '').trim().toLowerCase();
+        const encontrados = [];
+
+        if (emailLower && this.adminsMaster.some(a => (a.email || '').toLowerCase() === emailLower)) {
+          encontrados.push('Administração Master (Admin Master)');
+        }
+
+        for (const esc of (this.escolas || [])) {
+          if (ignorarEscolaId && esc.id === ignorarEscolaId) continue;
+          const m = (esc.equipe || []).find(eq =>
+            (emailLower && (eq.email || '').toLowerCase() === emailLower) ||
+            (usrLower && (eq.usuario || '').toLowerCase() === usrLower)
+          );
+          if (m) {
+            const funcoes = (m.perfis || []).map(p => this.traduzirPerfil(p)).join(' + ');
+            encontrados.push(`${esc.nome} (${funcoes})`);
+          }
+          const al = (esc.estudantes || []).find(st =>
+            (emailLower && (st.email || '').toLowerCase() === emailLower) ||
+            (usrLower && (st.usuario || '').toLowerCase() === usrLower)
+          );
+          if (al) {
+            encontrados.push(`${esc.nome} (Estudante)`);
+          }
+        }
+        return encontrados;
+      },
+
       normalizarBaseUsuario(nomeCompleto) {
         const partes = (nomeCompleto || '')
           .normalize('NFD')
@@ -3470,16 +3527,19 @@
           this.exibirToast(`Ano letivo ${anoStr} reativado!`);
         } else {
           this.escolaAtiva.anosArquivados.push(anoStr);
-          // Inativa automaticamente os formandos da 3ª Série deste ano letivo
+          // Inativa automaticamente os formandos da 3ª Série APENAS na modalidade Escola Regular
           let formandosInativados = 0;
-          const regexTerceiraSerie = /(3[ªa°]?\s*s[ée]rie|3[ªa°]?\s*ano\s*(do\s*)?e\.?m\.?|terceir[ao]\s*s[ée]rie)/i;
-          for (const turma of (this.escolaAtiva.turmas || [])) {
-            if (String(turma.anoLetivo || '2026') === anoStr && regexTerceiraSerie.test(turma.nome || '')) {
-              for (const estId of (turma.alunoIds || [])) {
-                const est = this.escolaAtiva.estudantes.find(e => e.id === estId);
-                if (est && est.ativo !== false) {
-                  est.ativo = false;
-                  formandosInativados++;
+          const modalidadeAtual = this.escolaAtiva.modalidade || 'escola';
+          if (modalidadeAtual === 'escola') {
+            const regexTerceiraSerie = /(3[ªa°]?\s*s[ée]rie|3[ªa°]?\s*ano\s*(do\s*)?e\.?m\.?|terceir[ao]\s*s[ée]rie)/i;
+            for (const turma of (this.escolaAtiva.turmas || [])) {
+              if (String(turma.anoLetivo || '2026') === anoStr && regexTerceiraSerie.test(turma.nome || '')) {
+                for (const estId of (turma.alunoIds || [])) {
+                  const est = this.escolaAtiva.estudantes.find(e => e.id === estId);
+                  if (est && est.ativo !== false) {
+                    est.ativo = false;
+                    formandosInativados++;
+                  }
                 }
               }
             }
@@ -3553,39 +3613,111 @@
         const usuarioFinal = usuarioDesejado || this.gerarUsuarioEquipeUnico(this.formMembro.nome, ignorarId);
         const turmasVinculadas = this.formMembro.perfis.includes('professor') ? [...(this.formMembro.turmasIds || [])] : [];
 
-        if (this.membroEmEdicao) {
-          this.membroEmEdicao.nome = this.formMembro.nome;
-          this.membroEmEdicao.usuario = usuarioFinal;
-          this.membroEmEdicao.email = this.formMembro.email.toLowerCase();
-          this.membroEmEdicao.senha = this.formMembro.senha;
-          this.membroEmEdicao.perfis = [...this.formMembro.perfis];
-          this.membroEmEdicao.turmasIds = turmasVinculadas;
-        } else {
-          this.escolaAtiva.equipe.push({
-            id: 'eq_' + Date.now(),
-            nome: this.formMembro.nome,
-            usuario: usuarioFinal,
-            email: this.formMembro.email.toLowerCase(),
-            senha: this.formMembro.senha,
-            perfis: [...this.formMembro.perfis],
-            turmasIds: turmasVinculadas
-          });
+        const executarGravacaoMembro = async () => {
+          if (this.membroEmEdicao) {
+            this.membroEmEdicao.nome = this.formMembro.nome;
+            this.membroEmEdicao.usuario = usuarioFinal;
+            this.membroEmEdicao.email = this.formMembro.email.toLowerCase();
+            this.membroEmEdicao.senha = this.formMembro.senha;
+            this.membroEmEdicao.perfis = [...this.formMembro.perfis];
+            this.membroEmEdicao.turmasIds = turmasVinculadas;
+          } else {
+            this.escolaAtiva.equipe.push({
+              id: 'eq_' + Date.now(),
+              nome: this.formMembro.nome,
+              usuario: usuarioFinal,
+              email: this.formMembro.email.toLowerCase(),
+              senha: this.formMembro.senha,
+              perfis: [...this.formMembro.perfis],
+              turmasIds: turmasVinculadas
+            });
+          }
+          this.modalMembroEquipe = false;
+          await this.salvarEstadoNaNuvem();
+          this.exibirToast(`Membro salvo! Usuário rápido: ${usuarioFinal}`);
+        };
+
+        if (!this.membroEmEdicao) {
+          const vinculosPrevios = this.buscarVinculosExistentesUsuario(this.formMembro.email, usuarioFinal, this.escolaAtiva.id);
+          if (vinculosPrevios.length > 0) {
+            this.abrirConfirmacao(
+              'Usuário Já Cadastrado na Plataforma',
+              `O usuário "${this.formMembro.nome}" (${this.formMembro.email}) já está cadastrado na plataforma em outra Instituição/Função: ${vinculosPrevios.join('; ')}. Confirmar este novo vínculo?`,
+              executarGravacaoMembro
+            );
+            return;
+          }
         }
-        this.modalMembroEquipe = false;
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast(`Membro salvo! Usuário rápido: ${usuarioFinal}`);
+
+        await executarGravacaoMembro();
+      },
+      abrirModalNovaEscola() {
+        this.formNovaEscola = {
+          modalidade: 'escola',
+          nome: '',
+          cidade: '',
+          corPrimaria: '#1e40af',
+          logoUrl: '',
+          gestorNome: '',
+          gestorEmail: '',
+          gestorSenha: '123'
+        };
+        this.modalNovaEscola = true;
       },
 
-      confirmarRemoverMembro(m) {
-        this.abrirConfirmacao(
-          'Remover Membro da Equipe',
-          `Deseja realmente remover ${m.nome} desta escola?`,
-          async () => {
-            this.escolaAtiva.equipe = this.escolaAtiva.equipe.filter(item => item.id !== m.id);
-            await this.salvarEstadoNaNuvem();
-            this.exibirToast('Membro removido da equipe.');
-          }
-        );
+      async criarNovaEscola() {
+        if (!this.formNovaEscola.nome || !this.formNovaEscola.gestorEmail) return;
+
+        const executarCriacaoEscola = async () => {
+          const usuarioGestor = this.gerarUsuarioEquipeUnico(this.formNovaEscola.gestorNome);
+          const modalidade = this.formNovaEscola.modalidade || 'escola';
+          const perfisIniciais = modalidade === 'professor_independente'
+            ? ['gestor', 'professor']
+            : ['gestor'];
+          const novaEsc = {
+            id: 'esc_' + Date.now(),
+            modalidade,
+            nome: this.formNovaEscola.nome,
+            cidade: this.formNovaEscola.cidade || '',
+            corPrimaria: this.formNovaEscola.corPrimaria || '#1e40af',
+            logoUrl: this.formNovaEscola.logoUrl || '',
+            ativa: true,
+            anosArquivados: [],
+            estudantes: [],
+            equipe: [
+              {
+                id: 'eq_' + Date.now(),
+                nome: this.formNovaEscola.gestorNome,
+                usuario: usuarioGestor,
+                email: this.formNovaEscola.gestorEmail.toLowerCase(),
+                senha: this.formNovaEscola.gestorSenha || '123',
+                perfis: perfisIniciais,
+                turmasIds: []
+              }
+            ],
+            turmas: [],
+            propostas: [],
+            entregas: [],
+            alertas: []
+          };
+          this.escolas.push(novaEsc);
+          this.modalNovaEscola = false;
+          this.formNovaEscola = { modalidade: 'escola', nome: '', cidade: '', corPrimaria: '#1e40af', logoUrl: '', gestorNome: '', gestorEmail: '', gestorSenha: '123' };
+          await this.salvarEstadoNaNuvem();
+          this.exibirToast('Instituição cadastrada com sucesso!');
+        };
+
+        const vinculosPrevios = this.buscarVinculosExistentesUsuario(this.formNovaEscola.gestorEmail);
+        if (vinculosPrevios.length > 0) {
+          this.abrirConfirmacao(
+            'Usuário Já Cadastrado na Plataforma',
+            `O usuário "${this.formNovaEscola.gestorNome}" (${this.formNovaEscola.gestorEmail}) já está cadastrado na plataforma em outra Instituição/Função: ${vinculosPrevios.join('; ')}. Confirmar este novo vínculo?`,
+            executarCriacaoEscola
+          );
+          return;
+        }
+
+        await executarCriacaoEscola();
       },
 
       abrirModalNovaTurma() {
@@ -5161,23 +5293,38 @@
         const esc = this.modalGestoresEscola.escola;
         if (!esc || !this.formNovoGestorMaster.nome || !this.formNovoGestorMaster.email) return;
         const emailLower = this.formNovoGestorMaster.email.toLowerCase();
-        const existente = esc.equipe.find(m => (m.email || '').toLowerCase() === emailLower);
-        if (existente) {
-          if (!existente.perfis.includes('gestor')) existente.perfis.push('gestor');
-        } else {
-          esc.equipe.push({
-            id: 'eq_' + Date.now(),
-            nome: this.formNovoGestorMaster.nome,
-            usuario: this.gerarUsuarioEquipeUnico(this.formNovoGestorMaster.nome),
-            email: emailLower,
-            senha: this.formNovoGestorMaster.senha || '123',
-            perfis: ['gestor'],
-            turmasIds: []
-          });
+
+        const executarAdicaoGestor = async () => {
+          const existente = esc.equipe.find(m => (m.email || '').toLowerCase() === emailLower);
+          if (existente) {
+            if (!existente.perfis.includes('gestor')) existente.perfis.push('gestor');
+          } else {
+            esc.equipe.push({
+              id: 'eq_' + Date.now(),
+              nome: this.formNovoGestorMaster.nome,
+              usuario: this.gerarUsuarioEquipeUnico(this.formNovoGestorMaster.nome),
+              email: emailLower,
+              senha: this.formNovoGestorMaster.senha || '123',
+              perfis: (esc.modalidade === 'professor_independente') ? ['gestor', 'professor'] : ['gestor'],
+              turmasIds: []
+            });
+          }
+          this.formNovoGestorMaster = { nome: '', email: '', senha: '123' };
+          await this.salvarEstadoNaNuvem();
+          this.exibirToast('Gestor adicionado à instituição!');
+        };
+
+        const vinculosPrevios = this.buscarVinculosExistentesUsuario(emailLower, '', esc.id);
+        if (vinculosPrevios.length > 0) {
+          this.abrirConfirmacao(
+            'Usuário Já Cadastrado na Plataforma',
+            `O usuário "${this.formNovoGestorMaster.nome}" (${emailLower}) já está cadastrado na plataforma em outra Instituição/Função: ${vinculosPrevios.join('; ')}. Confirmar este novo vínculo?`,
+            executarAdicaoGestor
+          );
+          return;
         }
-        this.formNovoGestorMaster = { nome: '', email: '', senha: '123' };
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast('Gestor adicionado à escola!');
+
+        await executarAdicaoGestor();
       },
 
       async removerGestorPeloMaster(membro) {
