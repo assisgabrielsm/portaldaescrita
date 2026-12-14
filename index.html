@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v1.7.1</title>
+  <title>Portal de Redação — Plataforma Online v1.8</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v1.7.1' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v1.8' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -224,6 +224,10 @@
           :class="abaMaster === 'escolas' ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-slate-800'">
           🏫 Escolas Clientes ({{ escolas.length }})
         </button>
+        <button @click="abaMaster = 'catalogo'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+          :class="abaMaster === 'catalogo' ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-slate-800'">
+          📚 Gêneros & Rubricas Padrão
+        </button>
         <button @click="abaMaster = 'backup'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
           :class="abaMaster === 'backup' ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-slate-800'">
           👑 Administradores Master & Nuvem
@@ -244,70 +248,54 @@
           </button>
         </div>
 
-        <div v-if="escolas.length === 0" class="bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center">
-          <p class="text-sm font-semibold text-slate-700">Nenhuma escola cadastrada ainda.</p>
-          <p class="text-xs text-slate-500 mt-1">Clique em "+ Cadastrar Nova Escola" para começar.</p>
+      <!-- ABA: GÊNEROS TEXTUAIS & RUBRICAS PADRÃO DA PLATAFORMA -->
+      <div v-if="abaMaster === 'catalogo'" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Gêneros Globais -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">📚 Gêneros Textuais Padrão</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Todo gênero cadastrado aqui aparece automaticamente para todas as escolas.</p>
+          </div>
+          <form @submit.prevent="adicionarGeneroGlobal" class="flex gap-2">
+            <input v-model.trim="formNovoGeneroGlobal" type="text" required placeholder="Ex.: Carta do Leitor, Conto..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">+ Adicionar</button>
+          </form>
+          <div class="space-y-1.5 max-h-96 overflow-y-auto">
+            <div v-for="(gen, idx) in generosGlobais" :key="gen + '_' + idx" class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-800">{{ gen }}</span>
+              <button @click="removerGeneroGlobal(idx)" class="text-red-600 hover:underline font-semibold">Remover</button>
+            </div>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          <div v-for="esc in escolas" :key="esc.id" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
+        <!-- Modelos de Rubricas Globais -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="h-2.5 w-full" :style="{ backgroundColor: esc.corPrimaria || '#1e40af' }"></div>
-              <div class="p-5">
-                <div class="flex items-start justify-between gap-3">
-                  <div class="flex items-center gap-3">
-                    <img v-if="esc.logoUrl" :src="esc.logoUrl" @error="esc.logoUrl = ''" class="w-11 h-11 rounded-2xl object-contain border border-slate-200 bg-white p-1" />
-                    <div v-else class="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-extrabold text-sm" :style="{ backgroundColor: esc.corPrimaria || '#1e40af' }">
-                      {{ esc.nome.substring(0, 2).toUpperCase() }}
-                    </div>
-                    <div>
-                      <h3 class="font-bold text-slate-900 text-sm leading-snug">{{ esc.nome }}</h3>
-                      <p class="text-xs text-slate-500">{{ esc.cidade || 'Brasil' }}</p>
-                    </div>
-                  </div>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
-                    :class="esc.ativa ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200'">
-                    {{ esc.ativa ? 'Ativa' : 'Suspensa' }}
-                  </span>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100 text-center">
-                  <div class="bg-slate-50 rounded-xl p-2">
-                    <div class="text-sm font-extrabold text-slate-900">{{ esc.equipe.length }}</div>
-                    <div class="text-[10px] text-slate-500 uppercase font-semibold">Equipe</div>
-                  </div>
-                  <div class="bg-slate-50 rounded-xl p-2">
-                    <div class="text-sm font-extrabold text-slate-900">{{ esc.turmas.length }}</div>
-                    <div class="text-[10px] text-slate-500 uppercase font-semibold">Turmas</div>
-                  </div>
-                  <div class="bg-slate-50 rounded-xl p-2">
-                    <div class="text-sm font-extrabold text-slate-900">{{ contarAlunosEscola(esc) }}</div>
-                    <div class="text-[10px] text-slate-500 uppercase font-semibold">Alunos</div>
-                  </div>
-                </div>
-              </div>
+              <h2 class="text-base font-extrabold text-slate-900">📋 Modelos de Rubricas / Critérios Padrão</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Modelos pré-configurados disponíveis no menu suspenso de todas as escolas.</p>
             </div>
-
-            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap gap-1.5">
-                <button @click="abrirModalGestoresMaster(esc)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
-                  Gestores
-                </button>
-                <button @click="alternarStatusEscola(esc)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold"
-                  :class="esc.ativa ? 'text-amber-700' : 'text-emerald-700'">
-                  {{ esc.ativa ? 'Suspender' : 'Reativar' }}
-                </button>
-                <button
-                  @click="confirmarExclusaoEscola(esc)"
-                  :title="esc.turmas.length > 0 ? 'Exclua as turmas antes de excluir esta escola' : 'Excluir escola'"
-                  :class="esc.turmas.length > 0 ? 'opacity-50 cursor-not-allowed bg-slate-100 border-slate-200 text-slate-400' : 'bg-red-50 border-red-200 hover:bg-red-100 text-red-700'"
-                  class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition">
-                  🗑️ Excluir
-                </button>
+            <button @click="abrirModalRubricaCatalogo('global', null)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">
+              + Novo Modelo de Rubrica
+            </button>
+          </div>
+          <div class="space-y-3 max-h-[28rem] overflow-y-auto">
+            <div v-for="rub in rubricasGlobais" :key="rub.id" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-sm text-slate-900">{{ rub.nome }}</div>
+                  <div class="text-[11px] text-slate-500">{{ rub.criterios.length }} critério(s) • Total padrão: {{ rub.criterios.reduce((s, c) => s + Number(c.peso || 0), 0) }} pts</div>
+                </div>
+                <div class="flex gap-1.5">
+                  <button @click="abrirModalRubricaCatalogo('global', rub)" class="px-2.5 py-1 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">Editar</button>
+                  <button @click="removerRubricaCatalogo('global', rub)" class="px-2.5 py-1 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-xs font-semibold text-red-700">Excluir</button>
+                </div>
               </div>
-              <button @click="entrarSuporteEscola(esc)" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-semibold transition">
-                Acessar como Suporte →
-              </button>
+              <div class="flex flex-wrap gap-1.5">
+                <span v-for="c in rub.criterios" :key="c.id" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-600">
+                  {{ c.nome }} ({{ c.peso }} pts)
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -833,10 +821,18 @@
               <h2 class="text-lg font-extrabold text-slate-900">Banco de Propostas e Rubricas</h2>
               <p class="text-xs text-slate-500">Crie propostas com formatação rica, compartilhe com colegas da escola, reutilize e lance com correção Manual ou IA.</p>
             </div>
-            <button @click="abrirEditorNovaProposta" class="px-4 py-2.5 rounded-2xl text-white text-xs font-bold shadow-sm"
-              :style="{ backgroundColor: escolaAtiva.corPrimaria || '#1e40af' }">
-              + Criar Nova Proposta
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button @click="modalGerenciarGenerosEscola = true" class="px-3.5 py-2.5 rounded-2xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
+                📚 Gerenciar Gêneros Textuais
+              </button>
+              <button @click="modalGerenciarRubricasEscola = true" class="px-3.5 py-2.5 rounded-2xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
+                📋 Gerenciar Rubricas/Critérios
+              </button>
+              <button @click="abrirEditorNovaProposta" class="px-4 py-2.5 rounded-2xl text-white text-xs font-bold shadow-sm"
+                :style="{ backgroundColor: escolaAtiva.corPrimaria || '#1e40af' }">
+                + Criar Nova Proposta
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -1548,12 +1544,7 @@
         <div>
           <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Gênero Textual</label>
           <select v-model="formProposta.genero" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm">
-            <option>Dissertação-Argumentativa (ENEM)</option>
-            <option>Artigo de Opinião</option>
-            <option>Crônica</option>
-            <option>Carta Aberta</option>
-            <option>Notícia / Reportagem</option>
-            <option>Resenha Crítica</option>
+            <option v-for="gen in todosGenerosDisponiveis" :key="gen" :value="gen">{{ gen }}</option>
           </select>
         </div>
       </div>
@@ -1613,12 +1604,17 @@
       <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-extrabold uppercase text-slate-700">Rubrica / Critérios de Avaliação (Total: {{ formProposta.rubrica.reduce((s, c) => s + Number(c.peso || 0), 0) }} pts)</span>
-          <div class="flex gap-1.5">
-            <button type="button" @click="aplicarModeloRubrica('enem')" class="px-2.5 py-1 rounded-xl bg-white border border-slate-300 text-[11px] font-semibold">Modelo ENEM (1000)</button>
-            <button type="button" @click="aplicarModeloRubrica('escolar')" class="px-2.5 py-1 rounded-xl bg-white border border-slate-300 text-[11px] font-semibold">Modelo Escolar (100)</button>
-            <button type="button" @click="adicionarCriterioRubrica" class="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-[11px] font-semibold">+ Critério</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <select v-model="modeloRubricaSelecionadoId" @change="aplicarModeloRubricaPorId(modeloRubricaSelecionadoId)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-700 max-w-xs">
+              <option value="">-- Carregar modelo de rubrica --</option>
+              <option v-for="rub in todasRubricasDisponiveis" :key="rub.id" :value="rub.id">
+                {{ rub.nome }} ({{ rub.criterios.reduce((s, c) => s + Number(c.peso || 0), 0) }} pts)
+              </option>
+            </select>
+            <button type="button" @click="adicionarCriterioRubrica" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-semibold">+ Critério</button>
           </div>
         </div>
+        <p class="text-[11px] text-slate-500">Você pode alterar livremente o nome, a descrição e a pontuação de cada critério abaixo para adequar à sua avaliação.</p>
         <div class="space-y-2">
           <div v-for="(crit, idx) in formProposta.rubrica" :key="crit.id" class="grid grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-slate-200">
             <input v-model="crit.nome" type="text" placeholder="Nome do critério" class="col-span-4 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold" />
@@ -1633,6 +1629,132 @@
         <button type="button" @click="modalEditorProposta = false" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
         <button type="button" @click="salvarPropostaNoBanco" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">💾 Salvar Proposta no Banco</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GERENCIAR GÊNEROS TEXTUAIS DA ESCOLA -->
+  <div v-if="modalGerenciarGenerosEscola" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">📚 Gerenciar Gêneros Textuais</h3>
+          <p class="text-xs text-slate-500">Gêneros padrão da plataforma + gêneros adicionais desta escola.</p>
+        </div>
+        <button @click="modalGerenciarGenerosEscola = false" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+
+      <form @submit.prevent="adicionarGeneroEscola" class="flex gap-2">
+        <input v-model.trim="formNovoGeneroEscola" type="text" required placeholder="Cadastrar novo gênero para esta escola..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">+ Adicionar</button>
+      </form>
+
+      <div class="flex-1 overflow-y-auto space-y-1.5 pr-1">
+        <div v-for="gen in generosGlobais" :key="'glob_' + gen" class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-800">{{ gen }}</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold">Padrão da Plataforma</span>
+        </div>
+        <div v-for="(gen, idx) in (escolaAtiva?.generosPersonalizados || [])" :key="'esc_' + gen + '_' + idx" class="px-3.5 py-2.5 rounded-xl bg-emerald-50/50 border border-emerald-200 flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-900">{{ gen }}</span>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Da Escola</span>
+            <button @click="removerGeneroEscola(idx)" class="text-red-600 hover:underline font-semibold">Remover</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GERENCIAR RUBRICAS / CRITÉRIOS DA ESCOLA -->
+  <div v-if="modalGerenciarRubricasEscola" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">📋 Gerenciar Rubricas / Critérios</h3>
+          <p class="text-xs text-slate-500">Modelos padrão da plataforma e modelos personalizados criados para esta escola.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button @click="abrirModalRubricaCatalogo('escola', null)" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">
+            + Novo Modelo
+          </button>
+          <button @click="modalGerenciarRubricasEscola = false" class="text-slate-400 hover:text-slate-700 font-bold px-1">✕</button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-3 pr-1">
+        <div v-for="rub in rubricasGlobais" :key="'rglob_' + rub.id" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                <span>{{ rub.nome }}</span>
+                <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold">Padrão da Plataforma</span>
+              </div>
+              <div class="text-[11px] text-slate-500">Total padrão: {{ rub.criterios.reduce((s, c) => s + Number(c.peso || 0), 0) }} pts</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span v-for="c in rub.criterios" :key="c.id" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-600">
+              {{ c.nome }} ({{ c.peso }} pts)
+            </span>
+          </div>
+        </div>
+
+        <div v-for="rub in (escolaAtiva?.rubricasPersonalizadas || [])" :key="'resc_' + rub.id" class="p-4 rounded-2xl bg-emerald-50/40 border border-emerald-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                <span>{{ rub.nome }}</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Da Escola</span>
+              </div>
+              <div class="text-[11px] text-slate-500">Total padrão: {{ rub.criterios.reduce((s, c) => s + Number(c.peso || 0), 0) }} pts</div>
+            </div>
+            <div class="flex gap-1.5">
+              <button @click="abrirModalRubricaCatalogo('escola', rub)" class="px-2.5 py-1 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">Editar</button>
+              <button @click="removerRubricaCatalogo('escola', rub)" class="px-2.5 py-1 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-xs font-semibold text-red-700">Excluir</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span v-for="c in rub.criterios" :key="c.id" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-600">
+              {{ c.nome }} ({{ c.peso }} pts)
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CRIAR / EDITAR MODELO DE RUBRICA (MASTER OU ESCOLA) -->
+  <div v-if="modalRubricaCatalogo.visivel" class="fixed inset-0 z-[60] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900">
+          {{ modalRubricaCatalogo.emEdicaoId ? 'Editar Modelo de Rubrica' : 'Novo Modelo de Rubrica' }}
+        </h3>
+        <button @click="modalRubricaCatalogo.visivel = false" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <form @submit.prevent="salvarRubricaCatalogo" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Modelo de Rubrica</label>
+          <input v-model.trim="formRubricaCatalogo.nome" type="text" required placeholder="Ex.: Redação UFPR, Artigo de Opinião (10 pts)..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm" />
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase text-slate-700">Critérios (Total: {{ formRubricaCatalogo.criterios.reduce((s, c) => s + Number(c.peso || 0), 0) }} pts)</span>
+            <button type="button" @click="adicionarCriterioCatalogo" class="px-3 py-1 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Critério</button>
+          </div>
+          <div v-for="(c, idx) in formRubricaCatalogo.criterios" :key="c.id" class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <input v-model="c.nome" type="text" required placeholder="Critério" class="col-span-4 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold" />
+            <input v-model="c.descricao" type="text" placeholder="Descrição" class="col-span-5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs" />
+            <input v-model.number="c.peso" type="number" min="1" required class="col-span-2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-right" />
+            <button type="button" @click="formRubricaCatalogo.criterios.splice(idx, 1)" class="col-span-1 text-red-600 font-bold text-xs text-center">✕</button>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="modalRubricaCatalogo.visivel = false" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Salvar Modelo</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1884,6 +2006,44 @@
           { nome: 'Assis Gabriel Santos de Melo', email: 'assis.gabriel.sm@gmail.com', principal: true }
         ],
         escolas: [],
+        generosGlobais: [
+          'Dissertação-Argumentativa (ENEM)',
+          'Artigo de Opinião',
+          'Crônica',
+          'Carta Aberta',
+          'Notícia / Reportagem',
+          'Resenha Crítica'
+        ],
+        rubricasGlobais: [
+          {
+            id: 'rub_enem_padrao',
+            nome: 'Modelo ENEM (1000)',
+            criterios: [
+              { id: 'c1', nome: 'Competência 1 — Norma Padrão', descricao: 'Domínio da modalidade escrita formal da língua portuguesa.', peso: 200 },
+              { id: 'c2', nome: 'Competência 2 — Tema e Repertório', descricao: 'Compreensão da proposta e uso de repertório sociocultural.', peso: 200 },
+              { id: 'c3', nome: 'Competência 3 — Argumentação', descricao: 'Seleção e organização de argumentos em defesa de um ponto de vista.', peso: 200 },
+              { id: 'c4', nome: 'Competência 4 — Coesão', descricao: 'Conhecimento dos mecanismos linguísticos de articulação.', peso: 200 },
+              { id: 'c5', nome: 'Competência 5 — Proposta de Intervenção', descricao: 'Elaboração de proposta respeitando os direitos humanos.', peso: 200 }
+            ]
+          },
+          {
+            id: 'rub_escolar_padrao',
+            nome: 'Modelo Escolar (100)',
+            criterios: [
+              { id: 'c1', nome: 'Adequação ao Tema e Gênero', descricao: 'Atendimento ao comando e estrutura do gênero.', peso: 25 },
+              { id: 'c2', nome: 'Coerência e Progressão', descricao: 'Organização lógica das ideias e argumentos.', peso: 25 },
+              { id: 'c3', nome: 'Coesão Textual', descricao: 'Emprego adequado de conectivos e referenciação.', peso: 25 },
+              { id: 'c4', nome: 'Norma Padrão da Língua', descricao: 'Ortografia, acentuação, pontuação e concordância.', peso: 25 }
+            ]
+          }
+        ],
+        formNovoGeneroGlobal: '',
+        formNovoGeneroEscola: '',
+        modalGerenciarGenerosEscola: false,
+        modalGerenciarRubricasEscola: false,
+        modalRubricaCatalogo: { visivel: false, escopo: 'global', emEdicaoId: null },
+        formRubricaCatalogo: { nome: '', criterios: [] },
+        modeloRubricaSelecionadoId: '',
 
         // Modais Admin Master
         modalNovaEscola: false,
@@ -1961,6 +2121,21 @@
     computed: {
       escolaAtiva() {
         return this.escolas.find(e => e.id === this.escolaAtivaId) || null;
+      },
+      todosGenerosDisponiveis() {
+        const lista = [...(this.generosGlobais || [])];
+        const daEscola = this.escolaAtiva?.generosPersonalizados || [];
+        for (const g of daEscola) {
+          if (!lista.some(x => x.toLowerCase() === g.toLowerCase())) {
+            lista.push(g);
+          }
+        }
+        return lista;
+      },
+      todasRubricasDisponiveis() {
+        const globais = Array.isArray(this.rubricasGlobais) ? this.rubricasGlobais : [];
+        const daEscola = Array.isArray(this.escolaAtiva?.rubricasPersonalizadas) ? this.escolaAtiva.rubricasPersonalizadas : [];
+        return [...globais, ...daEscola];
       },
       turmasOrdenadas() {
         if (!this.escolaAtiva || !Array.isArray(this.escolaAtiva.turmas)) return [];
@@ -2319,6 +2494,15 @@
           if (typeof dados.chaveGeminiGlobal === 'string') {
             this.chaveGeminiGlobal = dados.chaveGeminiGlobal;
           }
+
+          if (dados.generosGlobaisJson) {
+            const parsedGen = JSON.parse(dados.generosGlobaisJson);
+            if (Array.isArray(parsedGen) && parsedGen.length > 0) this.generosGlobais = parsedGen;
+          }
+          if (dados.rubricasGlobaisJson) {
+            const parsedRub = JSON.parse(dados.rubricasGlobaisJson);
+            if (Array.isArray(parsedRub) && parsedRub.length > 0) this.rubricasGlobais = parsedRub;
+          }
         } catch (e) {
           console.error('Erro ao interpretar dados da nuvem:', e);
         }
@@ -2344,12 +2528,14 @@
         this.versaoSyncLocal = Math.max(this.versaoSyncLocal + 1, Date.now());
         try {
           const token = await user.getIdToken();
-          const urlRest = `https://firestore.googleapis.com/v1/projects/plataformared2/databases/(default)/documents/artifacts/plataformared2/public/data/estado_geral/principal?updateMask.fieldPaths=escolasJson&updateMask.fieldPaths=adminsMasterJson&updateMask.fieldPaths=chaveGeminiGlobal&updateMask.fieldPaths=versaoSync&updateMask.fieldPaths=atualizadoEm`;
+          const urlRest = `https://firestore.googleapis.com/v1/projects/plataformared2/databases/(default)/documents/artifacts/plataformared2/public/data/estado_geral/principal?updateMask.fieldPaths=escolasJson&updateMask.fieldPaths=adminsMasterJson&updateMask.fieldPaths=chaveGeminiGlobal&updateMask.fieldPaths=generosGlobaisJson&updateMask.fieldPaths=rubricasGlobaisJson&updateMask.fieldPaths=versaoSync&updateMask.fieldPaths=atualizadoEm`;
           const bodyRest = {
             fields: {
               escolasJson: { stringValue: JSON.stringify(this.escolas) },
               adminsMasterJson: { stringValue: JSON.stringify(this.adminsMaster) },
               chaveGeminiGlobal: { stringValue: String(this.chaveGeminiGlobal || '') },
+              generosGlobaisJson: { stringValue: JSON.stringify(this.generosGlobais || []) },
+              rubricasGlobaisJson: { stringValue: JSON.stringify(this.rubricasGlobais || []) },
               versaoSync: { integerValue: String(this.versaoSyncLocal) },
               atualizadoEm: { stringValue: new Date().toISOString() }
             }
@@ -3050,26 +3236,134 @@
       // =====================================================================
       // PROFESSOR: PROPOSTAS, RUBRICAS E CORREÇÃO (COM CHAVE GLOBAL GEMINI)
       // =====================================================================
-      obterModeloRubrica(tipo) {
-        if (tipo === 'escolar') {
-          return [
-            { id: 'c1', nome: 'Adequação ao Tema e Gênero', descricao: 'Atendimento ao comando e estrutura do gênero.', peso: 25 },
-            { id: 'c2', nome: 'Coerência e Progressão', descricao: 'Organização lógica das ideias e argumentos.', peso: 25 },
-            { id: 'c3', nome: 'Coesão Textual', descricao: 'Emprego adequado de conectivos e referenciação.', peso: 25 },
-            { id: 'c4', nome: 'Norma Padrão da Língua', descricao: 'Ortografia, acentuação, pontuação e concordância.', peso: 25 }
-          ];
+      async adicionarGeneroGlobal() {
+        const nome = (this.formNovoGeneroGlobal || '').trim();
+        if (!nome) return;
+        if (this.generosGlobais.some(g => g.toLowerCase() === nome.toLowerCase())) {
+          this.exibirToast('Este gênero já existe no catálogo padrão.', 'erro');
+          return;
         }
-        return [
-          { id: 'c1', nome: 'Competência 1 — Norma Padrão', descricao: 'Domínio da modalidade escrita formal da língua portuguesa.', peso: 200 },
-          { id: 'c2', nome: 'Competência 2 — Tema e Repertório', descricao: 'Compreensão da proposta e uso de repertório sociocultural.', peso: 200 },
-          { id: 'c3', nome: 'Competência 3 — Argumentação', descricao: 'Seleção e organização de argumentos em defesa de um ponto de vista.', peso: 200 },
-          { id: 'c4', nome: 'Competência 4 — Coesão', descricao: 'Conhecimento dos mecanismos linguísticos de articulação.', peso: 200 },
-          { id: 'c5', nome: 'Competência 5 — Proposta de Intervenção', descricao: 'Elaboração de proposta respeitando os direitos humanos.', peso: 200 }
-        ];
+        this.generosGlobais.push(nome);
+        this.formNovoGeneroGlobal = '';
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Gênero padrão adicionado para todas as escolas!');
       },
 
-      aplicarModeloRubrica(tipo) {
-        this.formProposta.rubrica = this.obterModeloRubrica(tipo);
+      async removerGeneroGlobal(idx) {
+        if (this.generosGlobais.length <= 1) {
+          this.exibirToast('Mantenha pelo menos um gênero padrão na plataforma.', 'erro');
+          return;
+        }
+        this.generosGlobais.splice(idx, 1);
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Gênero removido do catálogo padrão.', 'info');
+      },
+
+      async adicionarGeneroEscola() {
+        if (!this.escolaAtiva) return;
+        const nome = (this.formNovoGeneroEscola || '').trim();
+        if (!nome) return;
+        if (this.todosGenerosDisponiveis.some(g => g.toLowerCase() === nome.toLowerCase())) {
+          this.exibirToast('Este gênero já está disponível na lista.', 'erro');
+          return;
+        }
+        if (!Array.isArray(this.escolaAtiva.generosPersonalizados)) {
+          this.escolaAtiva.generosPersonalizados = [];
+        }
+        this.escolaAtiva.generosPersonalizados.push(nome);
+        this.formNovoGeneroEscola = '';
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Gênero textual adicionado à escola!');
+      },
+
+      async removerGeneroEscola(idx) {
+        if (!this.escolaAtiva || !Array.isArray(this.escolaAtiva.generosPersonalizados)) return;
+        this.escolaAtiva.generosPersonalizados.splice(idx, 1);
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Gênero personalizado removido.', 'info');
+      },
+
+      abrirModalRubricaCatalogo(escopo, rubricaObj) {
+        this.modalRubricaCatalogo = {
+          visivel: true,
+          escopo,
+          emEdicaoId: rubricaObj ? rubricaObj.id : null
+        };
+        if (rubricaObj) {
+          this.formRubricaCatalogo = {
+            nome: rubricaObj.nome,
+            criterios: JSON.parse(JSON.stringify(rubricaObj.criterios || []))
+          };
+        } else {
+          this.formRubricaCatalogo = {
+            nome: '',
+            criterios: [
+              { id: 'c_' + Date.now(), nome: 'Critério 1', descricao: 'Descrição do critério', peso: 25 }
+            ]
+          };
+        }
+      },
+
+      adicionarCriterioCatalogo() {
+        this.formRubricaCatalogo.criterios.push({
+          id: 'c_' + Date.now() + '_' + Math.floor(Math.random() * 100),
+          nome: 'Novo Critério',
+          descricao: 'Descrição ao aluno',
+          peso: 25
+        });
+      },
+
+      async salvarRubricaCatalogo() {
+        if (!this.formRubricaCatalogo.nome || this.formRubricaCatalogo.criterios.length === 0) {
+          this.exibirToast('Informe o nome e pelo menos um critério.', 'erro');
+          return;
+        }
+        const listaAlvo = this.modalRubricaCatalogo.escopo === 'global'
+          ? this.rubricasGlobais
+          : (this.escolaAtiva.rubricasPersonalizadas || (this.escolaAtiva.rubricasPersonalizadas = []));
+
+        if (this.modalRubricaCatalogo.emEdicaoId) {
+          const item = listaAlvo.find(r => r.id === this.modalRubricaCatalogo.emEdicaoId);
+          if (item) {
+            item.nome = this.formRubricaCatalogo.nome;
+            item.criterios = JSON.parse(JSON.stringify(this.formRubricaCatalogo.criterios));
+          }
+        } else {
+          listaAlvo.push({
+            id: 'rub_' + Date.now(),
+            nome: this.formRubricaCatalogo.nome,
+            criterios: JSON.parse(JSON.stringify(this.formRubricaCatalogo.criterios))
+          });
+        }
+        this.modalRubricaCatalogo.visivel = false;
+        await this.salvarEstadoNaNuvem();
+        this.exibirToast('Modelo de rubrica salvo na nuvem!');
+      },
+
+      async removerRubricaCatalogo(escopo, rubricaObj) {
+        this.abrirConfirmacao(
+          'Excluir Modelo de Rubrica',
+          `Deseja excluir o modelo "${rubricaObj.nome}"?`,
+          async () => {
+            if (escopo === 'global') {
+              this.rubricasGlobais = this.rubricasGlobais.filter(r => r.id !== rubricaObj.id);
+            } else if (this.escolaAtiva) {
+              this.escolaAtiva.rubricasPersonalizadas = (this.escolaAtiva.rubricasPersonalizadas || []).filter(r => r.id !== rubricaObj.id);
+            }
+            await this.salvarEstadoNaNuvem();
+            this.exibirToast('Modelo de rubrica excluído.', 'info');
+          }
+        );
+      },
+
+      aplicarModeloRubricaPorId(rubricaId) {
+        if (!rubricaId) return;
+        const encontrada = this.todasRubricasDisponiveis.find(r => r.id === rubricaId);
+        if (!encontrada) return;
+        this.formProposta.rubrica = JSON.parse(JSON.stringify(encontrada.criterios)).map((c, idx) => ({
+          ...c,
+          id: 'c_' + Date.now() + '_' + idx
+        }));
       },
 
       adicionarCriterioRubrica() {
@@ -3087,13 +3381,17 @@
 
       abrirEditorNovaProposta() {
         this.propostaEmEdicao = null;
+        const primeiraRubrica = this.todasRubricasDisponiveis[0];
+        this.modeloRubricaSelecionadoId = primeiraRubrica ? primeiraRubrica.id : '';
         this.formProposta = {
           titulo: '',
-          genero: 'Dissertação-Argumentativa (ENEM)',
+          genero: this.todosGenerosDisponiveis[0] || 'Dissertação-Argumentativa (ENEM)',
           minPalavras: 150,
           maxPalavras: 450,
           compartilhadaEscola: true,
-          rubrica: this.obterModeloRubrica('enem')
+          rubrica: primeiraRubrica
+            ? JSON.parse(JSON.stringify(primeiraRubrica.criterios)).map((c, idx) => ({ ...c, id: 'c_' + Date.now() + '_' + idx }))
+            : []
         };
         this.modalEditorProposta = true;
         this.$nextTick(() => {
@@ -3103,6 +3401,7 @@
 
       abrirEditorEditarProposta(prop) {
         this.propostaEmEdicao = prop;
+        this.modeloRubricaSelecionadoId = '';
         this.formProposta = {
           titulo: prop.titulo,
           genero: prop.genero,
