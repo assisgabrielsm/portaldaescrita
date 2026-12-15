@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v2.7.5</title>
+  <title>Portal de Redação — Plataforma Online v2.7.6</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v2.7.5' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v2.7.6' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -362,18 +362,18 @@
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
                 <th class="py-3 px-5">Tema / Proposta</th>
-                <th class="py-3 px-4">Gênero Textual</th>
-                <th class="py-3 px-4">Visibilidade</th>
-                <th class="py-3 px-4">Palavras / Nota / Doc</th>
-                <th class="py-3 px-5 text-right">Ações</th>
+                <th class="py-3 px-4 whitespace-nowrap">Gênero Textual</th>
+                <th class="py-3 px-4 whitespace-nowrap">Visibilidade</th>
+                <th class="py-3 px-4 whitespace-nowrap">Palavras / Nota / Doc</th>
+                <th class="py-3 px-5 text-right whitespace-nowrap">Ações</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
               <tr v-for="pglob in propostasGlobaisFiltradasMaster" :key="pglob.id" class="hover:bg-slate-50/80">
-                <td class="py-3 px-5 font-bold text-slate-900">{{ pglob.titulo }}</td>
-                <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">{{ pglob.genero }}</span></td>
-                <td class="py-3 px-4">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+                <td class="py-3 px-5 font-bold text-slate-900 min-w-[240px]">{{ pglob.titulo }}</td>
+                <td class="py-3 px-4 whitespace-nowrap"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 whitespace-nowrap">{{ pglob.genero }}</span></td>
+                <td class="py-3 px-4 whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap"
                     :class="pglob.visibilidade === 'todos' ? 'bg-purple-50 text-purple-800 border border-purple-200' : 'bg-blue-50 text-blue-800 border border-blue-200'">
                     {{ pglob.visibilidade === 'todos' ? '🌎 Todos' : '👩‍🏫 Professores' }}
                   </span>
@@ -1401,22 +1401,22 @@
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
                     <th class="py-3 px-5">Tema / Proposta</th>
-                    <th class="py-3 px-4">Gênero Textual</th>
-                    <th class="py-3 px-4">Status</th>
-                    <th class="py-3 px-4">Extensão / Nota</th>
-                    <th class="py-3 px-5 text-right">Ações</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Gênero Textual</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Status</th>
+                    <th class="py-3 px-4 whitespace-nowrap">Extensão / Nota</th>
+                    <th class="py-3 px-5 text-right whitespace-nowrap">Ações</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
                   <tr v-for="prop in propostasTreinoLivreFiltradas" :key="prop.id" class="hover:bg-slate-50/80">
-                    <td class="py-3 px-5 font-bold text-slate-900">{{ prop.titulo }}</td>
-                    <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200">{{ prop.genero }}</span></td>
+                    <td class="py-3 px-5 font-bold text-slate-900 min-w-[240px]">{{ prop.titulo }}</td>
+                    <td class="py-3 px-4 whitespace-nowrap"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200 whitespace-nowrap">{{ prop.genero }}</span></td>
                     <td class="py-3 px-4 whitespace-nowrap">
-                      <span v-if="rascunhoTreinoEstudante(prop.id)" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">📝 Rascunho</span>
-                      <span v-else-if="ultimoTreinoEstudante(prop.id)?.status === 'em_correcao'" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 animate-pulse">⏳ Em Correção</span>
-                      <span v-else-if="ultimoTreinoEstudante(prop.id)?.status === 'erro'" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">❌ Erro</span>
-                      <span v-else-if="ultimoTreinoEstudante(prop.id)" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✅ {{ ultimoTreinoEstudante(prop.id).notaFinal }} pts</span>
-                      <span v-else class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">✨ Disponível</span>
+                      <span v-if="rascunhoTreinoEstudante(prop.id)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">📝 Rascunho</span>
+                      <span v-else-if="ultimoTreinoEstudante(prop.id)?.status === 'em_correcao'" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 animate-pulse whitespace-nowrap">⏳ Em Correção</span>
+                      <span v-else-if="ultimoTreinoEstudante(prop.id)?.status === 'erro'" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 whitespace-nowrap">❌ Erro</span>
+                      <span v-else-if="ultimoTreinoEstudante(prop.id)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">✅ {{ ultimoTreinoEstudante(prop.id).notaFinal }} pts</span>
+                      <span v-else class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 whitespace-nowrap">✨ Disponível</span>
                     </td>
                     <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">{{ prop.minPalavras }}–{{ prop.maxPalavras }} pal. • {{ calcularNotaMaximaRubrica(prop) }} pts</td>
                     <td class="py-3 px-5 text-right space-x-1.5 whitespace-nowrap">
@@ -2497,6 +2497,52 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-extrabold uppercase text-slate-700">Rubrica / Critérios de Avaliação (Total: {{ formProposta.rubrica.reduce((s, c) => s + Number(c.peso || 0), 0) }} pts)</span>
           <div class="flex flex-wrap items-center gap-2">
+            <select v-model="modeloRubricaSelecionadoId" @change="aplicarModeloRubricaPorId(modeloRubricaSelecionadoId)" class="px-3 py-1 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-700">
+              <option value="">-- Carregar modelo de rubrica --</option>
+              <option v-for="rub in (escopoEditorProposta === 'global' ? rubricasGlobais : todasRubricasDisponiveis)" :key="rub.id" :value="rub.id">
+                {{ rub.nome }}
+              </option>
+            </select>
+            <button type="button" @click="adicionarCriterioRubrica" class="px-3 py-1 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Critério</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div v-for="(c, idx) in formProposta.rubrica" :key="c.id" class="grid grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-slate-200">
+            <input v-model="c.nome" type="text" placeholder="Critério" class="col-span-4 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold" />
+            <input v-model="c.descricao" type="text" placeholder="Descrição ao aluno" class="col-span-5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs" />
+            <input v-model.number="c.peso" type="number" step="0.1" min="0.1" placeholder="Pts" class="col-span-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-right" />
+            <button type="button" @click="formProposta.rubrica.splice(idx, 1)" class="col-span-1 text-red-600 font-bold text-xs text-center">✕</button>
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Observações / Critérios das Notas (Orientação para Professores, IA e Alunos)</label>
+          <textarea v-model="formProposta.observacoesRubrica" rows="3" placeholder="Cole ou edite aqui a tabela de níveis ou orientações específicas de pontuação desta proposta..." class="w-full p-3 rounded-xl bg-white border border-slate-200 text-xs leading-relaxed"></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" @click="modalEditorProposta = false" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
+        <button type="button" @click="salvarPropostaNoBanco" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+          {{ escopoEditorProposta === 'global' ? 'Salvar Proposta Global' : 'Salvar Proposta no Banco' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORTAR PROPOSTA DO BANCO GLOBAL DA PLATAFORMA (PROFESSOR) -->
+  <div v-if="modalBancoPropostasPlataforma" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">🏛️ Banco de Propostas da Plataforma</h3>
+          <p class="text-xs text-slate-500">Selecione qualquer proposta pré-cadastrada pela equipe pedagógica global para importar e lançar na sua escola.</p>
+        </div>
+        <button @click="modalBancoPropostasPlataforma = false" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
         <div class="inline-flex rounded-xl bg-slate-100 border border-slate-300 p-0.5 text-xs font-semibold">
           <button type="button" @click="modoVisualizacaoBancoProf = 'lista'" class="px-2.5 py-1.5 rounded-lg transition" :class="modoVisualizacaoBancoProf === 'lista' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'">≣ Lista</button>
           <button type="button" @click="modoVisualizacaoBancoProf = 'detalhes'" class="px-2.5 py-1.5 rounded-lg transition" :class="modoVisualizacaoBancoProf === 'detalhes' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'">☰ Detalhes</button>
@@ -2520,15 +2566,15 @@
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
                 <th class="py-2.5 px-4">Tema / Proposta</th>
-                <th class="py-2.5 px-3">Gênero</th>
-                <th class="py-2.5 px-3">Palavras / Nota</th>
-                <th class="py-2.5 px-4 text-right">Ações</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Gênero</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Palavras / Nota</th>
+                <th class="py-2.5 px-4 text-right whitespace-nowrap">Ações</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               <tr v-for="pglob in propostasGlobaisFiltradasProfessor" :key="pglob.id" class="hover:bg-slate-50">
-                <td class="py-2.5 px-4 font-bold text-slate-900">{{ pglob.titulo }}</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">{{ pglob.genero }}</span></td>
+                <td class="py-2.5 px-4 font-bold text-slate-900 min-w-[200px]">{{ pglob.titulo }}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap">{{ pglob.genero }}</span></td>
                 <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">{{ pglob.minPalavras }}–{{ pglob.maxPalavras }} • {{ calcularNotaMaximaRubrica(pglob) }} pts</td>
                 <td class="py-2.5 px-4 text-right space-x-1.5 whitespace-nowrap">
                   <button type="button" @click="importarPropostaGlobalParaEscola(pglob, false)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">📥 Banco</button>
