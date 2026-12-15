@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v2.7.3</title>
+  <title>Portal de Redação — Plataforma Online v2.7</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -3692,13 +3692,17 @@
       obterTodosUsuariosExistentes(ignorarId = null) {
         const set = new Set();
         for (const esc of this.escolas) {
-          this.garantirEstruturaEstudantesEscola(esc);
           for (const m of (esc.equipe || [])) {
             if (ignorarId && m.id === ignorarId) continue;
             if (m.usuario) set.add(m.usuario.toLowerCase());
           }
+          const idsEmTurmas = new Set();
+          for (const t of (esc.turmas || [])) {
+            for (const idAl of (t.alunoIds || [])) idsEmTurmas.add(idAl);
+          }
           for (const a of (esc.estudantes || [])) {
             if (ignorarId && a.id === ignorarId) continue;
+            if (a.ativo === false || !idsEmTurmas.has(a.id)) continue;
             if (a.usuario) set.add(a.usuario.toLowerCase());
           }
         }
@@ -4521,8 +4525,13 @@
             if (estVivo && estVivo.turmasPorAno && estVivo.turmasPorAno[anoTurma] === turma.id) {
               delete estVivo.turmasPorAno[anoTurma];
             }
+            const aindaEmAlgumaTurma = (this.escolaAtiva.turmas || []).some(t => (t.alunoIds || []).includes(aluno.id));
+            const possuiEntregas = (this.escolaAtiva.entregas || []).some(e => e.alunoId === aluno.id);
+            if (!aindaEmAlgumaTurma && !possuiEntregas) {
+              this.escolaAtiva.estudantes = this.escolaAtiva.estudantes.filter(e => e.id !== aluno.id);
+            }
             await this.salvarEstadoNaNuvem();
-            this.exibirToast('Estudante desvinculado da turma.', 'info');
+            this.exibirToast('Estudante removido.', 'info');
           }
         );
       },
