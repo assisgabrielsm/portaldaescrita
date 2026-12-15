@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v2.6.2</title>
+  <title>Portal de Redação — Plataforma Online v2.7.1</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v2.6' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v2.7' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -286,6 +286,13 @@
                 <div><strong>{{ (esc.modalidade || 'escola') === 'professor_independente' ? 'Grupos / Alunos:' : 'Turmas / Alunos:' }}</strong> {{ (esc.turmas || []).length }} turma(s) • {{ contarAlunosEscola(esc) }} estudante(s)</div>
                 <div><strong>Propostas / Redações:</strong> {{ (esc.propostas || []).length }} proposta(s) • {{ (esc.entregas || []).filter(e => e.status !== 'rascunho').length }} entrega(s)</div>
                 <div class="pt-1 mt-1 border-t border-slate-200/70 flex items-center justify-between text-[11px]">
+                  <span class="text-slate-500">Créditos IA / Limite:</span>
+                  <span class="font-bold text-purple-800">
+                    {{ (esc.planoComercial?.creditosIlimitados !== false) ? '♾️ Créditos Ilimitados' : `🪙 ${esc.planoComercial?.saldoCreditos ?? 0} créd.` }}
+                    • {{ (esc.planoComercial?.limiteSemanalPropostas || 0) > 0 ? `${esc.planoComercial.limiteSemanalPropostas}/sem` : 'Sem teto' }}
+                  </span>
+                </div>
+                <div class="flex items-center justify-between text-[11px]">
                   <span class="text-slate-500">Documento próprio na nuvem:</span>
                   <span class="font-mono font-bold" :class="calcularUsoDocumentoKB(esc) > 800 ? 'text-red-600' : 'text-emerald-700'">
                     {{ calcularUsoDocumentoKB(esc) }} KB / 1.024 KB
@@ -296,6 +303,9 @@
 
             <div class="pt-3 border-t border-slate-100 space-y-2">
               <div class="flex flex-wrap gap-1.5">
+                <button @click="abrirModalPlanoCreditosMaster(esc)" class="px-3 py-1.5 rounded-xl border border-purple-300 bg-purple-50 hover:bg-purple-100 text-xs font-bold text-purple-900">
+                  💳 Plano & Créditos
+                </button>
                 <button @click="abrirModalEditarEscolaMaster(esc)" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
                   ✏️ Editar
                 </button>
@@ -752,48 +762,112 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 max-w-2xl">
-            <h2 class="text-lg font-extrabold text-slate-900">Identidade Visual & Modalidade</h2>
-            <p class="text-xs text-slate-500 mt-1 mb-5">Personalize o nome institucional, modalidade de ensino, logotipo e cor principal exibidos para professores e estudantes.</p>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8">
+              <h2 class="text-lg font-extrabold text-slate-900">Identidade Visual & Modalidade</h2>
+              <p class="text-xs text-slate-500 mt-1 mb-5">Personalize o nome institucional, modalidade de ensino, logotipo e cor principal exibidos para professores e estudantes.</p>
 
-            <div class="space-y-4">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Instituição / Titular</label>
-                  <input v-model.trim="escolaAtiva.nome" @change="salvarEstadoNaNuvem" type="text" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Modalidade da Instituição</label>
-                  <select v-model="escolaAtiva.modalidade" @change="salvarEstadoNaNuvem" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800">
-                    <option value="escola">🏫 Escola Regular (Ensino Fundamental / Médio)</option>
-                    <option value="cursinho">🎯 Cursinho Pré-Vestibular / Preparatório</option>
-                    <option value="professor_independente">👩‍🏫 Professor Independente / Mentoria</option>
-                  </select>
-                </div>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Cor Institucional</label>
-                  <div class="flex items-center gap-3">
-                    <input v-model="escolaAtiva.corPrimaria" @change="salvarEstadoNaNuvem" type="color" class="w-12 h-10 rounded-xl border border-slate-300 cursor-pointer" />
-                    <input v-model="escolaAtiva.corPrimaria" @change="salvarEstadoNaNuvem" type="text" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono" />
+              <div class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Instituição / Titular</label>
+                    <input v-model.trim="escolaAtiva.nome" @change="salvarEstadoNaNuvem" type="text" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Modalidade da Instituição</label>
+                    <select v-model="escolaAtiva.modalidade" @change="salvarEstadoNaNuvem" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800">
+                      <option value="escola">🏫 Escola Regular (Ensino Fundamental / Médio)</option>
+                      <option value="cursinho">🎯 Cursinho Pré-Vestibular / Preparatório</option>
+                      <option value="professor_independente">👩‍🏫 Professor Independente / Mentoria</option>
+                    </select>
                   </div>
                 </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Cor Institucional</label>
+                    <div class="flex items-center gap-3">
+                      <input v-model="escolaAtiva.corPrimaria" @change="salvarEstadoNaNuvem" type="color" class="w-12 h-10 rounded-xl border border-slate-300 cursor-pointer" />
+                      <input v-model="escolaAtiva.corPrimaria" @change="salvarEstadoNaNuvem" type="text" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Logotipo da Escola (Upload ou URL)</label>
+                    <div class="flex items-center gap-2">
+                      <label class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap">
+                        📁 Enviar Arquivo
+                        <input type="file" accept="image/*" @change="processarUploadLogo($event, escolaAtiva)" class="hidden" />
+                      </label>
+                      <input v-model.trim="escolaAtiva.logoUrl" @change="salvarEstadoNaNuvem" type="text" placeholder="ou cole https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+                    </div>
+                  </div>
+                </div>
+                <div v-if="escolaAtiva.logoUrl" class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                  <img :src="escolaAtiva.logoUrl" class="w-12 h-12 rounded-xl object-contain bg-white border border-slate-200 p-1" />
+                  <div class="text-xs text-slate-600 flex-1">Pré-visualização do logotipo ativo</div>
+                  <button type="button" @click="escolaAtiva.logoUrl = ''; salvarEstadoNaNuvem()" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Remover</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- PAINEL COMERCIAL & DISTRIBUIÇÃO DE CRÉDITOS IA PELO GESTOR (v2.7) -->
+            <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Logotipo da Escola (Upload ou URL)</label>
-                  <div class="flex items-center gap-2">
-                    <label class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap">
-                      📁 Enviar Arquivo
-                      <input type="file" accept="image/*" @change="processarUploadLogo($event, escolaAtiva)" class="hidden" />
+                  <h2 class="text-lg font-extrabold text-slate-900">🪙 Carteira de Créditos IA & Treino Livre</h2>
+                  <p class="text-xs text-slate-500 mt-1">Defina quais turmas podem usar o Treino Livre com IA e a cota mensal por estudante.</p>
+                </div>
+                <span class="px-3.5 py-1.5 rounded-2xl bg-purple-50 text-purple-900 border border-purple-200 text-xs font-extrabold">
+                  {{ (escolaAtiva.planoComercial?.creditosIlimitados !== false) ? '♾️ Créditos Ilimitados' : `🪙 Saldo: ${escolaAtiva.planoComercial?.saldoCreditos ?? 0} crédito(s)` }}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div class="text-slate-500 font-semibold">Consumo por Ação de IA</div>
+                  <div class="text-slate-900 font-bold mt-1">
+                    👩‍🏫 Professor: {{ escolaAtiva.planoComercial?.custoCorrecaoProfessor ?? 1 }} créd. • 🎓 Aluno: {{ escolaAtiva.planoComercial?.custoTreinoAluno ?? 1 }} créd.
+                  </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div class="text-slate-500 font-semibold">Lançamento de Propostas</div>
+                  <div class="text-slate-900 font-bold mt-1">
+                    {{ (escolaAtiva.planoComercial?.limiteSemanalPropostas || 0) > 0 ? `Até ${escolaAtiva.planoComercial.limiteSemanalPropostas} proposta(s)/semana por turma` : 'Sem limite semanal por turma' }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-3 pt-2 border-t border-slate-100">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Acesso ao Treino Livre (IA)</label>
+                    <select v-model="configGestorTreino.modoTurmas" @change="salvarConfiguracaoGestorTreino" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800">
+                      <option value="todas">🌎 Liberado para todas as turmas</option>
+                      <option value="selecionadas">🎯 Apenas turmas selecionadas</option>
+                      <option value="nenhuma">🔒 Bloqueado para estudantes</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Cota Mensal por Estudante</label>
+                    <select v-model.number="configGestorTreino.cotaMensalPorAluno" @change="salvarConfiguracaoGestorTreino" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800">
+                      <option :value="0">♾️ Sem limite mensal por aluno</option>
+                      <option :value="1">1 treino por mês / aluno</option>
+                      <option :value="2">2 treinos por mês / aluno</option>
+                      <option :value="4">4 treinos por mês / aluno (1/sem)</option>
+                      <option :value="8">8 treinos por mês / aluno (2/sem)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div v-if="configGestorTreino.modoTurmas === 'selecionadas'" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="text-xs font-bold text-slate-700">Selecione as turmas autorizadas a usar o Treino Livre (IA):</div>
+                  <div v-if="turmasOrdenadas.length === 0" class="text-xs text-slate-500">Nenhuma turma cadastrada ainda.</div>
+                  <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-36 overflow-y-auto">
+                    <label v-for="t in turmasOrdenadas" :key="'tr_t_' + t.id" class="flex items-center gap-2 text-xs font-medium cursor-pointer bg-white px-2.5 py-1.5 rounded-xl border border-slate-200">
+                      <input type="checkbox" :value="t.id" v-model="configGestorTreino.turmasPermitidasIds" @change="salvarConfiguracaoGestorTreino" />
+                      <span>{{ t.nome }} ({{ t.anoLetivo || '2026' }})</span>
                     </label>
-                    <input v-model.trim="escolaAtiva.logoUrl" @change="salvarEstadoNaNuvem" type="text" placeholder="ou cole https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
                   </div>
                 </div>
-              </div>
-              <div v-if="escolaAtiva.logoUrl" class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <img :src="escolaAtiva.logoUrl" class="w-12 h-12 rounded-xl object-contain bg-white border border-slate-200 p-1" />
-                <div class="text-xs text-slate-600 flex-1">Pré-visualização do logotipo ativo</div>
-                <button type="button" @click="escolaAtiva.logoUrl = ''; salvarEstadoNaNuvem()" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Remover</button>
               </div>
             </div>
           </div>
@@ -1285,14 +1359,14 @@
                 </div>
 
                 <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <span class="text-[11px]" :class="temChaveGeminiConfigurada ? 'text-slate-400' : 'text-amber-700 font-semibold'">
-                    {{ temChaveGeminiConfigurada ? 'Correção instantânea Gemini' : '⚠️ IA indisponível no momento' }}
+                  <span class="text-[11px]" :class="statusAcessoTreinoEstudante.liberado ? 'text-slate-400' : 'text-amber-700 font-semibold'">
+                    {{ statusAcessoTreinoEstudante.mensagem }}
                   </span>
                   <div class="flex gap-2">
                     <button v-if="ultimoTreinoEstudante(prop.id) && ultimoTreinoEstudante(prop.id).status !== 'em_correcao' && ultimoTreinoEstudante(prop.id).status !== 'erro'" @click="abrirTreinoLivre(prop, true)" class="px-3.5 py-2 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                       Ver Última Correção
                     </button>
-                    <button @click="abrirTreinoLivre(prop, false)" :disabled="!temChaveGeminiConfigurada && !rascunhoTreinoEstudante(prop.id)" class="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm">
+                    <button @click="abrirTreinoLivre(prop, false)" :disabled="!statusAcessoTreinoEstudante.liberado && !rascunhoTreinoEstudante(prop.id)" class="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm">
                       {{ rascunhoTreinoEstudante(prop.id) ? 'Continuar Treino →' : (ultimoTreinoEstudante(prop.id) ? 'Treinar Novamente →' : 'Iniciar Treino →') }}
                     </button>
                   </div>
@@ -1458,8 +1532,8 @@
                   <button type="button" @click="salvarRascunhoTreinoLivre" class="px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                     💾 Salvar Rascunho
                   </button>
-                  <button @click="enviarTreinoLivreParaIA" :disabled="corrigindoTreinoIA || !temChaveGeminiConfigurada" class="px-6 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md disabled:opacity-60">
-                    {{ !temChaveGeminiConfigurada ? '🔒 Correção IA não configurada' : (corrigindoTreinoIA ? '✨ Corrigindo redação com IA...' : '✨ Finalizar e Corrigir com IA') }}
+                  <button @click="enviarTreinoLivreParaIA" :disabled="corrigindoTreinoIA || !statusAcessoTreinoEstudante.liberado" class="px-6 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md disabled:opacity-60">
+                    {{ !statusAcessoTreinoEstudante.liberado ? '🔒 ' + statusAcessoTreinoEstudante.mensagem : (corrigindoTreinoIA ? '✨ Corrigindo redação com IA...' : '✨ Finalizar e Corrigir com IA') }}
                   </button>
                 </template>
               </div>
@@ -1611,7 +1685,7 @@
                   @paste.prevent="avisarBloqueioColar"
                   @drop.prevent="avisarBloqueioColar"
                   @contextmenu.prevent
-                  rows="15"
+                  rows="16"
                   placeholder="Clique em '↳ Inserir Parágrafo' ou pressione Tab para recuar e comece a escrever sua redação..."
                   class="w-full p-5 rounded-2xl bg-slate-50 border border-slate-300 text-sm leading-relaxed font-serif focus:bg-white focus:border-blue-600 outline-none disabled:opacity-80"
                 ></textarea>
@@ -1621,8 +1695,9 @@
                 <button v-if="!modoAvaliacaoAtivo" @click="salvarRascunhoEstudante" class="px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                   💾 Salvar Rascunho
                 </button>
-                <button @click="confirmarEnvioDefinitivoEstudante" class="px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md">
-                  🚀 Entregar Redação Definitiva
+                <button @click="confirmarEnvioDefinitivoEstudante" class="px-6 py-2.5 rounded-2xl text-white text-xs font-bold shadow-md"
+                  :style="{ backgroundColor: escolaAtiva.corPrimaria || '#1e40af' }">
+                  ✅ Entregar Redação Definitiva
                 </button>
               </div>
             </div>
@@ -1635,7 +1710,10 @@
   <!-- MODAL: CADASTRAR NOVA INSTITUIÇÃO (ADMIN MASTER) -->
   <div v-if="modalNovaEscola" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
-      <h3 class="text-lg font-extrabold text-slate-900">Cadastrar Nova Instituição</h3>
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Cadastrar Nova Instituição</h3>
+        <button @click="modalNovaEscola = false" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
       <form @submit.prevent="criarNovaEscola" class="space-y-3">
         <div>
           <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Modalidade da Instituição</label>
@@ -1644,13 +1722,10 @@
             <option value="cursinho">🎯 Cursinho Pré-Vestibular / Preparatório</option>
             <option value="professor_independente">👩‍🏫 Professor Independente / Mentoria</option>
           </select>
-          <p class="text-[11px] text-slate-500 mt-1">
-            {{ formNovaEscola.modalidade === 'escola' ? 'Inativa automaticamente formandos da 3ª Série ao arquivar o ano letivo.' : (formNovaEscola.modalidade === 'cursinho' ? 'Sem arquivamento automático de formandos ao encerrar ciclos.' : 'Titular já recebe acesso combinado de Gestor + Professor, sem inativação automática de formandos.') }}
-          </p>
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">{{ formNovaEscola.modalidade === 'professor_independente' ? 'Nome do Curso / Mentoria' : 'Nome da Instituição' }}</label>
-          <input v-model.trim="formNovaEscola.nome" type="text" required :placeholder="formNovaEscola.modalidade === 'professor_independente' ? 'Ex.: Mentoria Redação Nota 1000 — Prof. Assis' : 'Ex.: Colégio Estadual Modelo'" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm" />
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Instituição / Curso</label>
+          <input v-model.trim="formNovaEscola.nome" type="text" required placeholder="Ex.: Colégio Modelo, Curso ENEM..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -1672,19 +1747,124 @@
             <input v-model.trim="formNovaEscola.logoUrl" type="text" placeholder="ou cole https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
           </div>
         </div>
-        <div class="pt-2 border-t border-slate-100">
-          <p class="text-xs font-bold text-slate-700 mb-2">
-            {{ formNovaEscola.modalidade === 'professor_independente' ? 'Professor Titular (Gestor + Professor):' : 'Primeiro Gestor Escolar:' }}
-          </p>
-          <div class="space-y-2.5">
-            <input v-model.trim="formNovaEscola.gestorNome" type="text" required placeholder="Nome completo" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+        <div class="pt-2 border-t border-slate-100 space-y-2.5">
+          <div class="text-xs font-bold text-slate-700">
+            {{ formNovaEscola.modalidade === 'professor_independente' ? 'Professor Titular (acesso Gestor + Professor):' : 'Primeiro Gestor / Responsável:' }}
+          </div>
+          <input v-model.trim="formNovaEscola.gestorNome" type="text" required placeholder="Nome completo" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+          <div class="grid grid-cols-2 gap-2">
             <input v-model.trim="formNovaEscola.gestorEmail" type="email" required placeholder="E-mail (Google ou login)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
             <input v-model="formNovaEscola.gestorSenha" type="text" required placeholder="Senha provisória" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono" />
           </div>
         </div>
-        <div class="flex justify-end gap-2 pt-3">
+        <div class="flex justify-end gap-2 pt-2">
           <button type="button" @click="modalNovaEscola = false" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Criar Instituição</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Criar Instituição</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GERENCIAR PLANO, LIMITES E CRÉDITOS DA INSTITUIÇÃO (ADMIN MASTER) -->
+  <div v-if="modalPlanoCreditosMaster.visivel" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase text-purple-700">Configuração Comercial & Uso</span>
+          <h3 class="text-base font-extrabold text-slate-900">💳 Plano & Créditos — {{ modalPlanoCreditosMaster.escola?.nome }}</h3>
+        </div>
+        <button @click="modalPlanoCreditosMaster.visivel = false" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+
+      <form @submit.prevent="salvarPlanoCreditosMaster" class="space-y-4">
+        <!-- 1. LIMITE SEMANAL DE PROPOSTAS POR TURMA -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="text-xs font-extrabold uppercase text-slate-800">1. Limite Semanal de Propostas por Turma</div>
+          <p class="text-[11px] text-slate-500">Define quantas propostas cada turma pode receber por semana (0 = ilimitado, ideal para testes).</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input type="radio" :value="true" v-model="formPlanoCreditosMaster.semLimiteSemanal" />
+              <span>♾️ Ilimitado</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input type="radio" :value="false" v-model="formPlanoCreditosMaster.semLimiteSemanal" />
+              <span>Definir teto semanal:</span>
+            </label>
+            <div v-if="!formPlanoCreditosMaster.semLimiteSemanal" class="flex items-center gap-1.5">
+              <input v-model.number="formPlanoCreditosMaster.limiteSemanalPropostas" type="number" min="1" max="50" class="w-20 px-2.5 py-1 rounded-xl bg-white border border-slate-300 text-xs font-bold text-center" />
+              <span class="text-xs text-slate-600">proposta(s)/semana</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. CARTEIRA DE CRÉDITOS DE IA -->
+        <div class="p-4 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-extrabold uppercase text-purple-950">2. Carteira de Créditos de IA</div>
+            <span class="px-3 py-1 rounded-full bg-white border border-purple-200 text-xs font-extrabold text-purple-900">
+              {{ formPlanoCreditosMaster.creditosIlimitados ? '♾️ Créditos Ilimitados (Cortesia)' : `🪙 Saldo Atual: ${formPlanoCreditosMaster.saldoCreditos} crédito(s)` }}
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 text-xs font-semibold">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" :value="true" v-model="formPlanoCreditosMaster.creditosIlimitados" />
+              <span>♾️ Ilimitado (Cortesia / Testes)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" :value="false" v-model="formPlanoCreditosMaster.creditosIlimitados" />
+              <span>🪙 Saldo Pré-Pago por Créditos</span>
+            </label>
+          </div>
+
+          <div v-if="!formPlanoCreditosMaster.creditosIlimitados" class="pt-2 border-t border-purple-200/70 space-y-2.5">
+            <div class="text-xs font-bold text-slate-700">Recarregar Créditos Rapidamente:</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" @click="recarregarCreditosModalMaster(100)" class="px-3 py-1.5 rounded-xl bg-white border border-purple-300 hover:bg-purple-100 text-xs font-bold text-purple-900">+100</button>
+              <button type="button" @click="recarregarCreditosModalMaster(500)" class="px-3 py-1.5 rounded-xl bg-white border border-purple-300 hover:bg-purple-100 text-xs font-bold text-purple-900">+500</button>
+              <button type="button" @click="recarregarCreditosModalMaster(1000)" class="px-3 py-1.5 rounded-xl bg-white border border-purple-300 hover:bg-purple-100 text-xs font-bold text-purple-900">+1.000</button>
+              <div class="flex items-center gap-1.5 ml-auto">
+                <input v-model.number="formPlanoCreditosMaster.valorRecargaAvulsa" type="number" placeholder="Qtd..." class="w-24 px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold" />
+                <button type="button" @click="recarregarCreditosModalMaster(formPlanoCreditosMaster.valorRecargaAvulsa); formPlanoCreditosMaster.valorRecargaAvulsa = 0" class="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold">Aplicar</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TABELA DE CONSUMO POR AÇÃO -->
+          <div class="pt-2 border-t border-purple-200/70 grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Custo Correção IA (Professor)</label>
+              <div class="flex items-center gap-1.5">
+                <input v-model.number="formPlanoCreditosMaster.custoCorrecaoProfessor" type="number" min="0" max="50" class="w-20 px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 font-bold text-center" />
+                <span class="text-slate-500">crédito(s)</span>
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Custo Treino IA (Estudante)</label>
+              <div class="flex items-center gap-1.5">
+                <input v-model.number="formPlanoCreditosMaster.custoTreinoAluno" type="number" min="0" max="50" class="w-20 px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 font-bold text-center" />
+                <span class="text-slate-500">crédito(s)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HISTÓRICO DE MOVIMENTAÇÕES DE CRÉDITOS -->
+        <div v-if="(modalPlanoCreditosMaster.escola?.planoComercial?.historicoCreditos || []).length > 0" class="space-y-1.5">
+          <div class="text-xs font-bold uppercase text-slate-500">Últimas Movimentações</div>
+          <div class="max-h-28 overflow-y-auto border border-slate-200 rounded-2xl divide-y divide-slate-100 text-[11px]">
+            <div v-for="(mov, idx) in modalPlanoCreditosMaster.escola.planoComercial.historicoCreditos.slice(0, 10)" :key="idx" class="px-3 py-2 flex items-center justify-between">
+              <span class="text-slate-700">{{ mov.descricao }}</span>
+              <span class="font-mono font-bold" :class="mov.delta >= 0 ? 'text-emerald-700' : 'text-red-700'">
+                {{ mov.delta >= 0 ? '+' + mov.delta : mov.delta }} ({{ mov.data }})
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="modalPlanoCreditosMaster.visivel = false" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold">💾 Salvar Plano & Créditos</button>
         </div>
       </form>
     </div>
@@ -2703,6 +2883,21 @@
         formNovaEscola: { modalidade: 'escola', nome: '', cidade: '', corPrimaria: '#1e40af', logoUrl: '', gestorNome: '', gestorEmail: '', gestorSenha: '123' },
         modalEditarEscolaMaster: { visivel: false, escola: null },
         formEditarEscolaMaster: { modalidade: 'escola', nome: '', cidade: '', corPrimaria: '#1e40af', logoUrl: '' },
+        modalPlanoCreditosMaster: { visivel: false, escola: null },
+        formPlanoCreditosMaster: {
+          semLimiteSemanal: true,
+          limiteSemanalPropostas: 2,
+          creditosIlimitados: true,
+          saldoCreditos: 0,
+          valorRecargaAvulsa: 0,
+          custoCorrecaoProfessor: 1,
+          custoTreinoAluno: 1
+        },
+        configGestorTreino: {
+          modoTurmas: 'todas',
+          turmasPermitidasIds: [],
+          cotaMensalPorAluno: 0
+        },
         modalGestoresEscola: { visivel: false, escola: null },
         formNovoGestorMaster: { nome: '', email: '', senha: '123' },
         formNovoMaster: { nome: '', email: '' },
@@ -3013,6 +3208,45 @@
       },
       calcularTotalEscolasKB() {
         return (this.escolas || []).reduce((acc, e) => acc + this.calcularUsoDocumentoKB(e), 0);
+      },
+      statusAcessoTreinoEstudante() {
+        if (!this.temChaveGeminiConfigurada) {
+          return { liberado: false, mensagem: '⚠️ IA indisponível no momento' };
+        }
+        if (!this.escolaAtiva || !this.usuarioLogado) {
+          return { liberado: true, mensagem: 'Correção instantânea Gemini' };
+        }
+        const plano = this.obterPlanoComercialEscola(this.escolaAtiva);
+        const cfgTreino = plano.treinoLivre || { modoTurmas: 'todas', turmasPermitidasIds: [], cotaMensalPorAluno: 0 };
+
+        if (cfgTreino.modoTurmas === 'nenhuma') {
+          return { liberado: false, mensagem: '🔒 Treino Livre IA desativado pelo Gestor' };
+        }
+        if (cfgTreino.modoTurmas === 'selecionadas' && !(cfgTreino.turmasPermitidasIds || []).includes(this.usuarioLogado.turmaId)) {
+          return { liberado: false, mensagem: '🔒 Não liberado para sua turma' };
+        }
+
+        const custo = Number(plano.custoTreinoAluno ?? 1);
+        if (plano.creditosIlimitados === false && custo > 0 && Number(plano.saldoCreditos || 0) < custo) {
+          return { liberado: false, mensagem: '🪙 Saldo de créditos IA da escola esgotado' };
+        }
+
+        const cotaMensal = Number(cfgTreino.cotaMensalPorAluno || 0);
+        if (cotaMensal > 0) {
+          const mesAtual = new Date().toISOString().slice(0, 7);
+          const usadosMes = (this.escolaAtiva.treinosLivres || []).filter(t =>
+            t.alunoId === this.usuarioLogado.id &&
+            t.status !== 'rascunho' &&
+            t.status !== 'erro' &&
+            String(t.criadoEm || '').startsWith(mesAtual)
+          ).length;
+          if (usadosMes >= cotaMensal) {
+            return { liberado: false, mensagem: `📅 Cota mensal atingida (${usadosMes}/${cotaMensal})` };
+          }
+          return { liberado: true, mensagem: `✨ ${cotaMensal - usadosMes} treino(s) restante(s) este mês` };
+        }
+
+        return { liberado: true, mensagem: 'Correção instantânea Gemini' };
       }
     },
 
@@ -3652,6 +3886,7 @@
         this.abaEscola = v.perfil === 'estudante' ? 'mural' : 'dashboard';
         this.propostaAtivaEstudante = null;
         this.entregaEmCorrecao = null;
+        this.sincronizarConfigGestorTreinoLocal();
         this.telaAtual = 'escola';
       },
 
@@ -3864,6 +4099,15 @@
             ativa: true,
             anosArquivados: [],
             estudantes: [],
+            planoComercial: {
+              limiteSemanalPropostas: 0,
+              creditosIlimitados: true,
+              saldoCreditos: 0,
+              custoCorrecaoProfessor: 1,
+              custoTreinoAluno: 1,
+              historicoCreditos: [],
+              treinoLivre: { modoTurmas: 'todas', turmasPermitidasIds: [], cotaMensalPorAluno: 0 }
+            },
             equipe: [
               {
                 id: 'eq_' + Date.now(),
@@ -3923,6 +4167,127 @@
         this.modalEditarEscolaMaster.visivel = false;
         await this.salvarEstadoNaNuvem();
         this.exibirToast('Dados da instituição atualizados!');
+      },
+
+      obterPlanoComercialEscola(esc) {
+        if (!esc) {
+          return {
+            limiteSemanalPropostas: 0,
+            creditosIlimitados: true,
+            saldoCreditos: 0,
+            custoCorrecaoProfessor: 1,
+            custoTreinoAluno: 1,
+            historicoCreditos: [],
+            treinoLivre: { modoTurmas: 'todas', turmasPermitidasIds: [], cotaMensalPorAluno: 0 }
+          };
+        }
+        if (!esc.planoComercial) {
+          esc.planoComercial = {
+            limiteSemanalPropostas: 0,
+            creditosIlimitados: true,
+            saldoCreditos: 0,
+            custoCorrecaoProfessor: 1,
+            custoTreinoAluno: 1,
+            historicoCreditos: [],
+            treinoLivre: { modoTurmas: 'todas', turmasPermitidasIds: [], cotaMensalPorAluno: 0 }
+          };
+        }
+        if (!esc.planoComercial.treinoLivre) {
+          esc.planoComercial.treinoLivre = { modoTurmas: 'todas', turmasPermitidasIds: [], cotaMensalPorAluno: 0 };
+        }
+        if (!Array.isArray(esc.planoComercial.historicoCreditos)) {
+          esc.planoComercial.historicoCreditos = [];
+        }
+        return esc.planoComercial;
+      },
+
+      sincronizarConfigGestorTreinoLocal() {
+        if (!this.escolaAtiva) return;
+        const plano = this.obterPlanoComercialEscola(this.escolaAtiva);
+        this.configGestorTreino = {
+          modoTurmas: plano.treinoLivre.modoTurmas || 'todas',
+          turmasPermitidasIds: Array.isArray(plano.treinoLivre.turmasPermitidasIds) ? [...plano.treinoLivre.turmasPermitidasIds] : [],
+          cotaMensalPorAluno: Number(plano.treinoLivre.cotaMensalPorAluno || 0)
+        };
+      },
+
+      async salvarConfiguracaoGestorTreino() {
+        if (!this.escolaAtiva) return;
+        const plano = this.obterPlanoComercialEscola(this.escolaAtiva);
+        plano.treinoLivre = {
+          modoTurmas: this.configGestorTreino.modoTurmas || 'todas',
+          turmasPermitidasIds: Array.isArray(this.configGestorTreino.turmasPermitidasIds) ? [...this.configGestorTreino.turmasPermitidasIds] : [],
+          cotaMensalPorAluno: Number(this.configGestorTreino.cotaMensalPorAluno || 0)
+        };
+        await this.salvarEstadoNaNuvem({ apenasEscolaId: this.escolaAtiva.id });
+        this.exibirToast('Regras de Treino Livre (IA) atualizadas!');
+      },
+
+      abrirModalPlanoCreditosMaster(esc) {
+        if (!esc) return;
+        const plano = this.obterPlanoComercialEscola(esc);
+        const limiteSem = Number(plano.limiteSemanalPropostas || 0);
+        this.modalPlanoCreditosMaster = { visivel: true, escola: esc };
+        this.formPlanoCreditosMaster = {
+          semLimiteSemanal: limiteSem <= 0,
+          limiteSemanalPropostas: limiteSem > 0 ? limiteSem : 2,
+          creditosIlimitados: plano.creditosIlimitados !== false,
+          saldoCreditos: Number(plano.saldoCreditos || 0),
+          valorRecargaAvulsa: 0,
+          custoCorrecaoProfessor: Number(plano.custoCorrecaoProfessor ?? 1),
+          custoTreinoAluno: Number(plano.custoTreinoAluno ?? 1)
+        };
+      },
+
+      recarregarCreditosModalMaster(qtd) {
+        const valor = Number(qtd || 0);
+        if (!valor) return;
+        this.formPlanoCreditosMaster.saldoCreditos = Math.max(0, Number(this.formPlanoCreditosMaster.saldoCreditos || 0) + valor);
+      },
+
+      async salvarPlanoCreditosMaster() {
+        const esc = this.modalPlanoCreditosMaster.escola;
+        if (!esc) return;
+        const plano = this.obterPlanoComercialEscola(esc);
+        const saldoAnterior = Number(plano.saldoCreditos || 0);
+        const novoSaldo = Math.max(0, Number(this.formPlanoCreditosMaster.saldoCreditos || 0));
+
+        plano.limiteSemanalPropostas = this.formPlanoCreditosMaster.semLimiteSemanal
+          ? 0
+          : Math.max(1, Number(this.formPlanoCreditosMaster.limiteSemanalPropostas || 2));
+        plano.creditosIlimitados = Boolean(this.formPlanoCreditosMaster.creditosIlimitados);
+        plano.saldoCreditos = novoSaldo;
+        plano.custoCorrecaoProfessor = Math.max(0, Number(this.formPlanoCreditosMaster.custoCorrecaoProfessor ?? 1));
+        plano.custoTreinoAluno = Math.max(0, Number(this.formPlanoCreditosMaster.custoTreinoAluno ?? 1));
+
+        if (!plano.creditosIlimitados && novoSaldo !== saldoAnterior) {
+          const diff = novoSaldo - saldoAnterior;
+          plano.historicoCreditos.unshift({
+            descricao: diff > 0 ? 'Recarga manual pelo Admin Master' : 'Ajuste de saldo pelo Admin Master',
+            delta: diff,
+            data: new Date().toLocaleDateString('pt-BR')
+          });
+        }
+
+        this.modalPlanoCreditosMaster.visivel = false;
+        await this.salvarEstadoNaNuvem({ apenasEscolaId: esc.id });
+        this.exibirToast('Plano comercial e créditos salvos!');
+      },
+
+      consumirCreditosIAEscola(esc, quantidade, descricaoAcao) {
+        if (!esc) return true;
+        const plano = this.obterPlanoComercialEscola(esc);
+        const qtd = Math.max(0, Number(quantidade || 0));
+        if (plano.creditosIlimitados !== false || qtd === 0) return true;
+        const saldoAtual = Number(plano.saldoCreditos || 0);
+        if (saldoAtual < qtd) return false;
+        plano.saldoCreditos = saldoAtual - qtd;
+        plano.historicoCreditos.unshift({
+          descricao: descricaoAcao,
+          delta: -qtd,
+          data: new Date().toLocaleDateString('pt-BR')
+        });
+        return true;
       },
 
       abrirModalNovaTurma() {
@@ -4718,7 +5083,7 @@
 
       async confirmarLancamentoProposta() {
         const prop = this.modalLancamento.proposta;
-        if (!prop) return;
+        if (!prop || !this.escolaAtiva) return;
         if (this.formLancamento.turmasIds.length === 0) {
           this.exibirToast('Selecione pelo menos uma turma para lançar.', 'erro');
           return;
@@ -4727,11 +5092,38 @@
           this.exibirToast('A correção por IA requer uma chave API configurada pelo Administrador Master.', 'erro');
           return;
         }
+
+        const plano = this.obterPlanoComercialEscola(this.escolaAtiva);
+        const limiteSemanal = Number(plano.limiteSemanalPropostas || 0);
+        if (limiteSemanal > 0) {
+          const seteDiasAtras = Date.now() - 7 * 24 * 60 * 60 * 1000;
+          for (const turmaId of this.formLancamento.turmasIds) {
+            const jaEstavaNestaTurma = prop.lancada && Array.isArray(prop.turmasIds) && prop.turmasIds.includes(turmaId);
+            if (jaEstavaNestaTurma) continue;
+            const lancamentosRecentes = (this.escolaAtiva.propostas || []).filter(p =>
+              p.id !== prop.id &&
+              p.lancada &&
+              Array.isArray(p.turmasIds) &&
+              p.turmasIds.includes(turmaId) &&
+              p.lancadaEm &&
+              new Date(p.lancadaEm).getTime() >= seteDiasAtras
+            ).length;
+            if (lancamentosRecentes >= limiteSemanal) {
+              const nomeTurma = this.escolaAtiva.turmas.find(t => t.id === turmaId)?.nome || 'Turma';
+              this.exibirToast(`Limite semanal atingido em "${nomeTurma}" (${limiteSemanal} proposta(s)/semana no plano atual).`, 'erro');
+              return;
+            }
+          }
+        }
+
         prop.turmasIds = [...this.formLancamento.turmasIds];
         prop.prazo = this.formLancamento.prazo;
         prop.modoCorrecao = this.formLancamento.modoCorrecao;
         prop.modoAvaliacao = Boolean(this.formLancamento.modoAvaliacao);
         prop.tempoLimiteMinutos = Number(this.formLancamento.tempoLimiteMinutos || 50);
+        if (!prop.lancada || !prop.lancadaEm) {
+          prop.lancadaEm = new Date().toISOString();
+        }
         prop.lancada = true;
         this.modalLancamento.visivel = false;
         await this.salvarEstadoNaNuvem();
@@ -4760,11 +5152,18 @@
       },
 
       async avaliarComIA() {
-        if (!this.entregaEmCorrecao) return;
+        if (!this.entregaEmCorrecao || !this.escolaAtiva) return;
         if (!this.temChaveGeminiConfigurada) {
           this.exibirToast('Chave API do Gemini não configurada. Solicite ao Administrador Master.', 'erro');
           return;
         }
+        const plano = this.obterPlanoComercialEscola(this.escolaAtiva);
+        const custo = Number(plano.custoCorrecaoProfessor ?? 1);
+        if (plano.creditosIlimitados === false && custo > 0 && Number(plano.saldoCreditos || 0) < custo) {
+          this.exibirToast(`Saldo insuficiente de créditos de IA (necessário: ${custo} créd.). Solicite recarga ao Admin Master.`, 'erro');
+          return;
+        }
+
         this.corrigindoIA = true;
         try {
           const obsExtra = this.observacoesPropostaEmCorrecao
@@ -4784,6 +5183,8 @@
               });
             }
             if (parsed.comentario) this.formCorrecao.comentario = parsed.comentario;
+            this.consumirCreditosIAEscola(this.escolaAtiva, custo, `Correção IA (Prof.): ${this.entregaEmCorrecao.alunoNome}`);
+            await this.salvarEstadoNaNuvem({ apenasEscolaId: this.escolaAtiva.id });
             this.exibirToast(`Sugestão gerada (${modeloUsado} • ${rotuloChave})!`);
           } else {
             throw new Error('Resposta inesperada do modelo Gemini.');
@@ -5226,8 +5627,8 @@
 
       async enviarTreinoLivreParaIA() {
         if (!this.escolaAtiva || !this.propostaTreinoAtiva || !this.usuarioLogado) return;
-        if (!this.temChaveGeminiConfigurada) {
-          this.exibirToast('A correção automática por IA ainda não foi configurada pelo Administrador da plataforma.', 'erro');
+        if (!this.statusAcessoTreinoEstudante.liberado) {
+          this.exibirToast(this.statusAcessoTreinoEstudante.mensagem, 'erro');
           return;
         }
         const palavras = this.contarPalavras(this.formTreinoEstudante.texto);
@@ -5343,6 +5744,9 @@
           registroTreino.notaFinal = notaFinal;
           registroTreino.comentarioIA = parsed.comentario || 'Avaliação concluída pela IA.';
           registroTreino.status = 'corrigida';
+          const plano = this.obterPlanoComercialEscola(this.escolaAtiva);
+          const custoAluno = Number(plano.custoTreinoAluno ?? 1);
+          this.consumirCreditosIAEscola(this.escolaAtiva, custoAluno, `Treino Livre IA: ${registroTreino.alunoNome}`);
           await this.salvarEstadoNaNuvem();
           this.exibirToast(`✅ Correção concluída! Nota: ${notaFinal} / ${registroTreino.notaMaxima}`);
         } catch (err) {
@@ -5735,6 +6139,7 @@
         this.perfilAtivo = 'gestor';
         this.modoSuporteMaster = true;
         this.abaEscola = 'dashboard';
+        this.sincronizarConfigGestorTreinoLocal();
         this.telaAtual = 'escola';
       },
 
