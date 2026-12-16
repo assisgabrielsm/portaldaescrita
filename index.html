@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v2.7.7</title>
+  <title>Portal de Redação — Plataforma Online v2.8</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -45,14 +45,16 @@
       margin: 0.75rem auto;
       display: block;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-blue-100 selection:text-blue-900">
+<body class="min-h-screen overflow-x-hidden antialiased selection:bg-blue-100 selection:text-blue-900">
 <div id="app" v-cloak class="min-h-screen flex flex-col">
 
   <!-- TOAST FLUTUANTE -->
   <transition enter-active-class="transition ease-out duration-200" enter-from-class="opacity-0 translate-y-2" enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-150" leave-from-class="opacity-100" leave-to-class="opacity-0">
-    <div v-if="toast.visivel" class="fixed bottom-5 right-5 z-[90] max-w-sm px-4 py-3 rounded-2xl shadow-xl border text-sm font-medium flex items-center gap-2.5"
+    <div v-if="toast.visivel" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 z-[90] sm:max-w-sm px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium flex items-center gap-2.5"
       :class="toast.tipo === 'erro' ? 'bg-red-950 text-red-100 border-red-800' : (toast.tipo === 'info' ? 'bg-slate-900 text-white border-slate-700' : 'bg-emerald-950 text-emerald-100 border-emerald-800')">
       <span>{{ toast.tipo === 'erro' ? '⚠️' : (toast.tipo === 'info' ? 'ℹ️' : '✅') }}</span>
       <span>{{ toast.texto }}</span>
@@ -73,7 +75,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v2.7.7' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v2.8' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -191,50 +193,51 @@
   <!-- ======================================================================= -->
   <div v-else-if="telaAtual === 'master'" class="flex-1 flex flex-col">
     <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-blue-600 flex items-center justify-center font-extrabold text-lg">👑</div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="font-extrabold text-base sm:text-lg tracking-tight">Administração Master</h1>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+      <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-blue-600 flex items-center justify-center font-extrabold text-base sm:text-lg shrink-0">👑</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-extrabold text-sm sm:text-lg tracking-tight truncate">Administração Master</h1>
+              <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">
                 {{ nuvemConectada ? '☁️ Nuvem Ativa' : '⏳ Sincronizando' }}
               </span>
             </div>
-            <p class="text-xs text-slate-400">{{ usuarioLogado?.nome }} ({{ usuarioLogado?.email }})</p>
+            <p class="text-[11px] sm:text-xs text-slate-400 truncate">{{ usuarioLogado?.nome }}</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button v-if="usuarioLogado?.vinculos?.length > 1" @click="telaAtual = 'seletor'" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">
-            Trocar Ambiente
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button v-if="usuarioLogado?.vinculos?.length > 1" @click="telaAtual = 'seletor'" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">
+            <span class="sm:hidden">Trocar</span>
+            <span class="hidden sm:inline">Trocar Ambiente</span>
           </button>
           <button @click="abrirModalMinhaConta" title="Configurações da Conta" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
             ⚙️
           </button>
-          <button @click="sair" class="px-3.5 py-1.5 rounded-xl bg-red-600/90 hover:bg-red-600 text-xs font-semibold">
+          <button @click="sair" class="px-3 py-1.5 rounded-xl bg-red-600/90 hover:bg-red-600 text-xs font-semibold">
             Sair
           </button>
         </div>
       </div>
 
       <!-- Abas Master -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-2 overflow-x-auto pb-2.5">
-        <button @click="abaMaster = 'escolas'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+      <div class="max-w-7xl mx-auto px-3.5 sm:px-6 flex gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-2.5">
+        <button @click="abaMaster = 'escolas'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
           :class="abaMaster === 'escolas' ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-slate-800'">
-          🏫 Escolas Clientes ({{ escolas.length }})
+          🏫 Escolas ({{ escolas.length }})
         </button>
-        <button @click="abaMaster = 'propostas_globais'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+        <button @click="abaMaster = 'propostas_globais'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
           :class="abaMaster === 'propostas_globais' ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-slate-800'">
           ✍️ Propostas Globais ({{ propostasGlobais.length }})
         </button>
-        <button @click="abaMaster = 'catalogo'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+        <button @click="abaMaster = 'catalogo'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
           :class="abaMaster === 'catalogo' ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-slate-800'">
-          📚 Gêneros & Rubricas Padrão
+          📚 Gêneros & Rubricas
         </button>
-        <button @click="abaMaster = 'backup'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+        <button @click="abaMaster = 'backup'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
           :class="abaMaster === 'backup' ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-slate-800'">
-          👑 Administradores Master & Nuvem
+          👑 Master & Nuvem
         </button>
       </div>
     </header>
@@ -671,60 +674,61 @@
 
     <!-- CABEÇALHO INSTITUCIONAL DA ESCOLA -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <img v-if="escolaAtiva.logoUrl" :src="escolaAtiva.logoUrl" @error="escolaAtiva.logoUrl = ''" class="w-10 h-10 rounded-2xl object-contain border border-slate-200 p-1 bg-white" />
-          <div v-else class="w-10 h-10 rounded-2xl flex items-center justify-center text-white font-extrabold text-sm shadow-sm"
+      <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img v-if="escolaAtiva.logoUrl" :src="escolaAtiva.logoUrl" @error="escolaAtiva.logoUrl = ''" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl object-contain border border-slate-200 p-1 bg-white shrink-0" />
+          <div v-else class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center text-white font-extrabold text-xs sm:text-sm shadow-sm shrink-0"
             :style="{ backgroundColor: escolaAtiva.corPrimaria || '#1e40af' }">
             {{ escolaAtiva.nome.substring(0, 2).toUpperCase() }}
           </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="font-extrabold text-sm sm:text-base text-slate-900">{{ escolaAtiva.nome }}</h1>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white" :style="{ backgroundColor: escolaAtiva.corPrimaria || '#1e40af' }">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-extrabold text-sm sm:text-base text-slate-900 truncate">{{ escolaAtiva.nome }}</h1>
+              <span class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold text-white shrink-0" :style="{ backgroundColor: escolaAtiva.corPrimaria || '#1e40af' }">
                 {{ traduzirPerfil(perfilAtivo) }}
               </span>
             </div>
-            <p class="text-xs text-slate-500">{{ usuarioLogado?.nome }}</p>
+            <p class="text-[11px] sm:text-xs text-slate-500 truncate">{{ usuarioLogado?.nome }}</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold border"
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl text-[11px] font-semibold border"
             :class="salvandoNaNuvem ? 'bg-amber-50 text-amber-700 border-amber-200' : (nuvemConectada ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200')">
             <span class="w-1.5 h-1.5 rounded-full" :class="salvandoNaNuvem ? 'bg-amber-500 animate-ping' : (nuvemConectada ? 'bg-emerald-500' : 'bg-slate-400')"></span>
-            <span>{{ salvandoNaNuvem ? 'Salvando na nuvem...' : (nuvemConectada ? 'Sincronizado' : 'Conectando...') }}</span>
+            <span class="hidden sm:inline">{{ salvandoNaNuvem ? 'Salvando...' : (nuvemConectada ? 'Sincronizado' : 'Conectando...') }}</span>
           </span>
           <button v-if="usuarioLogado?.vinculos?.length > 1" @click="telaAtual = 'seletor'"
-            class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
-            Trocar Perfil
+            class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
+            <span class="sm:hidden">Perfil</span>
+            <span class="hidden sm:inline">Trocar Perfil</span>
           </button>
           <button v-if="!modoAvaliacaoAtivo" @click="abrirModalMinhaConta" title="Configurações da Conta e Senha"
-            class="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+            class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
             ⚙️
           </button>
           <button v-if="!modoAvaliacaoAtivo" @click="sair"
-            class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-red-600 text-white text-xs font-semibold transition">
+            class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-red-600 text-white text-xs font-semibold transition">
             Sair
           </button>
         </div>
       </div>
 
       <!-- NAVEGAÇÃO POR PERFIL -->
-      <div v-if="!modoAvaliacaoAtivo" class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-2 overflow-x-auto pb-2.5">
+      <div v-if="!modoAvaliacaoAtivo" class="max-w-7xl mx-auto px-3.5 sm:px-6 flex gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-2.5">
         <!-- Abas Gestor -->
         <template v-if="perfilAtivo === 'gestor'">
-          <button @click="abaEscola = 'dashboard'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+          <button @click="abaEscola = 'dashboard'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
             :class="abaEscola === 'dashboard' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
             :style="abaEscola === 'dashboard' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
-            📊 Visão Geral & Identidade
+            📊 Visão Geral
           </button>
-          <button @click="abaEscola = 'usuarios'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+          <button @click="abaEscola = 'usuarios'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
             :class="abaEscola === 'usuarios' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
             :style="abaEscola === 'usuarios' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
             👥 Equipe Escolar
           </button>
-          <button @click="abaEscola = 'turmas'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+          <button @click="abaEscola = 'turmas'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
             :class="abaEscola === 'turmas' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
             :style="abaEscola === 'turmas' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
             🎓 Turmas e Alunos
@@ -733,55 +737,55 @@
 
         <!-- Abas Coordenador -->
         <template v-if="perfilAtivo === 'coordenador'">
-          <button @click="abaEscola = 'dashboard'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+          <button @click="abaEscola = 'dashboard'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
             :class="abaEscola === 'dashboard' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
             :style="abaEscola === 'dashboard' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
             📈 Painel Pedagógico
           </button>
-          <button @click="abaEscola = 'pendencias'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+          <button @click="abaEscola = 'pendencias'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
             :class="abaEscola === 'pendencias' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
             :style="abaEscola === 'pendencias' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
-            🔎 Pendências & Perfil Aluno
+            🔎 Pendências & Alunos
           </button>
-          <button @click="abaEscola = 'alertas'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+          <button @click="abaEscola = 'alertas'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
             :class="abaEscola === 'alertas' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
             :style="abaEscola === 'alertas' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
-            🚨 Central de Alertas ({{ alertasEscola.length }})
+            🚨 Alertas ({{ alertasEscola.length }})
           </button>
         </template>
 
         <!-- Abas Professor -->
         <template v-if="perfilAtivo === 'professor'">
-          <button @click="abaEscola = 'dashboard'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+          <button @click="abaEscola = 'dashboard'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
             :class="abaEscola === 'dashboard' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
             :style="abaEscola === 'dashboard' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
-            📋 Resumo Docente
+            📋 Resumo
           </button>
-          <button @click="abaEscola = 'propostas'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+          <button @click="abaEscola = 'propostas'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
             :class="abaEscola === 'propostas' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
             :style="abaEscola === 'propostas' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
-            ✍️ Propostas & Rubricas ({{ escolaAtiva.propostas.length }})
+            ✍️ Propostas ({{ escolaAtiva.propostas.length }})
           </button>
-          <button @click="abaEscola = 'correcoes'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+          <button @click="abaEscola = 'correcoes'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
             :class="abaEscola === 'correcoes' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
             :style="abaEscola === 'correcoes' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
-            ✅ Correções & Alertas ({{ entregasPendentesCorrecao.length }})
+            ✅ Correções ({{ entregasPendentesCorrecao.length }})
           </button>
-          <button @click="abaEscola = 'pendencias'" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+          <button @click="abaEscola = 'pendencias'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
             :class="abaEscola === 'pendencias' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
             :style="abaEscola === 'pendencias' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
-            🔎 Pendências & Perfil Aluno
+            🔎 Pendências
           </button>
         </template>
 
         <!-- Abas Estudante -->
         <template v-if="perfilAtivo === 'estudante'">
-          <button @click="voltarMuralEstudante" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+          <button @click="voltarMuralEstudante" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
             :class="abaEscola === 'mural' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
             :style="abaEscola === 'mural' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
             📚 Minhas Redações
           </button>
-          <button @click="abrirAbaTreinoLivre" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+          <button @click="abrirAbaTreinoLivre" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
             :class="abaEscola === 'treino' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
             :style="abaEscola === 'treino' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
             🎯 Treino Livre (IA)
@@ -942,13 +946,39 @@
               <h2 class="text-lg font-extrabold text-slate-900">Equipe Escolar (Gestores, Coordenadores e Professores)</h2>
               <p class="text-xs text-slate-500">Cada membro pode entrar com <strong>usuário (nome.sobrenome) + senha</strong>, <strong>e-mail + senha</strong> ou <strong>Conta Google</strong>.</p>
             </div>
-            <button @click="abrirModalNovoMembro" class="px-4 py-2.5 rounded-2xl text-white text-xs font-bold shadow-sm"
+            <button @click="abrirModalNovoMembro" class="w-full sm:w-auto px-4 py-2.5 rounded-2xl text-white text-xs font-bold shadow-sm"
               :style="{ backgroundColor: escolaAtiva.corPrimaria || '#1e40af' }">
               + Adicionar Membro da Equipe
             </button>
           </div>
 
-          <div class="bg-white rounded-3xl border border-slate-200 overflow-x-auto shadow-sm">
+          <!-- CARTÕES MOBILE DA EQUIPE ESCOLAR -->
+          <div class="md:hidden space-y-3">
+            <div v-for="m in escolaAtiva.equipe" :key="'mob_eq_' + m.id" class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-sm text-slate-900">{{ m.nome }}</div>
+                  <div class="text-xs font-mono text-blue-800">{{ m.usuario || gerarUsuarioEquipeUnico(m.nome, m.id) }}</div>
+                  <div class="text-[11px] font-mono text-slate-500 break-all">{{ m.email }}</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <span v-for="p in m.perfis" :key="p" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                  {{ traduzirPerfil(p) }}
+                </span>
+              </div>
+              <div v-if="m.perfis.includes('professor')" class="text-[11px] text-slate-500">
+                Turmas: <strong>{{ descreverTurmasProfessor(m) }}</strong>
+              </div>
+              <div class="pt-2 border-t border-slate-100 flex gap-2">
+                <button @click="abrirModalEditarMembro(m)" class="flex-1 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">Editar</button>
+                <button @click="confirmarRemoverMembro(m)" class="flex-1 py-2 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-xs font-semibold text-red-700">Remover</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TABELA DESKTOP DA EQUIPE ESCOLAR -->
+          <div class="hidden md:block bg-white rounded-3xl border border-slate-200 overflow-x-auto shadow-sm">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
@@ -1036,82 +1066,98 @@
                       <span v-if="obterAlunosDaTurma(turma.id).filter(a => a.ativo === false).length > 0" class="text-amber-700 font-semibold">
                         ({{ obterAlunosDaTurma(turma.id).filter(a => a.ativo === false).length }} inativo(s))
                       </span>
-                      • <span class="text-blue-600 font-semibold">{{ turmasExpandidas[turma.id] ? 'Clique para recolher' : 'Clique na flecha para ver lista' }}</span>
                     </p>
                   </div>
                 </button>
-
-                <div class="flex flex-wrap items-center gap-2">
-                  <button @click="abrirModalEditarTurma(turma)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
-                    ✏️ Editar
-                  </button>
-                  <button type="button" @click="abrirModalPuxarAlunos(turma)" class="px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 hover:bg-blue-100 text-xs font-semibold text-blue-800">
-                    🔄 Puxar / Rematricular
-                  </button>
-                  <button type="button" @click="baixarModeloPlanilhaAlunos" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
-                    📄 Baixar Modelo
-                  </button>
-                  <label class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">
-                    📥 Importar Excel/CSV
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" @click="abrirModalEditarTurma(turma)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">✏️ Editar</button>
+                  <button type="button" @click="abrirModalPuxarAlunos(turma)" class="px-2.5 py-1.5 rounded-xl bg-blue-50 border border-blue-200 hover:bg-blue-100 text-xs font-semibold text-blue-800">🔄 Puxar / Rematricular</button>
+                  <button type="button" @click="baixarModeloPlanilhaAlunos" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">📥 Modelo Excel</button>
+                  <label class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">
+                    📤 Importar Excel/CSV
                     <input type="file" accept=".xlsx,.xls,.csv" @change="importarPlanilhaAlunos($event, turma)" class="hidden" />
                   </label>
-                  <button @click="abrirModalNovoAluno(turma)" class="px-3.5 py-1.5 rounded-xl text-white text-xs font-semibold"
-                    :style="{ backgroundColor: escolaAtiva.corPrimaria || '#1e40af' }">
-                    + Adicionar Aluno
-                  </button>
-                  <button
-                    type="button"
-                    @click="confirmarRemoverTurma(turma)"
-                    :title="obterAlunosDaTurma(turma.id).length > 0 ? 'Desvincule os alunos antes de excluir esta turma' : 'Excluir turma vazia'"
-                    :class="obterAlunosDaTurma(turma.id).length > 0 ? 'opacity-50 cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500' : 'border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700'"
-                    class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition">
-                    Excluir Turma
-                  </button>
+                  <button type="button" @click="abrirModalNovoAluno(turma)" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">+ Adicionar Aluno</button>
+                  <button type="button" @click="confirmarRemoverTurma(turma)" class="px-2.5 py-1.5 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-xs font-semibold text-red-700">Excluir</button>
                 </div>
               </div>
 
-              <div v-if="turmasExpandidas[turma.id]" class="overflow-x-auto">
+              <div v-if="turmasExpandidas[turma.id]">
                 <div v-if="obterAlunosDaTurma(turma.id).length === 0" class="p-6 text-center text-xs text-slate-500">
                   Nenhum estudante vinculado a esta turma ainda. Use "+ Adicionar Aluno", "Importar Excel/CSV" ou "🔄 Puxar / Rematricular".
                 </div>
-                <table v-else class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="border-b border-slate-100 text-[11px] font-bold uppercase text-slate-400">
-                      <th class="py-2.5 px-5">Estudante</th>
-                      <th class="py-2.5 px-4">Usuário</th>
-                      <th class="py-2.5 px-4">Matrícula / CGM</th>
-                      <th class="py-2.5 px-4">Segurança / Senha</th>
-                      <th class="py-2.5 px-5 text-right">Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
-                    <tr v-for="al in obterAlunosDaTurma(turma.id)" :key="al.id" class="hover:bg-slate-50/70" :class="al.ativo === false ? 'opacity-65 bg-slate-50/50' : ''">
-                      <td class="py-3 px-5 font-semibold text-slate-900">
-                        {{ al.nome }}
-                        <span v-if="al.ativo === false" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Inativo</span>
-                      </td>
-                      <td class="py-3 px-4 font-mono text-xs text-blue-800">{{ al.usuario }}</td>
-                      <td class="py-3 px-4 font-mono text-xs text-slate-600">{{ al.matricula || '—' }}</td>
-                      <td class="py-3 px-4 text-xs">
-                        <span v-if="al.primeiroAcessoPendente || al.senha === '123'" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-[11px]">
-                          🔑 Provisória ({{ al.senha === '123' ? '123' : 'pendente' }})
-                        </span>
-                        <span v-else class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold text-[11px]">
-                          🔒 Senha pessoal ativa
-                        </span>
-                      </td>
-                      <td class="py-3 px-5 text-right space-x-1.5 whitespace-nowrap">
-                        <button type="button" @click="abrirModalEditarAluno(turma, al)" class="px-2.5 py-1 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">Editar</button>
-                        <button type="button" @click="resetarSenhaAluno(al)" title="Redefinir senha para 123 e exigir nova senha no login" class="px-2.5 py-1 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-xs font-semibold text-blue-700">Resetar Senha</button>
-                        <button type="button" @click="alternarStatusAluno(al)" class="px-2.5 py-1 rounded-xl border text-xs font-semibold transition"
-                          :class="al.ativo === false ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'">
-                          {{ al.ativo === false ? 'Reativar' : 'Inativar' }}
-                        </button>
-                        <button type="button" @click="confirmarRemoverAluno(turma, al)" class="px-2.5 py-1 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-xs font-semibold text-red-700">Remover</button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+
+                <!-- CARTÕES MOBILE DOS ALUNOS DA TURMA -->
+                <div v-else class="md:hidden divide-y divide-slate-100">
+                  <div v-for="al in obterAlunosDaTurma(turma.id)" :key="'mob_al_' + al.id" class="p-4 space-y-2.5" :class="al.ativo === false ? 'opacity-70 bg-slate-50/60' : ''">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="font-bold text-sm text-slate-900">
+                          {{ al.nome }}
+                          <span v-if="al.ativo === false" class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Inativo</span>
+                        </div>
+                        <div class="text-xs font-mono text-blue-800">{{ al.usuario }} <span v-if="al.matricula" class="text-slate-500">• Mat.: {{ al.matricula }}</span></div>
+                      </div>
+                      <span v-if="al.primeiroAcessoPendente || al.senha === '123'" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-[10px] shrink-0">
+                        🔑 Provisória
+                      </span>
+                      <span v-else class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold text-[10px] shrink-0">
+                        🔒 Pessoal
+                      </span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5 pt-1">
+                      <button type="button" @click="abrirModalEditarAluno(turma, al)" class="py-1.5 px-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">✏️ Editar</button>
+                      <button type="button" @click="resetarSenhaAluno(al)" class="py-1.5 px-2.5 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-xs font-semibold text-blue-700">🔑 Resetar Senha</button>
+                      <button type="button" @click="alternarStatusAluno(al)" class="py-1.5 px-2.5 rounded-xl border text-xs font-semibold transition"
+                        :class="al.ativo === false ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-800'">
+                        {{ al.ativo === false ? 'Reativar' : 'Inativar' }}
+                      </button>
+                      <button type="button" @click="confirmarRemoverAluno(turma, al)" class="py-1.5 px-2.5 rounded-xl border border-red-200 bg-red-50/70 text-xs font-semibold text-red-700">Remover</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TABELA DESKTOP DOS ALUNOS DA TURMA -->
+                <div v-if="obterAlunosDaTurma(turma.id).length > 0" class="hidden md:block overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="border-b border-slate-100 text-[11px] font-bold uppercase text-slate-400">
+                        <th class="py-2.5 px-5">Estudante</th>
+                        <th class="py-2.5 px-4">Usuário</th>
+                        <th class="py-2.5 px-4">Matrícula / CGM</th>
+                        <th class="py-2.5 px-4">Segurança / Senha</th>
+                        <th class="py-2.5 px-5 text-right">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                      <tr v-for="al in obterAlunosDaTurma(turma.id)" :key="al.id" class="hover:bg-slate-50/70" :class="al.ativo === false ? 'opacity-65 bg-slate-50/50' : ''">
+                        <td class="py-3 px-5 font-semibold text-slate-900">
+                          {{ al.nome }}
+                          <span v-if="al.ativo === false" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Inativo</span>
+                        </td>
+                        <td class="py-3 px-4 font-mono text-xs text-blue-800">{{ al.usuario }}</td>
+                        <td class="py-3 px-4 font-mono text-xs text-slate-600">{{ al.matricula || '—' }}</td>
+                        <td class="py-3 px-4 text-xs">
+                          <span v-if="al.primeiroAcessoPendente || al.senha === '123'" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-[11px]">
+                            🔑 Provisória ({{ al.senha === '123' ? '123' : 'pendente' }})
+                          </span>
+                          <span v-else class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold text-[11px]">
+                            🔒 Senha pessoal ativa
+                          </span>
+                        </td>
+                        <td class="py-3 px-5 text-right space-x-1.5 whitespace-nowrap">
+                          <button type="button" @click="abrirModalEditarAluno(turma, al)" class="px-2.5 py-1 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">Editar</button>
+                          <button type="button" @click="resetarSenhaAluno(al)" title="Redefinir senha para 123 e exigir nova senha no login" class="px-2.5 py-1 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-xs font-semibold text-blue-700">Resetar Senha</button>
+                          <button type="button" @click="alternarStatusAluno(al)" class="px-2.5 py-1 rounded-xl border text-xs font-semibold transition"
+                            :class="al.ativo === false ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'">
+                            {{ al.ativo === false ? 'Reativar' : 'Inativar' }}
+                          </button>
+                          <button type="button" @click="confirmarRemoverAluno(turma, al)" class="px-2.5 py-1 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-xs font-semibold text-red-700">Remover</button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
@@ -1316,20 +1362,45 @@
             <h2 class="text-lg font-extrabold text-slate-900">Auditoria de Pendências & Ficha Individual</h2>
             <p class="text-xs text-slate-500">Filtre por turma ou clique no nome de qualquer estudante para ver todas as redações devidas e entregues.</p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <select v-model="filtroAnoPendencia" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-300 text-xs font-semibold">
+          <div class="w-full sm:w-auto flex flex-wrap gap-2">
+            <select v-model="filtroAnoPendencia" class="flex-1 sm:flex-none px-3.5 py-2 rounded-2xl bg-white border border-slate-300 text-xs font-semibold">
               <option value="todos">Todos os Anos</option>
               <option v-for="ano in anosLetivosDisponiveis" :key="ano" :value="ano">Ano {{ ano }}</option>
             </select>
-            <select v-model="filtroTurmaPendencia" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-300 text-xs font-semibold">
+            <select v-model="filtroTurmaPendencia" class="flex-1 sm:flex-none px-3.5 py-2 rounded-2xl bg-white border border-slate-300 text-xs font-semibold">
               <option value="todas">Todas as Turmas</option>
               <option v-for="t in turmasVisiveisUsuario" :key="t.id" :value="t.id">{{ t.nome }} ({{ t.anoLetivo || '2026' }})</option>
             </select>
-            <input v-model.trim="buscaAlunoPendencia" type="text" placeholder="Buscar aluno..." class="px-3.5 py-2 rounded-2xl bg-white border border-slate-300 text-xs" />
+            <input v-model.trim="buscaAlunoPendencia" type="text" placeholder="Buscar aluno..." class="w-full sm:w-auto px-3.5 py-2 rounded-2xl bg-white border border-slate-300 text-xs" />
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-200 overflow-x-auto shadow-sm">
+        <!-- CARTÕES MOBILE DE AUDITORIA -->
+        <div class="md:hidden space-y-3">
+          <div v-for="item in listaAuditoriaAlunos" :key="'mob_aud_' + item.aluno.id + '_' + item.turma.id" class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <button @click="abrirFichaAluno(item.aluno, item.turma)" class="font-bold text-sm text-blue-700 hover:underline text-left">
+                  {{ item.aluno.nome }}
+                </button>
+                <div class="text-xs text-slate-500">{{ item.turma.nome }} ({{ item.turma.anoLetivo || '2026' }})</div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0"
+                :class="item.devendo > 0 ? 'bg-red-100 text-red-800' : 'bg-emerald-50 text-emerald-700'">
+                {{ item.devendo }} pend.
+              </span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+              <span class="text-slate-600">{{ item.entregues }} entregue(s)</span>
+              <button @click="abrirFichaAluno(item.aluno, item.turma)" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-100 font-semibold text-slate-800">
+                Ver Histórico →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABELA DESKTOP DE AUDITORIA -->
+        <div class="hidden md:block bg-white rounded-3xl border border-slate-200 overflow-x-auto shadow-sm">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
@@ -1624,7 +1695,7 @@
             </div>
 
             <!-- FOLHA DE DIGITAÇÃO DO TREINO LIVRE -->
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
               <div>
                 <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Título da Redação (opcional conforme gênero)</label>
                 <input
@@ -1640,8 +1711,8 @@
 
               <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                  <div class="flex items-center gap-2.5">
-                    <label class="text-xs font-bold uppercase text-slate-500">Texto da Redação (Digitação direta obrigatória)</label>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="text-xs font-bold uppercase text-slate-500">Texto da Redação</label>
                     <button v-if="!resultadoTreinoAtual" type="button" @click="inserirParagrafo('treino')" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-bold text-slate-700 transition">
                       ↳ Inserir Parágrafo
                     </button>
@@ -1659,21 +1730,21 @@
                   @paste.prevent="avisarBloqueioColar"
                   @drop.prevent="avisarBloqueioColar"
                   @contextmenu.prevent
-                  rows="15"
+                  rows="13"
                   placeholder="Clique em '↳ Inserir Parágrafo' ou pressione Tab para recuar e comece a escrever sua redação..."
-                  class="w-full p-5 rounded-2xl bg-slate-50 border border-slate-300 text-sm leading-relaxed font-serif focus:bg-white focus:border-purple-600 outline-none disabled:opacity-80"
+                  class="w-full p-3.5 sm:p-5 rounded-2xl bg-slate-50 border border-slate-300 text-sm leading-relaxed font-serif focus:bg-white focus:border-purple-600 outline-none disabled:opacity-80"
                 ></textarea>
               </div>
 
-              <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
-                <button v-if="resultadoTreinoAtual" @click="abrirTreinoLivre(propostaTreinoAtiva, false)" class="px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-2">
+                <button v-if="resultadoTreinoAtual" @click="abrirTreinoLivre(propostaTreinoAtiva, false)" class="w-full sm:w-auto px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                   🔄 Reescrever / Novo Treino neste Tema
                 </button>
                 <template v-else>
-                  <button type="button" @click="salvarRascunhoTreinoLivre" class="px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
+                  <button type="button" @click="salvarRascunhoTreinoLivre" class="w-full sm:w-auto px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                     💾 Salvar Rascunho
                   </button>
-                  <button @click="enviarTreinoLivreParaIA" :disabled="corrigindoTreinoIA || !statusAcessoTreinoEstudante.liberado" class="px-6 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md disabled:opacity-60">
+                  <button @click="enviarTreinoLivreParaIA" :disabled="corrigindoTreinoIA || !statusAcessoTreinoEstudante.liberado" class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md disabled:opacity-60">
                     {{ !statusAcessoTreinoEstudante.liberado ? '🔒 ' + statusAcessoTreinoEstudante.mensagem : (corrigindoTreinoIA ? '✨ Corrigindo redação com IA...' : '✨ Finalizar e Corrigir com IA') }}
                   </button>
                 </template>
@@ -1791,7 +1862,7 @@
             </div>
 
             <!-- FOLHA DE DIGITAÇÃO DO ESTUDANTE -->
-            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
               <div>
                 <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Título da Redação (opcional conforme gênero)</label>
                 <input
@@ -1807,8 +1878,8 @@
 
               <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                  <div class="flex items-center gap-2.5">
-                    <label class="text-xs font-bold uppercase text-slate-500">Texto da Redação (Digitação direta obrigatória)</label>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="text-xs font-bold uppercase text-slate-500">Texto da Redação</label>
                     <button v-if="!somenteLeituraEstudante" type="button" @click="inserirParagrafo('oficial')" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-bold text-slate-700 transition">
                       ↳ Inserir Parágrafo
                     </button>
@@ -1826,17 +1897,17 @@
                   @paste.prevent="avisarBloqueioColar"
                   @drop.prevent="avisarBloqueioColar"
                   @contextmenu.prevent
-                  rows="16"
+                  rows="13"
                   placeholder="Clique em '↳ Inserir Parágrafo' ou pressione Tab para recuar e comece a escrever sua redação..."
-                  class="w-full p-5 rounded-2xl bg-slate-50 border border-slate-300 text-sm leading-relaxed font-serif focus:bg-white focus:border-blue-600 outline-none disabled:opacity-80"
+                  class="w-full p-3.5 sm:p-5 rounded-2xl bg-slate-50 border border-slate-300 text-sm leading-relaxed font-serif focus:bg-white focus:border-blue-600 outline-none disabled:opacity-80"
                 ></textarea>
               </div>
 
-              <div v-if="!somenteLeituraEstudante" class="flex flex-wrap items-center justify-end gap-3 pt-2">
-                <button v-if="!modoAvaliacaoAtivo" @click="salvarRascunhoEstudante" class="px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
+              <div v-if="!somenteLeituraEstudante" class="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-2">
+                <button v-if="!modoAvaliacaoAtivo" @click="salvarRascunhoEstudante" class="w-full sm:w-auto px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                   💾 Salvar Rascunho
                 </button>
-                <button @click="confirmarEnvioDefinitivoEstudante" class="px-6 py-2.5 rounded-2xl text-white text-xs font-bold shadow-md"
+                <button @click="confirmarEnvioDefinitivoEstudante" class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-2xl text-white text-xs font-bold shadow-md"
                   :style="{ backgroundColor: escolaAtiva.corPrimaria || '#1e40af' }">
                   ✅ Entregar Redação Definitiva
                 </button>
@@ -2521,51 +2592,53 @@
         </div>
 
         <div class="space-y-2">
-          <div v-for="(c, idx) in formProposta.rubrica" :key="c.id" class="grid grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-slate-200">
-            <input v-model="c.nome" type="text" placeholder="Critério" class="col-span-4 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold" />
-            <input v-model="c.descricao" type="text" placeholder="Descrição ao aluno" class="col-span-5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs" />
-            <input v-model.number="c.peso" type="number" step="0.1" min="0.1" placeholder="Pts" class="col-span-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-right" />
-            <button type="button" @click="formProposta.rubrica.splice(idx, 1)" class="col-span-1 text-red-600 font-bold text-xs text-center">✕</button>
+          <div v-for="(c, idx) in formProposta.rubrica" :key="c.id" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-slate-200">
+            <input v-model="c.nome" type="text" placeholder="Critério" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold" />
+            <input v-model="c.descricao" type="text" placeholder="Descrição ao aluno" class="sm:col-span-5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs" />
+            <div class="sm:col-span-3 flex items-center gap-2">
+              <input v-model.number="c.peso" type="number" step="0.1" min="0.1" placeholder="Pts" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-right" />
+              <button type="button" @click="formProposta.rubrica.splice(idx, 1)" class="px-2 py-1 text-red-600 font-bold text-xs">✕</button>
+            </div>
           </div>
         </div>
 
         <div class="pt-1">
-          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Observações / Critérios das Notas (Orientação para Professores, IA e Alunos)</label>
-          <textarea v-model="formProposta.observacoesRubrica" rows="3" placeholder="Cole ou edite aqui a tabela de níveis ou orientações específicas de pontuação desta proposta..." class="w-full p-3 rounded-xl bg-white border border-slate-200 text-xs leading-relaxed"></textarea>
+          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Observações / Critérios das Notas (Orientação para Correção, IA e Estudantes)</label>
+          <textarea v-model="formProposta.observacoesRubrica" rows="3" placeholder="Escala de pontuação ou observações específicas desta proposta..." class="w-full p-2.5 rounded-xl bg-white border border-slate-200 text-xs leading-relaxed"></textarea>
         </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" @click="modalEditorProposta = false" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancelar</button>
-        <button type="button" @click="salvarPropostaNoBanco" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+        <button type="button" @click="salvarPropostaNoBanco" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">
           {{ escopoEditorProposta === 'global' ? 'Salvar Proposta Global' : 'Salvar Proposta no Banco' }}
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: IMPORTAR PROPOSTA DO BANCO GLOBAL DA PLATAFORMA (PROFESSOR) -->
-  <div v-if="modalBancoPropostasPlataforma" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+  <!-- MODAL: BANCO GLOBAL DE PROPOSTAS DA PLATAFORMA (PROFESSOR) -->
+  <div v-if="modalBancoPropostasPlataforma" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-6 shadow-2xl space-y-4 my-auto max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">🏛️ Banco de Propostas da Plataforma</h3>
+          <h3 class="text-lg font-extrabold text-slate-900">🏛️ Banco de Propostas da Plataforma</h3>
           <p class="text-xs text-slate-500">Selecione qualquer proposta pré-cadastrada pela equipe pedagógica global para importar e lançar na sua escola.</p>
         </div>
         <button @click="modalBancoPropostasPlataforma = false" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <div class="inline-flex rounded-xl bg-slate-100 border border-slate-300 p-0.5 text-xs font-semibold">
-          <button type="button" @click="modoVisualizacaoBancoProf = 'lista'" class="px-2.5 py-1.5 rounded-lg transition" :class="modoVisualizacaoBancoProf === 'lista' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'">≣ Lista</button>
-          <button type="button" @click="modoVisualizacaoBancoProf = 'detalhes'" class="px-2.5 py-1.5 rounded-lg transition" :class="modoVisualizacaoBancoProf === 'detalhes' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'">☰ Detalhes</button>
-          <button type="button" @click="modoVisualizacaoBancoProf = 'blocos'" class="px-2.5 py-1.5 rounded-lg transition" :class="modoVisualizacaoBancoProf === 'blocos' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'">⊞ Blocos</button>
+        <div class="inline-flex rounded-2xl bg-slate-100 border border-slate-200 p-0.5 text-xs font-semibold">
+          <button type="button" @click="modoVisualizacaoBancoProf = 'lista'" class="px-3 py-1.5 rounded-xl transition" :class="modoVisualizacaoBancoProf === 'lista' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'">≣ Lista</button>
+          <button type="button" @click="modoVisualizacaoBancoProf = 'detalhes'" class="px-3 py-1.5 rounded-xl transition" :class="modoVisualizacaoBancoProf === 'detalhes' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'">☰ Detalhes</button>
+          <button type="button" @click="modoVisualizacaoBancoProf = 'blocos'" class="px-3 py-1.5 rounded-xl transition" :class="modoVisualizacaoBancoProf === 'blocos' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'">⊞ Blocos</button>
         </div>
-        <select v-model="filtroGeneroBancoPlataforma" class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-700">
+        <select v-model="filtroGeneroBancoPlataforma" class="px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-700">
           <option value="todos">Todos os Gêneros Textuais</option>
-          <option v-for="gen in todosGenerosDisponiveis" :key="gen" :value="gen">{{ gen }}</option>
+          <option v-for="gen in generosGlobais" :key="gen" :value="gen">{{ gen }}</option>
         </select>
-        <input v-model.trim="buscaBancoPlataforma" type="text" placeholder="Buscar por tema ou palavra-chave..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+        <input v-model.trim="buscaBancoPlataforma" type="text" placeholder="Buscar por tema ou palavra-chave..." class="flex-1 min-w-[180px] px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-300 text-xs" />
       </div>
 
       <div class="flex-1 overflow-y-auto pr-1">
@@ -2573,54 +2646,48 @@
           Nenhuma proposta encontrada no banco global para este filtro.
         </div>
 
-        <!-- MODO DETALHES (TABELA) -->
-        <div v-else-if="modoVisualizacaoBancoProf === 'detalhes'" class="border border-slate-200 rounded-2xl overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
-                <th class="py-2.5 px-4">Tema / Proposta</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Gênero</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Palavras / Nota</th>
-                <th class="py-2.5 px-4 text-right whitespace-nowrap">Ações</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr v-for="pglob in propostasGlobaisFiltradasProfessor" :key="pglob.id" class="hover:bg-slate-50">
-                <td class="py-2.5 px-4 font-bold text-slate-900 min-w-[200px]">{{ pglob.titulo }}</td>
-                <td class="py-2.5 px-3 whitespace-nowrap"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap">{{ pglob.genero }}</span></td>
-                <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">{{ pglob.minPalavras }}–{{ pglob.maxPalavras }} • {{ calcularNotaMaximaRubrica(pglob) }} pts</td>
-                <td class="py-2.5 px-4 text-right space-x-1.5 whitespace-nowrap">
-                  <button type="button" @click="abrirModalVisualizarProposta(pglob, 'banco_prof')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 font-bold text-blue-800">👁️ Ver</button>
-                  <button type="button" @click="importarPropostaGlobalParaEscola(pglob, false)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">📥 Banco</button>
-                  <button type="button" @click="importarPropostaGlobalParaEscola(pglob, true)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold">🚀 Lançar</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- MODO LISTA (LINHAS) -->
+        <!-- MODO LISTA -->
         <div v-else-if="modoVisualizacaoBancoProf === 'lista'" class="space-y-2.5">
           <div v-for="pglob in propostasGlobaisFiltradasProfessor" :key="pglob.id" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <div class="space-y-1 max-w-xl">
+            <div class="space-y-1 min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">{{ pglob.genero }}</span>
                 <span class="text-[11px] text-slate-500">{{ pglob.minPalavras }} a {{ pglob.maxPalavras }} palavras • {{ calcularNotaMaximaRubrica(pglob) }} pts</span>
               </div>
               <div class="font-extrabold text-sm text-slate-900">{{ pglob.titulo }}</div>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" @click="abrirModalVisualizarProposta(pglob, 'banco_prof')" class="px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 hover:bg-blue-100 text-xs font-bold text-blue-800">
-                👁️ Visualizar Proposta
-              </button>
-              <button type="button" @click="importarPropostaGlobalParaEscola(pglob, false)" class="px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700">
-                📥 Importar ao Banco
-              </button>
-              <button type="button" @click="importarPropostaGlobalParaEscola(pglob, true)" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
-                🚀 Importar e Lançar
-              </button>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button type="button" @click="abrirModalVisualizarProposta(pglob, 'banco_prof')" class="px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 hover:bg-blue-100 text-xs font-bold text-blue-800">👁️ Visualizar</button>
+              <button type="button" @click="importarPropostaGlobalParaEscola(pglob, false)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700">📥 Importar ao Banco</button>
+              <button type="button" @click="importarPropostaGlobalParaEscola(pglob, true)" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">🚀 Importar e Lançar</button>
             </div>
           </div>
+        </div>
+
+        <!-- MODO DETALHES -->
+        <div v-else-if="modoVisualizacaoBancoProf === 'detalhes'" class="border border-slate-200 rounded-2xl overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                <th class="py-2.5 px-4">Tema / Proposta</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Gênero Textual</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Palavras / Nota</th>
+                <th class="py-2.5 px-4 text-right whitespace-nowrap">Ações</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr v-for="pglob in propostasGlobaisFiltradasProfessor" :key="pglob.id" class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 font-bold text-slate-900 min-w-[220px]">{{ pglob.titulo }}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap">{{ pglob.genero }}</span></td>
+                <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">{{ pglob.minPalavras }}–{{ pglob.maxPalavras }} pal. • {{ calcularNotaMaximaRubrica(pglob) }} pts</td>
+                <td class="py-2.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                  <button type="button" @click="abrirModalVisualizarProposta(pglob, 'banco_prof')" class="px-2.5 py-1 rounded-xl bg-blue-50 border border-blue-200 hover:bg-blue-100 font-bold text-blue-800">👁️ Ver</button>
+                  <button type="button" @click="importarPropostaGlobalParaEscola(pglob, false)" class="px-2.5 py-1 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">📥 Banco</button>
+                  <button type="button" @click="importarPropostaGlobalParaEscola(pglob, true)" class="px-3 py-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold">🚀 Lançar</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
         <!-- MODO BLOCOS (GRADE) -->
@@ -2849,11 +2916,13 @@
             <span class="text-xs font-extrabold uppercase text-slate-700">Critérios (Total: {{ formRubricaCatalogo.criterios.reduce((s, c) => s + Number(c.peso || 0), 0) }} pts)</span>
             <button type="button" @click="adicionarCriterioCatalogo" class="px-3 py-1 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Critério</button>
           </div>
-          <div v-for="(c, idx) in formRubricaCatalogo.criterios" :key="c.id" class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-            <input v-model="c.nome" type="text" required placeholder="Critério" class="col-span-4 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold" />
-            <input v-model="c.descricao" type="text" placeholder="Descrição" class="col-span-5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs" />
-            <input v-model.number="c.peso" type="number" step="0.1" min="0.1" required class="col-span-2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-right" />
-            <button type="button" @click="formRubricaCatalogo.criterios.splice(idx, 1)" class="col-span-1 text-red-600 font-bold text-xs text-center">✕</button>
+          <div v-for="(c, idx) in formRubricaCatalogo.criterios" :key="c.id" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <input v-model="c.nome" type="text" required placeholder="Critério" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold" />
+            <input v-model="c.descricao" type="text" placeholder="Descrição" class="sm:col-span-5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs" />
+            <div class="sm:col-span-3 flex items-center gap-2">
+              <input v-model.number="c.peso" type="number" step="0.1" min="0.1" required class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-right" />
+              <button type="button" @click="formRubricaCatalogo.criterios.splice(idx, 1)" class="px-2 py-1 text-red-600 font-bold text-xs">✕</button>
+            </div>
           </div>
         </div>
 
