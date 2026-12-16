@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v2.9.1</title>
+  <title>Portal de Redação — Plataforma Online v2.9.2</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -75,7 +75,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v2.9.1' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v2.9.2' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -5937,7 +5937,7 @@
       async salvarCorrecaoEntrega() {
         if (!this.entregaEmCorrecao) return;
         if (this.entregaEmCorrecao._isTreinoLivre && this.entregaEmCorrecao._treinoRef) {
-          const tr = this.entregaEmCorrecao._treinoRef;
+          const tr = (this.escolaAtiva?.treinosLivres || []).find(t => t.id === this.entregaEmCorrecao._treinoRef.id) || this.entregaEmCorrecao._treinoRef;
           tr.status = 'corrigida';
           tr.corrigidoPor = 'professor';
           tr.criteriosAvaliados = JSON.parse(JSON.stringify(this.formCorrecao.criterios));
@@ -5955,70 +5955,62 @@
         this.entregaEmCorrecao.comentarioProfessor = this.formCorrecao.comentario;
         this.entregaEmCorrecao.corrigidaEm = new Date().toISOString();
         this.entregaEmCorrecao = null;
-        await this.salvarEstadoNaNuvem();
+        await this.salvarEstadoNaNuvem({ apenasEscolaId: this.escolaAtiva.id });
         this.exibirToast('Nota e devolutiva salvas na nuvem!');
       },
 
-      abrirFichaAluno(aluno, turma) {
-        this.modalFichaAluno = { visivel: true, aluno, turma };
-      },
-
-      async testarChaveGeminiGlobal() {
-        const chave = (this.chaveGeminiGlobal || '').trim();
-        const modelo = (this.modeloGeminiGlobal || 'gemini-2.5-flash').trim();
-        if (!chave) {
-          this.resultadoTesteGemini = { ok: false, mensagem: '⚠️ Cole uma chave API antes de testar.' };
+      async avaliarComIA() {
+        if (!this.entregaEmCorrecao || !this.escolaAtiva) return;
+        if (!this.temChaveGeminiConfigurada) {
+          this.exibirToast('Nenhuma chave API do Gemini configurada pelo Administrador Master.', 'erro');
           return;
         }
-        this.testandoGeminiGlobal = true;
-        this.resultadoTesteGemini = null;
+        const plano = this.obterPlanoComercialEscola(this.escolaAtiva);
+        const custoProf = Number(plano.custoCorrecaoProfessor ?? 1);
+        if (plano.creditosIlimitados === false && custoProf > 0 && Number(plano.saldoCreditos || 0) < custoProf) {
+          this.exibirToast('Saldo de créditos de IA insuficiente nesta instituição.', 'erro');
+          return;
+        }
+
+        this.corrigindoIA = true;
         try {
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent?key=${encodeURIComponent(chave)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: 'Responda apenas: OK' }] }]
-            })
-          });
-          const data = await resp.json();
-          if (!resp.ok) {
-            throw new Error(data?.error?.message || `Erro HTTP ${resp.status}`);
+          const criterios = JSON.parse(JSON.stringify(this.formCorrecao.criterios || [])).map(c => ({
+            nome: c.nome,
+            descricao: c.descricao || '',
+            peso: Number(c.peso || 0)
+          }));
+          const obsRub = this.observacoesPropostaEmCorrecao || '';
+          const obsExtra = obsRub
+            ? `\nSiga rigorosamente estas observações e escala de notas definidas para a avaliação:\n${obsRub}\n`
+            : '';
+          const prompt = `Você é um corretor especialista em redação escolar e ENEM. Avalie o texto abaixo sobre o tema "${this.entregaEmCorrecao.propostaTitulo}" segundo os critérios: ${JSON.stringify(criterios)}.${obsExtra}Retorne APENAS um JSON válido no formato {"notas":[n1,n2,...],"comentario":"devolutiva pedagógica detalhada com pontos fortes e sugestões de melhoria"}. Redação: ${this.entregaEmCorrecao.texto}`;
+
+          const { textoResposta } = await this.consultarGeminiComContingencia(prompt);
+          const match = textoResposta.match(/\{[\s\S]*\}/);
+          if (!match) {
+            throw new Error('Não foi possível interpretar a resposta da IA.');
           }
-          const respostaTexto = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'OK';
-          this.resultadoTesteGemini = {
-            ok: true,
-            mensagem: `✅ Conexão validada com sucesso no modelo "${modelo}"! Resposta: "${respostaTexto.trim()}"`
-          };
-          this.exibirToast('API Gemini testada e aprovada!');
+          const parsed = JSON.parse(match[0]);
+          if (Array.isArray(parsed.notas)) {
+            this.formCorrecao.criterios.forEach((c, i) => {
+              if (typeof parsed.notas[i] === 'number') {
+                const clamped = Math.min(Number(c.peso), Math.max(0, parsed.notas[i]));
+                c.notaAtribuida = Math.round(clamped * 100) / 100;
+              }
+            });
+          }
+          if (parsed.comentario) {
+            this.formCorrecao.comentario = parsed.comentario;
+          }
+          this.consumirCreditosIAEscola(this.escolaAtiva, custoProf, `Correção Assistida IA: ${this.entregaEmCorrecao.alunoNome}`);
+          await this.salvarEstadoNaNuvem({ apenasEscolaId: this.escolaAtiva.id });
+          this.exibirToast('✨ Notas e comentário sugeridos pela IA preenchidos!');
         } catch (err) {
-          this.resultadoTesteGemini = {
-            ok: false,
-            mensagem: `❌ Falha no teste (${modelo}): ${err.message || 'Verifique a chave API e o nome do modelo.'}`
-          };
-          this.exibirToast('Falha ao testar API Gemini.', 'erro');
+          console.error('Erro ao avaliar com IA:', err);
+          this.exibirToast('Erro ao consultar IA: ' + (err.message || 'Falha na comunicação.'), 'erro');
         } finally {
-          this.testandoGeminiGlobal = false;
+          this.corrigindoIA = false;
         }
-      },
-
-      async salvarChaveGeminiGlobal() {
-        if (!this.modeloGeminiGlobal) {
-          this.modeloGeminiGlobal = 'gemini-2.5-flash';
-        }
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast('Configuração da API Gemini salva na nuvem!');
-      },
-
-      async salvarCorrecaoEntrega() {
-        if (!this.entregaEmCorrecao) return;
-        this.entregaEmCorrecao.status = 'corrigida';
-        this.entregaEmCorrecao.criteriosAvaliados = JSON.parse(JSON.stringify(this.formCorrecao.criterios));
-        this.entregaEmCorrecao.notaFinal = this.notaFinalCalculadaCorrecao;
-        this.entregaEmCorrecao.comentarioProfessor = this.formCorrecao.comentario;
-        this.entregaEmCorrecao.corrigidaEm = new Date().toISOString();
-        this.entregaEmCorrecao = null;
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast('Nota e devolutiva salvas na nuvem!');
       },
 
       abrirFichaAluno(aluno, turma) {
