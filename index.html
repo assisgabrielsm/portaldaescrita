@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v2.8.2</title>
+  <title>Portal de Redação — Plataforma Online v2.9</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -75,7 +75,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v2.8.2' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v2.9' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -769,7 +769,7 @@
           <button @click="abaEscola = 'correcoes'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
             :class="abaEscola === 'correcoes' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
             :style="abaEscola === 'correcoes' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
-            ✅ Correções ({{ entregasPendentesCorrecao.length }})
+            ✅ Correções ({{ entregasPendentesCorrecao.length + treinosLivresPendentesProfessor.length }})
           </button>
           <button @click="abaEscola = 'pendencias'" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
             :class="abaEscola === 'pendencias' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
@@ -788,7 +788,7 @@
           <button @click="abrirAbaTreinoLivre" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
             :class="abaEscola === 'treino' ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
             :style="abaEscola === 'treino' ? { backgroundColor: escolaAtiva.corPrimaria || '#1e40af' } : {}">
-            🎯 Treino Livre (IA)
+            🎯 Treino Livre
           </button>
         </template>
       </div>
@@ -880,7 +880,7 @@
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h2 class="text-lg font-extrabold text-slate-900">🪙 Carteira de Créditos IA & Treino Livre</h2>
-                  <p class="text-xs text-slate-500 mt-1">Defina quais turmas podem usar o Treino Livre com IA e a cota mensal por estudante.</p>
+                  <p class="text-xs text-slate-500 mt-1">Defina quais turmas podem acessar o Treino Livre (IA ou envio ao professor) e a cota mensal de IA.</p>
                 </div>
                 <span class="px-3.5 py-1.5 rounded-2xl bg-purple-50 text-purple-900 border border-purple-200 text-xs font-extrabold">
                   {{ (escolaAtiva.planoComercial?.creditosIlimitados !== false) ? '♾️ Créditos Ilimitados' : `🪙 Saldo: ${escolaAtiva.planoComercial?.saldoCreditos ?? 0} crédito(s)` }}
@@ -1312,44 +1312,97 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-extrabold text-slate-900">Mesa de Correção e Devolutivas</h2>
-              <p class="text-xs text-slate-500">Selecione uma redação entregue (incluindo alunos inativos ou de anos letivos arquivados) para avaliar.</p>
+              <p class="text-xs text-slate-500">Acompanhe e corrija redações oficiais e produções enviadas pelos alunos no Treino Livre.</p>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-2xl bg-white border border-slate-300 p-0.5 text-xs font-semibold">
+                <button type="button" @click="abaCorrecoesTipo = 'oficiais'" class="px-3.5 py-1.5 rounded-xl transition" :class="abaCorrecoesTipo === 'oficiais' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'">
+                  📋 Redações Oficiais ({{ entregasPendentesCorrecao.length }} pend.)
+                </button>
+                <button type="button" @click="abaCorrecoesTipo = 'treinos'" class="px-3.5 py-1.5 rounded-xl transition" :class="abaCorrecoesTipo === 'treinos' ? 'bg-purple-700 text-white' : 'text-slate-600 hover:bg-slate-100'">
+                  🎯 Treinos Livres ({{ treinosLivresProfessorFiltrados.length }})
+                </button>
+              </div>
               <select v-model="filtroAnoCorrecao" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-300 text-xs font-semibold">
                 <option value="todos">Todos os Anos Letivos</option>
                 <option v-for="ano in anosLetivosDisponiveis" :key="ano" :value="ano">Ano {{ ano }}</option>
               </select>
-              <select v-model="filtroPropostaCorrecao" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-300 text-xs font-semibold">
+              <select v-if="abaCorrecoesTipo === 'oficiais'" v-model="filtroPropostaCorrecao" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-300 text-xs font-semibold">
                 <option value="todas">Todas as propostas</option>
                 <option v-for="p in escolaAtiva.propostas" :key="p.id" :value="p.id">{{ p.titulo }}</option>
+              </select>
+              <select v-else v-model="filtroStatusTreinoProfessor" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-300 text-xs font-semibold">
+                <option value="todos">Todos os Status</option>
+                <option value="aguardando_professor">⏳ Aguardando Professor ({{ treinosLivresPendentesProfessor.length }})</option>
+                <option value="corrigida_professor">✅ Corrigidos pelo Professor</option>
+                <option value="corrigida_ia">✨ Corrigidos pela IA</option>
               </select>
             </div>
           </div>
 
-          <div v-if="entregasFiltradasCorrecao.length === 0" class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-            Nenhuma redação entregue encontrada para os filtros atuais.
-          </div>
+          <template v-if="abaCorrecoesTipo === 'oficiais'">
+            <div v-if="entregasFiltradasCorrecao.length === 0" class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+              Nenhuma redação entregue encontrada para os filtros atuais.
+            </div>
 
-          <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div v-for="ent in entregasFiltradasCorrecao" :key="ent.id" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
-                    :class="ent.status === 'corrigida' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'">
-                    {{ ent.status === 'corrigida' ? `✅ Corrigida (${ent.notaFinal} pts)` : '⏳ Aguardando Correção' }}
-                  </span>
-                  <span class="text-[11px] text-slate-400">{{ ent.turmaNome }}</span>
+            <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div v-for="ent in entregasFiltradasCorrecao" :key="ent.id" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+                      :class="ent.status === 'corrigida' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'">
+                      {{ ent.status === 'corrigida' ? `✅ Corrigida (${ent.notaFinal} pts)` : '⏳ Aguardando Correção' }}
+                    </span>
+                    <span class="text-[11px] text-slate-400">{{ ent.turmaNome }}</span>
+                  </div>
+                  <h3 class="font-bold text-sm text-slate-900">{{ ent.alunoNome }}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Proposta: <strong>{{ ent.propostaTitulo }}</strong></p>
                 </div>
-                <h3 class="font-bold text-sm text-slate-900">{{ ent.alunoNome }}</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Proposta: <strong>{{ ent.propostaTitulo }}</strong></p>
-              </div>
-              <div class="flex justify-end">
-                <button @click="abrirCorrecaoEntrega(ent)" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">
-                  {{ ent.status === 'corrigida' ? 'Revisar Correção' : 'Corrigir Redação →' }}
-                </button>
+                <div class="flex justify-end">
+                  <button @click="abrirCorrecaoEntrega(ent)" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">
+                    {{ ent.status === 'corrigida' ? 'Revisar Correção' : 'Corrigir Redação →' }}
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          </template>
+
+          <template v-else>
+            <div v-if="treinosLivresProfessorFiltrados.length === 0" class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+              Nenhum treino livre encontrado para os filtros selecionados.
+            </div>
+
+            <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div v-for="tr in treinosLivresProfessorFiltrados" :key="tr.id" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span v-if="tr.status === 'aguardando_professor'" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                      ⏳ Enviado ao Professor (Aguardando)
+                    </span>
+                    <span v-else-if="tr.corrigidoPor === 'professor'" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      👩‍🏫 Corrigido pelo Professor ({{ tr.notaFinal }} / {{ tr.notaMaxima }})
+                    </span>
+                    <span v-else-if="tr.status === 'corrigida'" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200">
+                      ✨ Corrigido pela IA ({{ tr.notaFinal }} / {{ tr.notaMaxima }})
+                    </span>
+                    <span v-else class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+                      {{ tr.status }}
+                    </span>
+                    <span class="text-[11px] text-slate-400">{{ tr.turmaNome || descreverTurmaAlunoPorId(tr.alunoId) }}</span>
+                  </div>
+                  <h3 class="font-bold text-sm text-slate-900">{{ tr.alunoNome }}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Tema Livre: <strong>{{ tr.propostaTitulo }}</strong> ({{ tr.genero }})</p>
+                  <p class="text-[11px] text-slate-400 mt-1">Enviado em {{ formatarDataBr(tr.criadoEm) }}</p>
+                </div>
+                <div class="flex justify-end">
+                  <button @click="abrirCorrecaoTreinoLivreProfessor(tr)" class="px-4 py-2 rounded-xl text-white text-xs font-bold"
+                    :class="tr.status === 'aguardando_professor' ? 'bg-slate-900 hover:bg-blue-700' : 'bg-purple-700 hover:bg-purple-800'">
+                    {{ tr.status === 'aguardando_professor' ? 'Corrigir Treino →' : 'Ver / Revisar Nota' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </template>
         </div>
       </template>
 
@@ -1448,8 +1501,8 @@
           <div v-if="!propostaTreinoAtiva" class="space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="text-xl font-extrabold text-slate-900">🎯 Treino Livre com Correção Automática (IA)</h2>
-                <p class="text-xs text-slate-500">Pratique temas livres a qualquer momento e receba avaliação instantânea por critérios sem afetar suas notas oficiais.</p>
+                <h2 class="text-xl font-extrabold text-slate-900">🎯 Treino Livre de Redação</h2>
+                <p class="text-xs text-slate-500">Pratique temas livres a qualquer momento com correção por IA (quando disponível) ou envie diretamente ao seu professor.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <div class="inline-flex rounded-2xl bg-white border border-slate-300 p-0.5 text-xs font-semibold">
@@ -1465,7 +1518,12 @@
               </div>
             </div>
 
-            <div v-if="propostasTreinoLivreFiltradas.length === 0" class="bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center">
+            <div v-if="!statusAcessoTreinoEstudante.turmaLiberada" class="bg-amber-50 rounded-3xl border border-amber-200 p-8 text-center">
+              <p class="text-sm font-bold text-amber-950">🔒 O Treino Livre está desativado para a sua turma no momento.</p>
+              <p class="text-xs text-amber-800 mt-1">Procure a coordenação ou o gestor escolar para mais informações.</p>
+            </div>
+
+            <div v-else-if="propostasTreinoLivreFiltradas.length === 0" class="bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center">
               <p class="text-sm font-semibold text-slate-700">Nenhuma proposta de treino livre disponível para este filtro no momento.</p>
               <p class="text-xs text-slate-500 mt-1">Quando o administrador da plataforma publicar temas abertos a todos, eles aparecerão aqui.</p>
             </div>
@@ -1488,6 +1546,7 @@
                     <td class="py-3 px-4 whitespace-nowrap"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200 whitespace-nowrap">{{ prop.genero }}</span></td>
                     <td class="py-3 px-4 whitespace-nowrap">
                       <span v-if="rascunhoTreinoEstudante(prop.id)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">📝 Rascunho</span>
+                      <span v-else-if="ultimoTreinoEstudante(prop.id)?.status === 'aguardando_professor'" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">👩‍🏫 Com o Professor</span>
                       <span v-else-if="ultimoTreinoEstudante(prop.id)?.status === 'em_correcao'" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 animate-pulse whitespace-nowrap">⏳ Em Correção</span>
                       <span v-else-if="ultimoTreinoEstudante(prop.id)?.status === 'erro'" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 whitespace-nowrap">❌ Erro</span>
                       <span v-else-if="ultimoTreinoEstudante(prop.id)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">✅ {{ ultimoTreinoEstudante(prop.id).notaFinal }} pts</span>
@@ -1498,10 +1557,10 @@
                       <button @click="abrirModalVisualizarProposta(prop, 'treino')" class="px-3 py-1.5 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-xs font-bold text-purple-800">
                         👁️ Visualizar
                       </button>
-                      <button v-if="ultimoTreinoEstudante(prop.id) && ultimoTreinoEstudante(prop.id).status !== 'em_correcao' && ultimoTreinoEstudante(prop.id).status !== 'erro'" @click="abrirTreinoLivre(prop, true)" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
+                      <button v-if="ultimoTreinoEstudante(prop.id) && ultimoTreinoEstudante(prop.id).status !== 'em_correcao' && ultimoTreinoEstudante(prop.id).status !== 'erro' && ultimoTreinoEstudante(prop.id).status !== 'aguardando_professor'" @click="abrirTreinoLivre(prop, true)" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                         Última Correção
                       </button>
-                      <button @click="abrirTreinoLivre(prop, false)" :disabled="!statusAcessoTreinoEstudante.liberado && !rascunhoTreinoEstudante(prop.id)" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold">
+                      <button @click="abrirTreinoLivre(prop, false)" :disabled="!statusAcessoTreinoEstudante.turmaLiberada" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold">
                         {{ rascunhoTreinoEstudante(prop.id) ? 'Continuar →' : (ultimoTreinoEstudante(prop.id) ? 'Treinar Novamente →' : 'Iniciar Treino →') }}
                       </button>
                     </td>
@@ -1517,6 +1576,7 @@
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200">{{ prop.genero }}</span>
                     <span v-if="rascunhoTreinoEstudante(prop.id)" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">📝 Rascunho Salvo</span>
+                    <span v-else-if="ultimoTreinoEstudante(prop.id)?.status === 'aguardando_professor'" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">👩‍🏫 Enviado ao Professor</span>
                     <span v-else-if="ultimoTreinoEstudante(prop.id)?.status === 'em_correcao'" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 animate-pulse">⏳ Em Correção...</span>
                     <span v-else-if="ultimoTreinoEstudante(prop.id)?.status === 'erro'" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">❌ Não Corrigida (Erro)</span>
                     <span v-else-if="ultimoTreinoEstudante(prop.id)" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✅ Treinado ({{ ultimoTreinoEstudante(prop.id).notaFinal }} pts)</span>
@@ -1529,10 +1589,10 @@
                   <button @click="abrirModalVisualizarProposta(prop, 'treino')" class="px-3.5 py-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-xs font-bold text-purple-800">
                     👁️ Visualizar Proposta
                   </button>
-                  <button v-if="ultimoTreinoEstudante(prop.id) && ultimoTreinoEstudante(prop.id).status !== 'em_correcao' && ultimoTreinoEstudante(prop.id).status !== 'erro'" @click="abrirTreinoLivre(prop, true)" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
+                  <button v-if="ultimoTreinoEstudante(prop.id) && ultimoTreinoEstudante(prop.id).status !== 'em_correcao' && ultimoTreinoEstudante(prop.id).status !== 'erro' && ultimoTreinoEstudante(prop.id).status !== 'aguardando_professor'" @click="abrirTreinoLivre(prop, true)" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                     Ver Última Correção
                   </button>
-                  <button @click="abrirTreinoLivre(prop, false)" :disabled="!statusAcessoTreinoEstudante.liberado && !rascunhoTreinoEstudante(prop.id)" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm">
+                  <button @click="abrirTreinoLivre(prop, false)" :disabled="!statusAcessoTreinoEstudante.turmaLiberada" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm">
                     {{ rascunhoTreinoEstudante(prop.id) ? 'Continuar Treino →' : (ultimoTreinoEstudante(prop.id) ? 'Treinar Novamente →' : 'Iniciar Treino →') }}
                   </button>
                 </div>
@@ -1547,6 +1607,9 @@
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200">{{ prop.genero }}</span>
                     <span v-if="rascunhoTreinoEstudante(prop.id)" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
                       📝 Rascunho Salvo
+                    </span>
+                    <span v-else-if="ultimoTreinoEstudante(prop.id)?.status === 'aguardando_professor'" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                      👩‍🏫 Enviado ao Professor
                     </span>
                     <span v-else-if="ultimoTreinoEstudante(prop.id)?.status === 'em_correcao'" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 animate-pulse">
                       ⏳ Em Correção...
@@ -1568,17 +1631,17 @@
                 </div>
 
                 <div class="pt-4 mt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-[11px]" :class="statusAcessoTreinoEstudante.liberado ? 'text-slate-400' : 'text-amber-700 font-semibold'">
-                    {{ statusAcessoTreinoEstudante.mensagem }}
+                  <span class="text-[11px] text-slate-500">
+                    {{ statusAcessoTreinoEstudante.iaDisponivel ? statusAcessoTreinoEstudante.mensagem : '👩‍🏫 Envio direto ao professor' }}
                   </span>
                   <div class="flex flex-wrap gap-2">
                     <button @click="abrirModalVisualizarProposta(prop, 'treino')" class="px-3.5 py-2 rounded-2xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-xs font-bold text-purple-800">
                       👁️ Visualizar
                     </button>
-                    <button v-if="ultimoTreinoEstudante(prop.id) && ultimoTreinoEstudante(prop.id).status !== 'em_correcao' && ultimoTreinoEstudante(prop.id).status !== 'erro'" @click="abrirTreinoLivre(prop, true)" class="px-3.5 py-2 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
+                    <button v-if="ultimoTreinoEstudante(prop.id) && ultimoTreinoEstudante(prop.id).status !== 'em_correcao' && ultimoTreinoEstudante(prop.id).status !== 'erro' && ultimoTreinoEstudante(prop.id).status !== 'aguardando_professor'" @click="abrirTreinoLivre(prop, true)" class="px-3.5 py-2 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                       Ver Última Correção
                     </button>
-                    <button @click="abrirTreinoLivre(prop, false)" :disabled="!statusAcessoTreinoEstudante.liberado && !rascunhoTreinoEstudante(prop.id)" class="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm">
+                    <button @click="abrirTreinoLivre(prop, false)" :disabled="!statusAcessoTreinoEstudante.turmaLiberada" class="px-4 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm">
                       {{ rascunhoTreinoEstudante(prop.id) ? 'Continuar Treino →' : (ultimoTreinoEstudante(prop.id) ? 'Treinar Novamente →' : 'Iniciar Treino →') }}
                     </button>
                   </div>
@@ -1601,7 +1664,16 @@
                     <div class="text-slate-500">{{ tr.genero }} • Realizado em {{ formatarDataBr(tr.criadoEm) }}</div>
                   </div>
                   <div class="flex items-center gap-2.5">
-                    <template v-if="tr.status === 'em_correcao'">
+                    <template v-if="tr.status === 'aguardando_professor'">
+                      <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 font-bold border border-amber-200">
+                        <span>👩‍🏫</span>
+                        <span>Aguardando Professor</span>
+                      </span>
+                      <button @click="visualizarTreinoHistorico(tr)" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700">
+                        Ver Texto Enviado
+                      </button>
+                    </template>
+                    <template v-else-if="tr.status === 'em_correcao'">
                       <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 font-bold border border-amber-200 animate-pulse">
                         <span>⏳</span>
                         <span>Em Correção...</span>
@@ -1621,7 +1693,7 @@
                     </template>
                     <template v-else>
                       <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200">
-                        <span>✅</span>
+                        <span>{{ tr.corrigidoPor === 'professor' ? '👩‍🏫' : '✨' }}</span>
                         <span>Nota: {{ tr.notaFinal }} / {{ tr.notaMaxima }}</span>
                       </span>
                       <button @click="visualizarTreinoHistorico(tr)" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700">
@@ -1664,32 +1736,32 @@
                     </div>
                     <p class="text-[11px] text-slate-500 mt-0.5">{{ c.descricao }}</p>
                   </div>
-                  <div v-if="propostaTreinoAtiva.observacoesRubrica" class="pt-2 border-t border-slate-200 text-[11px] text-slate-700 whitespace-pre-line">
-                    <strong class="block text-slate-900 mb-0.5">📋 Observações / Critérios das Notas:</strong>
-                    {{ propostaTreinoAtiva.observacoesRubrica }}
-                  </div>
-                </div>
-              </div>
-            </details>
-
-            <!-- BOLETIM DA IA NO TREINO LIVRE -->
-            <div v-if="resultadoTreinoAtual" class="bg-purple-50/70 rounded-3xl border border-purple-200 p-6 space-y-4">
+            <!-- BOLETIM DA IA OU PROFESSOR NO TREINO LIVRE -->
+            <div v-if="resultadoTreinoAtual" class="rounded-3xl border p-6 space-y-4"
+              :class="resultadoTreinoAtual.status === 'aguardando_professor' ? 'bg-amber-50/70 border-amber-200' : (resultadoTreinoAtual.corrigidoPor === 'professor' ? 'bg-emerald-50/70 border-emerald-200' : 'bg-purple-50/70 border-purple-200')">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-base font-extrabold text-purple-950">✨ Resultado da Correção Automática (IA)</h3>
-                <span class="px-4 py-1.5 rounded-2xl bg-purple-700 text-white font-extrabold text-sm">
+                <h3 class="text-base font-extrabold"
+                  :class="resultadoTreinoAtual.status === 'aguardando_professor' ? 'text-amber-950' : (resultadoTreinoAtual.corrigidoPor === 'professor' ? 'text-emerald-950' : 'text-purple-950')">
+                  {{ resultadoTreinoAtual.status === 'aguardando_professor' ? '👩‍🏫 Texto Encaminhado ao Professor' : (resultadoTreinoAtual.corrigidoPor === 'professor' ? '✅ Devolutiva e Nota do Professor' : '✨ Resultado da Correção Automática (IA)') }}
+                </h3>
+                <span v-if="resultadoTreinoAtual.status === 'aguardando_professor'" class="px-4 py-1.5 rounded-2xl bg-amber-600 text-white font-extrabold text-xs">
+                  ⏳ Aguardando correção docente
+                </span>
+                <span v-else class="px-4 py-1.5 rounded-2xl text-white font-extrabold text-sm"
+                  :class="resultadoTreinoAtual.corrigidoPor === 'professor' ? 'bg-emerald-600' : 'bg-purple-700'">
                   Nota Obtida: {{ resultadoTreinoAtual.notaFinal }} / {{ resultadoTreinoAtual.notaMaxima }}
                 </span>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <div v-for="c in resultadoTreinoAtual.criteriosAvaliados" :key="c.id" class="bg-white p-3.5 rounded-2xl border border-purple-200/80">
+              <div v-if="resultadoTreinoAtual.status !== 'aguardando_professor'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div v-for="c in resultadoTreinoAtual.criteriosAvaliados" :key="c.id" class="bg-white p-3.5 rounded-2xl border border-slate-200">
                   <div class="flex justify-between text-xs font-bold text-slate-900">
                     <span>{{ c.nome }}</span>
-                    <span class="text-purple-700">{{ c.notaAtribuida }} / {{ c.peso }}</span>
+                    <span :class="resultadoTreinoAtual.corrigidoPor === 'professor' ? 'text-emerald-700' : 'text-purple-700'">{{ c.notaAtribuida }} / {{ c.peso }}</span>
                   </div>
                 </div>
               </div>
-              <div v-if="resultadoTreinoAtual.comentarioIA" class="bg-white p-4 rounded-2xl border border-purple-200/80 text-xs text-slate-700 leading-relaxed">
-                <strong class="block text-slate-900 mb-1">Devolutiva Pedagógica da IA:</strong>
+              <div v-if="resultadoTreinoAtual.comentarioIA" class="bg-white p-4 rounded-2xl border border-slate-200 text-xs text-slate-700 leading-relaxed">
+                <strong class="block text-slate-900 mb-1">{{ resultadoTreinoAtual.corrigidoPor === 'professor' ? 'Comentário do Professor:' : 'Devolutiva Pedagógica da IA:' }}</strong>
                 {{ resultadoTreinoAtual.comentarioIA }}
               </div>
             </div>
@@ -1744,8 +1816,11 @@
                   <button type="button" @click="salvarRascunhoTreinoLivre" class="w-full sm:w-auto px-5 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                     💾 Salvar Rascunho
                   </button>
-                  <button @click="enviarTreinoLivreParaIA" :disabled="corrigindoTreinoIA || !statusAcessoTreinoEstudante.liberado" class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md disabled:opacity-60">
-                    {{ !statusAcessoTreinoEstudante.liberado ? '🔒 ' + statusAcessoTreinoEstudante.mensagem : (corrigindoTreinoIA ? '✨ Corrigindo redação com IA...' : '✨ Finalizar e Corrigir com IA') }}
+                  <button type="button" @click="confirmarEnvioTreinoLivreProfessor" class="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold shadow-md">
+                    👩‍🏫 Enviar ao Professor
+                  </button>
+                  <button v-if="statusAcessoTreinoEstudante.iaDisponivel" @click="enviarTreinoLivreParaIA" :disabled="corrigindoTreinoIA" class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md disabled:opacity-60">
+                    {{ corrigindoTreinoIA ? '✨ Corrigindo redação com IA...' : '✨ Finalizar e Corrigir com IA' }}
                   </button>
                 </template>
               </div>
@@ -2798,7 +2873,7 @@
         </template>
 
         <template v-else-if="modalVisualizarProposta.contexto === 'treino'">
-          <button type="button" @click="abrirTreinoLivre(modalVisualizarProposta.proposta, false); modalVisualizarProposta.visivel = false" :disabled="!statusAcessoTreinoEstudante.liberado && !rascunhoTreinoEstudante(modalVisualizarProposta.proposta.id)" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold">
+          <button type="button" @click="abrirTreinoLivre(modalVisualizarProposta.proposta, false); modalVisualizarProposta.visivel = false" :disabled="!statusAcessoTreinoEstudante.turmaLiberada" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold">
             🎯 Iniciar Treino Agora →
           </button>
         </template>
@@ -3022,7 +3097,10 @@
     <div class="bg-white rounded-3xl max-w-4xl w-full p-6 shadow-2xl space-y-5 my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <span class="text-[11px] font-bold uppercase text-blue-600">{{ entregaEmCorrecao.turmaNome }}</span>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold uppercase text-blue-600">{{ entregaEmCorrecao.turmaNome }}</span>
+            <span v-if="entregaEmCorrecao._isTreinoLivre" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">🎯 Treino Livre</span>
+          </div>
           <h3 class="text-lg font-extrabold text-slate-900">{{ entregaEmCorrecao.alunoNome }} — "{{ entregaEmCorrecao.propostaTitulo }}"</h3>
         </div>
         <button @click="entregaEmCorrecao = null" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
@@ -3347,6 +3425,8 @@
         formCorrecao: { criterios: [], comentario: '' },
         corrigindoIA: false,
 
+        abaCorrecoesTipo: 'oficiais',
+        filtroStatusTreinoProfessor: 'todos',
         filtroAnoCorrecao: 'todos',
         filtroPropostaCorrecao: 'todas',
         // Auditoria / Ficha Aluno / Gemini (Pool de Chaves & Modelos)
@@ -3502,8 +3582,51 @@
       },
       observacoesPropostaEmCorrecao() {
         if (!this.escolaAtiva || !this.entregaEmCorrecao) return '';
+        if (this.entregaEmCorrecao._isTreinoLivre) {
+          const propGlob = (this.propostasGlobais || []).find(p => p.id === this.entregaEmCorrecao.propostaId);
+          return this.entregaEmCorrecao.observacoesRubrica || propGlob?.observacoesRubrica || '';
+        }
         const prop = (this.escolaAtiva.propostas || []).find(p => p.id === this.entregaEmCorrecao.propostaId);
         return prop?.observacoesRubrica || '';
+      },
+      treinosLivresVisiveisProfessor() {
+        if (!this.escolaAtiva) return [];
+        const turmasIdsPermitidas = new Set(this.turmasVisiveisUsuario.map(t => t.id));
+        const mapaTurmaPorAluno = new Map();
+        for (const t of (this.escolaAtiva.turmas || [])) {
+          for (const alId of (t.alunoIds || [])) {
+            if (!mapaTurmaPorAluno.has(alId) || turmasIdsPermitidas.has(t.id)) {
+              mapaTurmaPorAluno.set(alId, t);
+            }
+          }
+        }
+        return (this.escolaAtiva.treinosLivres || [])
+          .filter(tr => {
+            if (tr.status === 'rascunho') return false;
+            const turmaAl = tr.turmaId
+              ? (this.escolaAtiva.turmas || []).find(t => t.id === tr.turmaId)
+              : mapaTurmaPorAluno.get(tr.alunoId);
+            if (this.perfilAtivo === 'professor') {
+              if (!turmaAl || !turmasIdsPermitidas.has(turmaAl.id)) return false;
+            }
+            if (this.filtroAnoCorrecao !== 'todos') {
+              const anoAl = String(turmaAl?.anoLetivo || '2026');
+              if (anoAl !== String(this.filtroAnoCorrecao)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
+      },
+      treinosLivresPendentesProfessor() {
+        return this.treinosLivresVisiveisProfessor.filter(tr => tr.status === 'aguardando_professor');
+      },
+      treinosLivresProfessorFiltrados() {
+        return this.treinosLivresVisiveisProfessor.filter(tr => {
+          if (this.filtroStatusTreinoProfessor === 'aguardando_professor') return tr.status === 'aguardando_professor';
+          if (this.filtroStatusTreinoProfessor === 'corrigida_professor') return tr.status === 'corrigida' && tr.corrigidoPor === 'professor';
+          if (this.filtroStatusTreinoProfessor === 'corrigida_ia') return tr.status === 'corrigida' && tr.corrigidoPor !== 'professor';
+          return true;
+        });
       },
       alertasEscola() {
         return this.escolaAtiva?.alertas || [];
@@ -3612,25 +3735,31 @@
         return (this.escolas || []).reduce((acc, e) => acc + this.calcularUsoDocumentoKB(e), 0);
       },
       statusAcessoTreinoEstudante() {
-        if (!this.temChaveGeminiConfigurada) {
-          return { liberado: false, mensagem: '⚠️ IA indisponível no momento' };
-        }
         if (!this.escolaAtiva || !this.usuarioLogado) {
-          return { liberado: true, mensagem: 'Correção instantânea Gemini' };
+          return {
+            turmaLiberada: true,
+            iaDisponivel: this.temChaveGeminiConfigurada,
+            liberado: this.temChaveGeminiConfigurada,
+            mensagem: this.temChaveGeminiConfigurada ? 'Correção instantânea Gemini' : '👩‍🏫 Envio direto ao professor'
+          };
         }
         const plano = this.obterPlanoComercialEscola(this.escolaAtiva);
         const cfgTreino = plano.treinoLivre || { modoTurmas: 'todas', turmasPermitidasIds: [], cotaMensalPorAluno: 0 };
 
         if (cfgTreino.modoTurmas === 'nenhuma') {
-          return { liberado: false, mensagem: '🔒 Treino Livre IA desativado pelo Gestor' };
+          return { turmaLiberada: false, iaDisponivel: false, liberado: false, mensagem: '🔒 Treino Livre desativado pelo Gestor' };
         }
         if (cfgTreino.modoTurmas === 'selecionadas' && !(cfgTreino.turmasPermitidasIds || []).includes(this.usuarioLogado.turmaId)) {
-          return { liberado: false, mensagem: '🔒 Não liberado para sua turma' };
+          return { turmaLiberada: false, iaDisponivel: false, liberado: false, mensagem: '🔒 Não liberado para sua turma' };
+        }
+
+        if (!this.temChaveGeminiConfigurada) {
+          return { turmaLiberada: true, iaDisponivel: false, liberado: false, mensagem: '👩‍🏫 Envio direto ao professor' };
         }
 
         const custo = Number(plano.custoTreinoAluno ?? 1);
         if (plano.creditosIlimitados === false && custo > 0 && Number(plano.saldoCreditos || 0) < custo) {
-          return { liberado: false, mensagem: '🪙 Saldo de créditos IA da escola esgotado' };
+          return { turmaLiberada: true, iaDisponivel: false, liberado: false, mensagem: '👩‍🏫 Envio direto ao professor (sem créditos IA)' };
         }
 
         const cotaMensal = Number(cfgTreino.cotaMensalPorAluno || 0);
@@ -3640,15 +3769,17 @@
             t.alunoId === this.usuarioLogado.id &&
             t.status !== 'rascunho' &&
             t.status !== 'erro' &&
+            t.corrigidoPor !== 'professor' &&
+            t.status !== 'aguardando_professor' &&
             String(t.criadoEm || '').startsWith(mesAtual)
           ).length;
           if (usadosMes >= cotaMensal) {
-            return { liberado: false, mensagem: `📅 Cota mensal atingida (${usadosMes}/${cotaMensal})` };
+            return { turmaLiberada: true, iaDisponivel: false, liberado: false, mensagem: `📅 Cota IA mensal usada (${usadosMes}/${cotaMensal})` };
           }
-          return { liberado: true, mensagem: `✨ ${cotaMensal - usadosMes} treino(s) restante(s) este mês` };
+          return { turmaLiberada: true, iaDisponivel: true, liberado: true, mensagem: `✨ ${cotaMensal - usadosMes} correção(ões) IA restante(s) este mês` };
         }
 
-        return { liberado: true, mensagem: 'Correção instantânea Gemini' };
+        return { turmaLiberada: true, iaDisponivel: true, liberado: true, mensagem: '✨ Correção IA ou envio ao professor' };
       }
     },
 
@@ -5592,49 +5723,35 @@
         };
       },
 
-      async avaliarComIA() {
-        if (!this.entregaEmCorrecao || !this.escolaAtiva) return;
-        if (!this.temChaveGeminiConfigurada) {
-          this.exibirToast('Chave API do Gemini não configurada. Solicite ao Administrador Master.', 'erro');
-          return;
-        }
-        const plano = this.obterPlanoComercialEscola(this.escolaAtiva);
-        const custo = Number(plano.custoCorrecaoProfessor ?? 1);
-        if (plano.creditosIlimitados === false && custo > 0 && Number(plano.saldoCreditos || 0) < custo) {
-          this.exibirToast(`Saldo insuficiente de créditos de IA (necessário: ${custo} créd.). Solicite recarga ao Admin Master.`, 'erro');
-          return;
-        }
+      descreverTurmaAlunoPorId(alunoId) {
+        if (!this.escolaAtiva || !alunoId) return 'Turma';
+        const turma = (this.escolaAtiva.turmas || []).find(t => (t.alunoIds || []).includes(alunoId));
+        return turma ? turma.nome : 'Turma';
+      },
 
-        this.corrigindoIA = true;
-        try {
-          const obsExtra = this.observacoesPropostaEmCorrecao
-            ? `\nSiga rigorosamente estas observações e escala de notas definidas para a avaliação:\n${this.observacoesPropostaEmCorrecao}\n`
-            : '';
-          const prompt = `Avalie a redação abaixo segundo os critérios: ${JSON.stringify(this.formCorrecao.criterios)}.${obsExtra}Retorne APENAS um JSON no formato {"notas":[n1,n2,...],"comentario":"texto curto"}. Redação: ${this.entregaEmCorrecao.texto}`;
-          const { textoResposta, modeloUsado, rotuloChave } = await this.consultarGeminiComContingencia(prompt);
-          const match = textoResposta.match(/\{[\s\S]*\}/);
-          if (match) {
-            const parsed = JSON.parse(match[0]);
-            if (Array.isArray(parsed.notas)) {
-              this.formCorrecao.criterios.forEach((c, i) => {
-                if (typeof parsed.notas[i] === 'number') {
-                  const clamped = Math.min(Number(c.peso), Math.max(0, parsed.notas[i]));
-                  c.notaAtribuida = Math.round(clamped * 100) / 100;
-                }
-              });
-            }
-            if (parsed.comentario) this.formCorrecao.comentario = parsed.comentario;
-            this.consumirCreditosIAEscola(this.escolaAtiva, custo, `Correção IA (Prof.): ${this.entregaEmCorrecao.alunoNome}`);
-            await this.salvarEstadoNaNuvem({ apenasEscolaId: this.escolaAtiva.id });
-            this.exibirToast(`Sugestão gerada (${modeloUsado} • ${rotuloChave})!`);
-          } else {
-            throw new Error('Resposta inesperada do modelo Gemini.');
-          }
-        } catch (err) {
-          this.exibirToast('Erro ao consultar o Gemini: ' + (err.message || 'todas as chaves/modelos falharam.'), 'erro');
-        } finally {
-          this.corrigindoIA = false;
-        }
+      abrirCorrecaoTreinoLivreProfessor(treinoObj) {
+        if (!treinoObj || !this.escolaAtiva) return;
+        const propGlob = (this.propostasGlobais || []).find(p => p.id === treinoObj.propostaId);
+        const criteriosBase = (treinoObj.criteriosAvaliados && treinoObj.criteriosAvaliados.length > 0)
+          ? treinoObj.criteriosAvaliados
+          : (propGlob?.rubrica || []).map(c => ({ ...c, notaAtribuida: c.peso }));
+        this.entregaEmCorrecao = {
+          _isTreinoLivre: true,
+          _treinoRef: treinoObj,
+          id: treinoObj.id,
+          propostaId: treinoObj.propostaId,
+          propostaTitulo: treinoObj.propostaTitulo,
+          alunoId: treinoObj.alunoId,
+          alunoNome: treinoObj.alunoNome,
+          turmaNome: treinoObj.turmaNome || this.descreverTurmaAlunoPorId(treinoObj.alunoId),
+          tituloRedacao: treinoObj.tituloRedacao || '',
+          texto: treinoObj.texto || '',
+          observacoesRubrica: treinoObj.observacoesRubrica || propGlob?.observacoesRubrica || ''
+        };
+        this.formCorrecao = {
+          criterios: JSON.parse(JSON.stringify(criteriosBase)),
+          comentario: treinoObj.comentarioIA || ''
+        };
       },
 
       mascararChaveGemini(chave) {
@@ -5811,6 +5928,19 @@
 
       async salvarCorrecaoEntrega() {
         if (!this.entregaEmCorrecao) return;
+        if (this.entregaEmCorrecao._isTreinoLivre && this.entregaEmCorrecao._treinoRef) {
+          const tr = this.entregaEmCorrecao._treinoRef;
+          tr.status = 'corrigida';
+          tr.corrigidoPor = 'professor';
+          tr.criteriosAvaliados = JSON.parse(JSON.stringify(this.formCorrecao.criterios));
+          tr.notaFinal = this.notaFinalCalculadaCorrecao;
+          tr.comentarioIA = this.formCorrecao.comentario;
+          tr.corrigidaEm = new Date().toISOString();
+          this.entregaEmCorrecao = null;
+          await this.salvarEstadoNaNuvem({ apenasEscolaId: this.escolaAtiva.id });
+          this.exibirToast('Nota e devolutiva do Treino Livre salvas e liberadas ao estudante!');
+          return;
+        }
         this.entregaEmCorrecao.status = 'corrigida';
         this.entregaEmCorrecao.criteriosAvaliados = JSON.parse(JSON.stringify(this.formCorrecao.criterios));
         this.entregaEmCorrecao.notaFinal = this.notaFinalCalculadaCorrecao;
@@ -6068,7 +6198,7 @@
 
       async enviarTreinoLivreParaIA() {
         if (!this.escolaAtiva || !this.propostaTreinoAtiva || !this.usuarioLogado) return;
-        if (!this.statusAcessoTreinoEstudante.liberado) {
+        if (!this.statusAcessoTreinoEstudante.iaDisponivel) {
           this.exibirToast(this.statusAcessoTreinoEstudante.mensagem, 'erro');
           return;
         }
@@ -6091,11 +6221,14 @@
           genero: propAtual.genero,
           alunoId: this.usuarioLogado.id,
           alunoNome: this.usuarioLogado.nome,
+          turmaId: this.usuarioLogado.turmaId || '',
+          turmaNome: this.usuarioLogado.turmaNome || '',
           tituloRedacao: this.formTreinoEstudante.titulo,
           texto: this.formTreinoEstudante.texto,
           criteriosAvaliados: criterios,
           observacoesRubrica: propAtual.observacoesRubrica || '',
           status: 'em_correcao',
+          corrigidoPor: 'ia',
           notaFinal: 0,
           notaMaxima,
           comentarioIA: '',
@@ -6119,6 +6252,66 @@
         await this.salvarEstadoNaNuvem();
 
         await this.processarCorrecaoTreinoIA(registroTreino);
+      },
+
+      confirmarEnvioTreinoLivreProfessor() {
+        if (!this.escolaAtiva || !this.propostaTreinoAtiva || !this.usuarioLogado) return;
+        const palavras = this.contarPalavras(this.formTreinoEstudante.texto);
+        if (palavras < (this.propostaTreinoAtiva.minPalavras || 1)) {
+          this.exibirToast(`Sua redação precisa ter no mínimo ${this.propostaTreinoAtiva.minPalavras} palavras (atual: ${palavras}).`, 'erro');
+          return;
+        }
+        this.abrirConfirmacao(
+          'Enviar Treino Livre ao Professor',
+          'Atenção! Sempre converse com seu professor previamente antes de enviar uma redação do Treino Livre, pois o envio não garante correção obrigatória fora das atividades oficiais da turma. Deseja continuar e encaminhar ao seu professor?',
+          async () => {
+            await this.enviarTreinoLivreParaProfessor();
+          }
+        );
+      },
+
+      async enviarTreinoLivreParaProfessor() {
+        if (!this.escolaAtiva || !this.propostaTreinoAtiva || !this.usuarioLogado) return;
+        const propAtual = this.propostaTreinoAtiva;
+        const criterios = JSON.parse(JSON.stringify(propAtual.rubrica || [])).map(c => ({
+          ...c,
+          notaAtribuida: c.peso
+        }));
+        const notaMaxima = this.calcularNotaMaximaRubrica(propAtual);
+        const registroTreino = {
+          id: 'treino_' + Date.now(),
+          propostaId: propAtual.id,
+          propostaTitulo: propAtual.titulo,
+          genero: propAtual.genero,
+          alunoId: this.usuarioLogado.id,
+          alunoNome: this.usuarioLogado.nome,
+          turmaId: this.usuarioLogado.turmaId || '',
+          turmaNome: this.usuarioLogado.turmaNome || '',
+          tituloRedacao: this.formTreinoEstudante.titulo,
+          texto: this.formTreinoEstudante.texto,
+          criteriosAvaliados: criterios,
+          observacoesRubrica: propAtual.observacoesRubrica || '',
+          status: 'aguardando_professor',
+          corrigidoPor: 'professor',
+          notaFinal: 0,
+          notaMaxima,
+          comentarioIA: '',
+          criadoEm: new Date().toISOString()
+        };
+
+        if (!Array.isArray(this.escolaAtiva.treinosLivres)) {
+          this.escolaAtiva.treinosLivres = [];
+        }
+        this.escolaAtiva.treinosLivres = this.escolaAtiva.treinosLivres.filter(
+          t => !(t.alunoId === this.usuarioLogado.id && t.propostaId === propAtual.id && t.status === 'rascunho')
+        );
+        this.escolaAtiva.treinosLivres.unshift(registroTreino);
+
+        this.propostaTreinoAtiva = null;
+        this.resultadoTreinoAtual = null;
+        this.abaEscola = 'treino';
+        await this.salvarEstadoNaNuvem({ apenasEscolaId: this.escolaAtiva.id });
+        this.exibirToast('👩‍🏫 Redação encaminhada ao seu professor com sucesso!');
       },
 
       async reenviarTreinoComErro(treinoObj) {
