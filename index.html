@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Redação — Plataforma Online v2.7.6</title>
+  <title>Portal de Redação — Plataforma Online v2.7.7</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M20 14h16l10 10v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M36 14v10h10' fill='none' stroke='%23cbd5e1' stroke-width='2'/%3E%3Cline x1='22' y1='31' x2='38' y2='31' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='38' x2='33' y2='38' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M35 45l11-11 4 4-11 11-5 1 1-5z' fill='%232563eb'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -73,7 +73,7 @@
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold mb-2"
           :class="nuvemConectada ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'">
           <span class="w-1.5 h-1.5 rounded-full" :class="nuvemConectada ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-          <span>{{ nuvemConectada ? 'Nuvem Online • v2.7.6' : 'Conectando à Nuvem...' }}</span>
+          <span>{{ nuvemConectada ? 'Nuvem Online • v2.7.7' : 'Conectando à Nuvem...' }}</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Portal de Redação</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Ambiente escolar de produção textual, rubricas e correção</p>
@@ -380,6 +380,7 @@
                 </td>
                 <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">{{ pglob.minPalavras }}–{{ pglob.maxPalavras }} pal. • {{ calcularNotaMaximaRubrica(pglob) }} pts • {{ calcularUsoDocumentoKB(pglob) }} KB</td>
                 <td class="py-3 px-5 text-right space-x-1.5 whitespace-nowrap">
+                  <button @click="abrirModalVisualizarProposta(pglob, 'master')" class="px-3 py-1 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-xs font-semibold text-blue-800">👁️ Visualizar</button>
                   <button @click="abrirEditorPropostaGlobal(pglob)" class="px-3 py-1 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">Editar</button>
                   <button @click="confirmarExcluirPropostaGlobal(pglob)" class="px-3 py-1 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-xs font-semibold text-red-700">Excluir</button>
                 </td>
@@ -403,6 +404,7 @@
               <h3 class="font-extrabold text-sm sm:text-base text-slate-900">{{ pglob.titulo }}</h3>
             </div>
             <div class="flex items-center gap-2 shrink-0">
+              <button @click="abrirModalVisualizarProposta(pglob, 'master')" class="px-3.5 py-1.5 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-xs font-semibold text-blue-800">👁️ Visualizar</button>
               <button @click="abrirEditorPropostaGlobal(pglob)" class="px-3.5 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">Editar</button>
               <button @click="confirmarExcluirPropostaGlobal(pglob)" class="px-3.5 py-1.5 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-xs font-semibold text-red-700">Excluir</button>
             </div>
@@ -426,6 +428,7 @@
               </p>
             </div>
             <div class="pt-4 mt-4 border-t border-slate-100 flex justify-end gap-2">
+              <button @click="abrirModalVisualizarProposta(pglob, 'master')" class="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-xs font-semibold text-blue-800">👁️ Visualizar</button>
               <button @click="abrirEditorPropostaGlobal(pglob)" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">Editar</button>
               <button @click="confirmarExcluirPropostaGlobal(pglob)" class="px-3 py-1.5 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-xs font-semibold text-red-700">Excluir</button>
             </div>
@@ -1244,6 +1247,7 @@
 
               <div class="pt-4 mt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap gap-1.5">
+                  <button @click="abrirModalVisualizarProposta(prop, 'escola')" class="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-xs font-semibold text-blue-800">👁️ Visualizar</button>
                   <button @click="abrirEditorEditarProposta(prop)" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">Editar</button>
                   <button @click="duplicarProposta(prop)" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">Reaproveitar</button>
                   <button @click="confirmarExcluirProposta(prop)" class="px-2.5 py-1.5 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-xs font-semibold text-red-700">Excluir</button>
@@ -1420,6 +1424,9 @@
                     </td>
                     <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">{{ prop.minPalavras }}–{{ prop.maxPalavras }} pal. • {{ calcularNotaMaximaRubrica(prop) }} pts</td>
                     <td class="py-3 px-5 text-right space-x-1.5 whitespace-nowrap">
+                      <button @click="abrirModalVisualizarProposta(prop, 'treino')" class="px-3 py-1.5 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-xs font-bold text-purple-800">
+                        👁️ Visualizar
+                      </button>
                       <button v-if="ultimoTreinoEstudante(prop.id) && ultimoTreinoEstudante(prop.id).status !== 'em_correcao' && ultimoTreinoEstudante(prop.id).status !== 'erro'" @click="abrirTreinoLivre(prop, true)" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                         Última Correção
                       </button>
@@ -1448,6 +1455,9 @@
                   <h3 class="font-extrabold text-sm sm:text-base text-slate-900">{{ prop.titulo }}</h3>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <button @click="abrirModalVisualizarProposta(prop, 'treino')" class="px-3.5 py-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-xs font-bold text-purple-800">
+                    👁️ Visualizar Proposta
+                  </button>
                   <button v-if="ultimoTreinoEstudante(prop.id) && ultimoTreinoEstudante(prop.id).status !== 'em_correcao' && ultimoTreinoEstudante(prop.id).status !== 'erro'" @click="abrirTreinoLivre(prop, true)" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                     Ver Última Correção
                   </button>
@@ -1486,11 +1496,14 @@
                   </p>
                 </div>
 
-                <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div class="pt-4 mt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                   <span class="text-[11px]" :class="statusAcessoTreinoEstudante.liberado ? 'text-slate-400' : 'text-amber-700 font-semibold'">
                     {{ statusAcessoTreinoEstudante.mensagem }}
                   </span>
-                  <div class="flex gap-2">
+                  <div class="flex flex-wrap gap-2">
+                    <button @click="abrirModalVisualizarProposta(prop, 'treino')" class="px-3.5 py-2 rounded-2xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-xs font-bold text-purple-800">
+                      👁️ Visualizar
+                    </button>
                     <button v-if="ultimoTreinoEstudante(prop.id) && ultimoTreinoEstudante(prop.id).status !== 'em_correcao' && ultimoTreinoEstudante(prop.id).status !== 'erro'" @click="abrirTreinoLivre(prop, true)" class="px-3.5 py-2 rounded-2xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">
                       Ver Última Correção
                     </button>
@@ -2577,6 +2590,7 @@
                 <td class="py-2.5 px-3 whitespace-nowrap"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 whitespace-nowrap">{{ pglob.genero }}</span></td>
                 <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">{{ pglob.minPalavras }}–{{ pglob.maxPalavras }} • {{ calcularNotaMaximaRubrica(pglob) }} pts</td>
                 <td class="py-2.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                  <button type="button" @click="abrirModalVisualizarProposta(pglob, 'banco_prof')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 font-bold text-blue-800">👁️ Ver</button>
                   <button type="button" @click="importarPropostaGlobalParaEscola(pglob, false)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">📥 Banco</button>
                   <button type="button" @click="importarPropostaGlobalParaEscola(pglob, true)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold">🚀 Lançar</button>
                 </td>
@@ -2596,6 +2610,9 @@
               <div class="font-extrabold text-sm text-slate-900">{{ pglob.titulo }}</div>
             </div>
             <div class="flex flex-wrap gap-2">
+              <button type="button" @click="abrirModalVisualizarProposta(pglob, 'banco_prof')" class="px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 hover:bg-blue-100 text-xs font-bold text-blue-800">
+                👁️ Visualizar Proposta
+              </button>
               <button type="button" @click="importarPropostaGlobalParaEscola(pglob, false)" class="px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700">
                 📥 Importar ao Banco
               </button>
@@ -2615,11 +2632,91 @@
               <div class="text-[11px] text-slate-500">{{ pglob.minPalavras }} a {{ pglob.maxPalavras }} palavras • {{ calcularNotaMaximaRubrica(pglob) }} pts</div>
             </div>
             <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200/70">
+              <button type="button" @click="abrirModalVisualizarProposta(pglob, 'banco_prof')" class="px-2.5 py-1.5 rounded-xl bg-blue-50 border border-blue-200 hover:bg-blue-100 text-xs font-bold text-blue-800">👁️ Ver</button>
               <button type="button" @click="importarPropostaGlobalParaEscola(pglob, false)" class="flex-1 px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700">📥 Banco</button>
               <button type="button" @click="importarPropostaGlobalParaEscola(pglob, true)" class="flex-1 px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">🚀 Lançar</button>
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PRÉ-VISUALIZAÇÃO DA PROPOSTA (TEXTOS DE APOIO + RUBRICA) -->
+  <div v-if="modalVisualizarProposta.visivel && modalVisualizarProposta.proposta" class="fixed inset-0 z-[65] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-6 shadow-2xl space-y-5 my-auto max-h-[92vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
+              {{ modalVisualizarProposta.proposta.genero }}
+            </span>
+            <span class="text-xs text-slate-500">
+              {{ modalVisualizarProposta.proposta.minPalavras }} a {{ modalVisualizarProposta.proposta.maxPalavras }} palavras • Nota máx.: <strong>{{ calcularNotaMaximaRubrica(modalVisualizarProposta.proposta) }} pts</strong>
+            </span>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900">{{ modalVisualizarProposta.proposta.titulo }}</h3>
+        </div>
+        <button @click="modalVisualizarProposta.visivel = false" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-1">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto pr-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 space-y-2">
+          <div class="text-xs font-extrabold uppercase text-slate-500">Comando e Textos Motivadores</div>
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 prose-render text-sm text-slate-800 leading-relaxed"
+            v-html="modalVisualizarProposta.proposta.comandoHtml || '<p class=\'text-slate-400 italic\'>Nenhum texto motivador cadastrado nesta proposta.</p>'">
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-3">
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2.5">
+            <div class="text-xs font-extrabold uppercase text-slate-700">Critérios de Avaliação</div>
+            <div v-for="c in (modalVisualizarProposta.proposta.rubrica || [])" :key="c.id" class="text-xs border-b border-slate-200/70 pb-2 last:border-none">
+              <div class="flex justify-between font-bold text-slate-900">
+                <span>{{ c.nome }}</span>
+                <span>{{ c.peso }} pts</span>
+              </div>
+              <p v-if="c.descricao" class="text-[11px] text-slate-500 mt-0.5">{{ c.descricao }}</p>
+            </div>
+            <div v-if="modalVisualizarProposta.proposta.observacoesRubrica" class="pt-2 border-t border-slate-200 text-[11px] text-slate-700 whitespace-pre-line">
+              <strong class="block text-slate-900 mb-0.5">📋 Observações / Escala:</strong>
+              {{ modalVisualizarProposta.proposta.observacoesRubrica }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
+        <button type="button" @click="modalVisualizarProposta.visivel = false" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">
+          Fechar
+        </button>
+
+        <template v-if="modalVisualizarProposta.contexto === 'banco_prof'">
+          <button type="button" @click="importarPropostaGlobalParaEscola(modalVisualizarProposta.proposta, false); modalVisualizarProposta.visivel = false" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-800">
+            📥 Importar ao Banco
+          </button>
+          <button type="button" @click="importarPropostaGlobalParaEscola(modalVisualizarProposta.proposta, true); modalVisualizarProposta.visivel = false" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+            🚀 Importar e Lançar
+          </button>
+        </template>
+
+        <template v-else-if="modalVisualizarProposta.contexto === 'escola'">
+          <button type="button" @click="abrirModalLancamento(modalVisualizarProposta.proposta); modalVisualizarProposta.visivel = false" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+            🚀 Lançar aos Alunos
+          </button>
+        </template>
+
+        <template v-else-if="modalVisualizarProposta.contexto === 'treino'">
+          <button type="button" @click="abrirTreinoLivre(modalVisualizarProposta.proposta, false); modalVisualizarProposta.visivel = false" :disabled="!statusAcessoTreinoEstudante.liberado && !rascunhoTreinoEstudante(modalVisualizarProposta.proposta.id)" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold">
+            🎯 Iniciar Treino Agora →
+          </button>
+        </template>
+
+        <template v-else-if="modalVisualizarProposta.contexto === 'master'">
+          <button type="button" @click="abrirEditorPropostaGlobal(modalVisualizarProposta.proposta); modalVisualizarProposta.visivel = false" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold">
+            ✏️ Editar Proposta
+          </button>
+        </template>
       </div>
     </div>
   </div>
@@ -3127,6 +3224,7 @@
 
         // Propostas e Correção
         modalEditorProposta: false,
+        modalVisualizarProposta: { visivel: false, proposta: null, contexto: '' },
         propostaEmEdicao: null,
         formProposta: {
           titulo: '',
@@ -5031,261 +5129,12 @@
         this.modalBancoPropostasPlataforma = true;
       },
 
-      async importarPropostaGlobalParaEscola(propGlobal, abrirLancamentoEmSeguida = false) {
-        if (!this.escolaAtiva || !propGlobal) return;
-        const copia = JSON.parse(JSON.stringify(propGlobal));
-        copia.id = 'prop_' + Date.now();
-        copia.origemGlobalId = propGlobal.id;
-        copia.compartilhadaEscola = true;
-        copia.lancada = false;
-        copia.turmasIds = [];
-        copia.prazo = '';
-        copia.modoCorrecao = 'manual';
-        copia.modoAvaliacao = false;
-        copia.tempoLimiteMinutos = 60;
-        this.escolaAtiva.propostas.unshift(copia);
-        this.modalBancoPropostasPlataforma = false;
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast(`Proposta "${propGlobal.titulo}" importada para o banco da escola!`);
-        if (abrirLancamentoEmSeguida) {
-          this.abrirModalLancamento(copia);
-        }
-      },
-
-      executarComandoEditor(cmd, val = null) {
-        document.execCommand(cmd, false, val);
-      },
-
-      comprimirDataUrlImagem(dataUrl, maxLargura = 760, qualidade = 0.78) {
-        return new Promise((resolve) => {
-          if (!dataUrl || !dataUrl.startsWith('data:image/')) {
-            resolve(dataUrl);
-            return;
-          }
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxLargura) {
-              h = Math.round((h * maxLargura) / w);
-              w = maxLargura;
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            const comprimida = canvas.toDataURL('image/jpeg', qualidade);
-            resolve(comprimida.length < dataUrl.length ? comprimida : dataUrl);
-          };
-          img.onerror = () => resolve(dataUrl);
-          img.src = dataUrl;
-        });
-      },
-
-      async comprimirImagensEmHtml(htmlStr) {
-        if (!htmlStr || !htmlStr.includes('data:image/')) return htmlStr;
-        const container = document.createElement('div');
-        container.innerHTML = htmlStr;
-        const imgs = Array.from(container.querySelectorAll('img'));
-        for (const img of imgs) {
-          const src = img.getAttribute('src') || '';
-          if (src.startsWith('data:image/')) {
-            const leve = await this.comprimirDataUrlImagem(src, 760, 0.78);
-            img.setAttribute('src', leve);
-          }
-        }
-        return container.innerHTML;
-      },
-
-      async tratarColagemEditorProposta(event) {
-        const items = event.clipboardData?.items;
-        if (!items) return;
-        for (const item of items) {
-          if (item.type && item.type.startsWith('image/')) {
-            event.preventDefault();
-            const file = item.getAsFile();
-            if (!file) continue;
-            const reader = new FileReader();
-            reader.onload = async (ev) => {
-              const leve = await this.comprimirDataUrlImagem(ev.target.result, 760, 0.78);
-              document.execCommand('insertImage', false, leve);
-              this.exibirToast('Imagem colada e otimizada automaticamente!', 'info');
-            };
-            reader.readAsDataURL(file);
-            return;
-          }
-        }
-      },
-
-      inserirImagemEditor() {
-        const input = document.createElement('input');
-        input.type = 'file';
-        input.accept = 'image/*';
-        input.onchange = (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = async (ev) => {
-            const leve = await this.comprimirDataUrlImagem(ev.target.result, 760, 0.78);
-            document.execCommand('insertImage', false, leve);
-            this.exibirToast('Charge/imagem otimizada e inserida!');
-          };
-          reader.readAsDataURL(file);
-        };
-        input.click();
-      },
-
-      async otimizarImagensTodasPropostas() {
-        let otimizadas = 0;
-        for (const p of (this.propostasGlobais || [])) {
-          if (p.comandoHtml && p.comandoHtml.includes('data:image/')) {
-            const antes = p.comandoHtml.length;
-            p.comandoHtml = await this.comprimirImagensEmHtml(p.comandoHtml);
-            if (p.comandoHtml.length < antes) otimizadas++;
-          }
-        }
-        for (const esc of (this.escolas || [])) {
-          for (const p of (esc.propostas || [])) {
-            if (p.comandoHtml && p.comandoHtml.includes('data:image/')) {
-              const antes = p.comandoHtml.length;
-              p.comandoHtml = await this.comprimirImagensEmHtml(p.comandoHtml);
-              if (p.comandoHtml.length < antes) otimizadas++;
-            }
-          }
-        }
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast(
-          otimizadas > 0
-            ? `${otimizadas} proposta(s) com imagens otimizadas com sucesso!`
-            : 'Todas as imagens já estão otimizadas!'
-        );
-      },
-
-      async salvarPropostaNoBanco() {
-        if (!this.formProposta.titulo) {
-          this.exibirToast('Informe o título da proposta.', 'erro');
-          return;
-        }
-        const rawHtml = this.$refs.editorPropostaRef ? this.$refs.editorPropostaRef.innerHTML : '';
-        const comandoHtml = await this.comprimirImagensEmHtml(rawHtml);
-
-        if (this.escopoEditorProposta === 'global') {
-          let propIdSalva = null;
-          if (this.propostaEmEdicao) {
-            Object.assign(this.propostaEmEdicao, {
-              titulo: this.formProposta.titulo,
-              genero: this.formProposta.genero,
-              minPalavras: this.formProposta.minPalavras,
-              maxPalavras: this.formProposta.maxPalavras,
-              visibilidade: this.formProposta.visibilidade || 'professores',
-              observacoesRubrica: this.formProposta.observacoesRubrica || '',
-              comandoHtml,
-              rubrica: JSON.parse(JSON.stringify(this.formProposta.rubrica))
-            });
-            propIdSalva = this.propostaEmEdicao.id;
-          } else {
-            propIdSalva = 'pglob_' + Date.now();
-            this.propostasGlobais.unshift({
-              id: propIdSalva,
-              titulo: this.formProposta.titulo,
-              genero: this.formProposta.genero,
-              minPalavras: this.formProposta.minPalavras,
-              maxPalavras: this.formProposta.maxPalavras,
-              visibilidade: this.formProposta.visibilidade || 'professores',
-              observacoesRubrica: this.formProposta.observacoesRubrica || '',
-              comandoHtml,
-              rubrica: JSON.parse(JSON.stringify(this.formProposta.rubrica)),
-              criadaEm: new Date().toISOString()
-            });
-          }
-          this.modalEditorProposta = false;
-          await this.salvarEstadoNaNuvem({ apenasPropostaGlobalId: propIdSalva });
-          this.exibirToast('Proposta global salva em documento próprio na nuvem!');
-          return;
-        }
-
-        if (this.propostaEmEdicao) {
-          Object.assign(this.propostaEmEdicao, {
-            titulo: this.formProposta.titulo,
-            genero: this.formProposta.genero,
-            minPalavras: this.formProposta.minPalavras,
-            maxPalavras: this.formProposta.maxPalavras,
-            compartilhadaEscola: this.formProposta.compartilhadaEscola,
-            observacoesRubrica: this.formProposta.observacoesRubrica || '',
-            comandoHtml,
-            rubrica: JSON.parse(JSON.stringify(this.formProposta.rubrica))
-          });
-        } else {
-          this.escolaAtiva.propostas.unshift({
-            id: 'prop_' + Date.now(),
-            titulo: this.formProposta.titulo,
-            genero: this.formProposta.genero,
-            minPalavras: this.formProposta.minPalavras,
-            maxPalavras: this.formProposta.maxPalavras,
-            compartilhadaEscola: this.formProposta.compartilhadaEscola,
-            observacoesRubrica: this.formProposta.observacoesRubrica || '',
-            comandoHtml,
-            rubrica: JSON.parse(JSON.stringify(this.formProposta.rubrica)),
-            lancada: false,
-            turmasIds: [],
-            prazo: '',
-            modoCorrecao: 'manual',
-            modoAvaliacao: false,
-            tempoLimiteMinutos: 60
-          });
-        }
-        this.modalEditorProposta = false;
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast('Proposta salva no banco da escola!');
-      },
-
-      async duplicarProposta(prop) {
-        const copia = JSON.parse(JSON.stringify(prop));
-        copia.id = 'prop_' + Date.now();
-        copia.titulo = `${prop.titulo} (Cópia)`;
-        copia.lancada = false;
-        copia.turmasIds = [];
-        this.escolaAtiva.propostas.unshift(copia);
-        await this.salvarEstadoNaNuvem();
-        this.exibirToast('Proposta duplicada para reaproveitamento!');
-      },
-
-      confirmarExcluirProposta(prop) {
-        this.abrirConfirmacao(
-          'Excluir Proposta',
-          `Deseja remover "${prop.titulo}" do banco de propostas?`,
-          async () => {
-            this.escolaAtiva.propostas = this.escolaAtiva.propostas.filter(p => p.id !== prop.id);
-            await this.salvarEstadoNaNuvem();
-            this.exibirToast('Proposta excluída.');
-          }
-        );
-      },
-
-      nomesTurmasProposta(prop) {
-        if (!prop || !Array.isArray(prop.turmasIds) || prop.turmasIds.length === 0) return 'Nenhuma';
-        return prop.turmasIds
-          .map(id => this.escolaAtiva?.turmas.find(t => t.id === id)?.nome)
-          .filter(Boolean)
-          .join(', ');
-      },
-
-      abrirModalLancamento(prop) {
-        this.modalLancamento = { visivel: true, proposta: prop };
-        const permitidasIds = new Set(this.turmasAtivasDoProfessor.map(t => t.id));
-        const atuaisValidas = Array.isArray(prop.turmasIds)
-          ? prop.turmasIds.filter(id => permitidasIds.has(id))
-          : [];
-        const modoSalvo = prop.modoCorrecao || 'manual';
-        this.formLancamento = {
-          turmasIds: atuaisValidas,
-          prazo: prop.prazo || '',
-          modoCorrecao: (modoSalvo === 'ia' && !this.temChaveGeminiConfigurada) ? 'manual' : modoSalvo,
-          modoAvaliacao: Boolean(prop.modoAvaliacao),
-          tempoLimiteMinutos: prop.tempoLimiteMinutos || 50
+      abrirModalVisualizarProposta(prop, contexto = '') {
+        if (!prop) return;
+        this.modalVisualizarProposta = {
+          visivel: true,
+          proposta: prop,
+          contexto
         };
       },
 
